@@ -199,13 +199,14 @@
   },
   "plugins": {
     "title": "Plugins",
-    "sourceLabel": "Plugin repository",
-    "sourcePlaceholder": "github.com/owner/repository or owner/repository",
+    "sourceLabel": "Plugin repository or folder",
+    "chooseFolder": "Choose folder",
+    "sourcePlaceholder": "github.com/owner/repository, owner/repository or a folder path",
     "refLabel": "Tag or commit",
     "refPlaceholder": "ref (optional)",
     "install": "Install",
     "cancel": "Cancel",
-    "installHint": "Installs with your own git. Plugins run as you, so only install code you trust.",
+    "installHint": "Installs from a repository (with your own git) or copies a folder. Plugins run as you, so only install code you trust.",
     "cloning": "Cloning {{source}}…",
     "trust": {
       "title": "Install this plugin?",
@@ -236,6 +237,7 @@
     "errors": {
       "git-missing": "Git was not found in your PATH. Install it and restart Luna.",
       "clone-failed": "Could not clone this repository. Check the address and your access, then try again.",
+      "folder-too-large": "That folder is too large to be a plugin (limit: 2000 files or 50 MB). Choose the plugin folder itself.",
       "invalid-source": "Enter a repository address like owner/repository, without a user name or token.",
       "invalid-manifest": "This repository has no valid plugin.json, so nothing was installed.",
       "api-too-new": "This plugin needs a newer plugin API than this version of Luna has. Update Luna to install it.",

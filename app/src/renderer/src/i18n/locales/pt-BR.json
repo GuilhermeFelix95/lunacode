@@ -199,13 +199,14 @@
   },
   "plugins": {
     "title": "Plugins",
-    "sourceLabel": "Repositório do plugin",
-    "sourcePlaceholder": "github.com/dono/repositorio ou dono/repositorio",
+    "sourceLabel": "Repositório ou pasta do plugin",
+    "chooseFolder": "Escolher pasta",
+    "sourcePlaceholder": "github.com/dono/repositorio, dono/repositorio ou caminho de uma pasta",
     "refLabel": "Tag ou commit",
     "refPlaceholder": "ref (opcional)",
     "install": "Instalar",
     "cancel": "Cancelar",
-    "installHint": "Instala com o seu próprio git. Plugins rodam como você, então instale só código em que confia.",
+    "installHint": "Instala de um repositório (com o seu próprio git) ou copia uma pasta. Plugins rodam como você, então instale só código em que confia.",
     "cloning": "Clonando {{source}}…",
     "trust": {
       "title": "Instalar este plugin?",
@@ -236,6 +237,7 @@
     "errors": {
       "git-missing": "O git não foi encontrado no PATH. Instale-o e reinicie o Luna.",
       "clone-failed": "Não foi possível clonar este repositório. Confira o endereço e o acesso e tente de novo.",
+      "folder-too-large": "Essa pasta é grande demais para ser um plugin (limite: 2000 arquivos ou 50 MB). Escolha a pasta do plugin em si.",
       "invalid-source": "Digite um endereço como dono/repositorio, sem nome de usuário nem token.",
       "invalid-manifest": "Este repositório não tem um plugin.json válido, então nada foi instalado.",
       "api-too-new": "Este plugin exige uma API de plugins mais nova que a desta versão do Luna. Atualize o Luna para instalá-lo.",

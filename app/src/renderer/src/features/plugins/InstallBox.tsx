@@ -36,6 +36,11 @@ export function InstallBox() {
     if (result.code !== 'cancelled') setError(result.code);
   }
 
+  async function chooseFolder(): Promise<void> {
+    const picked = await luna.dialog.pickFolder();
+    if (picked) setSource(picked);
+  }
+
   async function decline(preview: PluginPreview): Promise<void> {
     await luna.plugins.cancel({ stagingId: preview.stagingId });
     setPhase({ kind: 'idle' });
@@ -95,6 +100,9 @@ export function InstallBox() {
           disabled={cloning}
           spellCheck={false}
         />
+        <Button type="button" disabled={cloning} onClick={() => void chooseFolder()}>
+          {t('plugins.chooseFolder')}
+        </Button>
         <input
           className={`${styles.input} ${styles.ref}`}
           value={ref}
