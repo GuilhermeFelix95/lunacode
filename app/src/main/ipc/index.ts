@@ -3,6 +3,7 @@ import type { AppInfoService } from '../services/app-info.service';
 import type { FileService } from '../services/file.service';
 import type { GitService } from '../services/git.service';
 import type { SessionManager } from '../services/session-manager.service';
+import type { WorkspaceService } from '../services/workspace.service';
 import type { TrustedOrigins } from '../security/trusted-origins';
 import { registerAppHandlers } from './handlers/app.handler';
 import { registerCliHandlers } from './handlers/cli.handler';
@@ -10,6 +11,7 @@ import { registerDialogHandlers } from './handlers/dialog.handler';
 import { registerFsHandlers } from './handlers/fs.handler';
 import { registerGitHandlers } from './handlers/git.handler';
 import { registerSessionHandlers } from './handlers/session.handler';
+import { registerWorkspaceHandlers } from './handlers/workspace.handler';
 
 export interface IpcServices {
   appInfo: AppInfoService;
@@ -17,6 +19,7 @@ export interface IpcServices {
   git: GitService;
   registry: AdapterRegistry;
   sessions: SessionManager;
+  workspace: WorkspaceService;
 }
 
 /** Add one `register*Handlers` call per feature area. */
@@ -27,4 +30,5 @@ export function registerIpcHandlers(services: IpcServices, trusted: TrustedOrigi
   registerFsHandlers(services, trusted);
   registerGitHandlers(services, trusted);
   registerSessionHandlers(services, trusted);
+  registerWorkspaceHandlers(services, trusted);
 }
