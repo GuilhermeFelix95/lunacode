@@ -2,15 +2,17 @@
 <meta charset="utf-8" />
 <style>
   body {
-    font:
-      13px system-ui,
-      sans-serif;
+    font: 13px var(--font-sans, system-ui, sans-serif);
     margin: 12px;
-    color: #888;
+    color: var(--color-text-muted, #888);
   }
   button {
     font: inherit;
     padding: 4px 10px;
+    border: 0;
+    border-radius: var(--radius-sm, 4px);
+    background: var(--color-primary, #2f6fed);
+    color: var(--color-on-primary, #fff);
   }
 </style>
 <p id="out">Not clicked yet.</p>
@@ -19,6 +21,13 @@
   // The page cannot reach Luna or the network; it only talks to its plugin through the parent.
   document.getElementById('go').onclick = () => parent.postMessage({ hello: true }, '*');
   window.addEventListener('message', (e) => {
+    if (e.data.type === 'luna.theme') {
+      // Luna sends its colours, radius and fonts on load and whenever the theme changes.
+      for (const [k, v] of Object.entries(e.data.tokens)) {
+        document.documentElement.style.setProperty(k, v);
+      }
+      return;
+    }
     document.getElementById('out').textContent = 'Plugin answered: ' + e.data.count;
   });
 </script>
