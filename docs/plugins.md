@@ -147,10 +147,10 @@ if (data.method === 'command.run' && data.params.id === 'reset') {
 In `plugin.json`:
 
 ```json
-"contributes": { "panels": [{ "id": "main", "title": "Hello", "html": "panel.html" }] }
+"contributes": { "panels": [{ "id": "main", "title": "Hello", "html": "panel.html", "scripts": ["panel.js"] }] }
 ```
 
-`panel.html` is a normal page with **inline** `<script>` and `<style>`. Luna adds a tab named `title` next to Files, Changes and Git and shows the page in an isolated frame. The page cannot reach Luna, the network, cookies or storage, and `.js` files are not served, so keep scripts inline. It may load your own CSS, images and fonts with relative URLs.
+`panel.html` is a normal page with `<script>` and `<style>`. Put your script files in the panel's `"scripts"` list (up to 5 `.js` files, relative paths) and load them with `<script src="panel.js"></script>`; inline `<script>` works too. Luna adds a tab named `title` next to Files, Changes and Git and shows the page in an isolated frame. The page cannot reach Luna, the network, cookies or storage, and only the `.js` files you list in `scripts` are served (`index.js` and other code stay unreachable). It may load your own CSS, images and fonts with relative URLs.
 
 Page and plugin talk by messages (needs `main`):
 
@@ -181,17 +181,17 @@ If the folder is a Git repository, Luna clones it instead, so only **committed**
 
 ## 6. When it does not work
 
-| What you see                                     | Cause and fix                                                                                                                                 |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| "no valid plugin.json, so nothing was installed" | The file is missing from the folder root, is not committed (for a Git repository), or a required field is wrong (see below).                  |
-| "already installed"                              | Same `id` as an installed plugin. Use **Update**, or uninstall first.                                                                         |
-| Stays off, "Requires Luna X or newer"            | Lower `minLunaVersion`, or update Luna.                                                                                                       |
-| "Git was not found in your PATH"                 | Install git and restart Luna.                                                                                                                 |
-| Status **Failed**                                | Your process exited (an uncaught error). Fix it, press **Update**, or switch it off and on.                                                   |
-| Theme missing in Appearance                      | The plugin is off, or the theme entry was dropped (check `id`, `label`, token names and values).                                              |
-| Colour changes in one scheme only                | You defined `dark` but not `light` tokens (or the reverse).                                                                                   |
-| Panel tab missing or blank                       | The plugin is off, or the entry was dropped (`html` must be a relative `.html` file inside the folder). A blank page: scripts must be inline. |
-| Shortcut does nothing                            | Not `Ctrl+Alt+…` form, another plugin owns it, or the plugin is not running.                                                                  |
+| What you see                                     | Cause and fix                                                                                                                                                        |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "no valid plugin.json, so nothing was installed" | The file is missing from the folder root, is not committed (for a Git repository), or a required field is wrong (see below).                                         |
+| "already installed"                              | Same `id` as an installed plugin. Use **Update**, or uninstall first.                                                                                                |
+| Stays off, "Requires Luna X or newer"            | Lower `minLunaVersion`, or update Luna.                                                                                                                              |
+| "Git was not found in your PATH"                 | Install git and restart Luna.                                                                                                                                        |
+| Status **Failed**                                | Your process exited (an uncaught error). Fix it, press **Update**, or switch it off and on.                                                                          |
+| Theme missing in Appearance                      | The plugin is off, or the theme entry was dropped (check `id`, `label`, token names and values).                                                                     |
+| Colour changes in one scheme only                | You defined `dark` but not `light` tokens (or the reverse).                                                                                                          |
+| Panel tab missing or blank                       | The plugin is off, or the entry was dropped (`html` must be a relative `.html` file inside the folder). A page that does nothing: list its `.js` files in `scripts`. |
+| Shortcut does nothing                            | Not `Ctrl+Alt+…` form, another plugin owns it, or the plugin is not running.                                                                                         |
 
 `plugin.json` required fields: `id` (lowercase letters and digits separated by `.` or `-`, up to 64), `name`, `version` (`1`, `1.2` or `1.2.3`), `apiVersion` (an integer, currently `1`), `minLunaVersion`. Optional: `description`, `main` (relative path inside the folder), `contributes`.
 

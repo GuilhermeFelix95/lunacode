@@ -18,6 +18,8 @@ import {
   panelFile,
   parseCommands,
   parsePanels,
+  parsePanelScripts,
+  scriptFile,
   parseThemes,
 } from './plugin-contributions';
 import { copyPluginFolder, isLocalFolder, isPlainFolder } from './plugin-folder';
@@ -217,16 +219,17 @@ export class PluginService {
     return result;
   }
 
-  /** True when `relativePath` is an HTML page this active plugin declared as a panel. */
+  /** True when `relativePath` is a panel page or a panel script this active plugin declared. */
   async isPanelFile(id: string, relativePath: string): Promise<boolean> {
     if (!(await this.isActive(id))) return false;
     const manifest = await this.readManifest(join(this.plugins, id));
     if (!manifest) return false;
-    const wanted = panelFile(relativePath);
-    return (
-      wanted !== null &&
-      parsePanels(id, manifest.contributes).some((p) => p.url === assetUrl(id, wanted))
-    );
+    const page = panelFile(relativePath);
+    if (page !== null) {
+      return parsePanels(id, manifest.contributes).some((p) => p.url === assetUrl(id, page));
+    }
+    const script = scriptFile(relativePath);
+    return script !== null && parsePanelScripts(manifest.contributes).includes(script);
   }
 
   /** Launch info for every plugin that should be running now. */
