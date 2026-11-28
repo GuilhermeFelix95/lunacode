@@ -15,3 +15,5 @@ They are **reference, not source**: the real tokens live in `app/src/renderer/sr
 | `03-explorer-editor-states.html`  | Screen 3: every tree and editor state, dark and light      | [03-explorer-editor.md](../03-explorer-editor.md) |
 | `04-git-options.html`             | Screen 4: the three layout options (A approved)            | [04-git.md](../04-git.md)                         |
 | `04-git-states.html`              | Screen 4: every state, dark and light                      | [04-git.md](../04-git.md)                         |
+| `05-plugins-options.html`         | Screen 5: the three layout options (A approved)            | [05-plugins.md](../05-plugins.md)                 |
+| `05-plugins-states.html`          | Screen 5: every state, dark and light                      | [05-plugins.md](../05-plugins.md)                 |
