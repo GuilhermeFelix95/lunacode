@@ -1,0 +1,86 @@
+import { create } from 'zustand';
+import type { PermissionDecision, SessionEnvelope } from '@luna/shared';
+import { luna } from '../../ipc/luna';
+import {
+  addUserMessage,
+  applySessionEvent,
+  initialSessionState,
+  removePermission,
+  type SessionState,
+} from './session.reducer';
+
+export interface SessionEntry extends SessionState {
+  localId: string;
+  cliId: string;
+  cwd: string;
+}
+
+interface SessionsStore {
+  sessions: Record<string, SessionEntry>;
+  activeId: string | null;
+  start(cliId: string, cwd: string, permissionMode?: string): Promise<void>;
+  handleEvent(envelope: SessionEnvelope): void;
+  send(localId: string, text: string): Promise<void>;
+  respond(localId: string, requestId: string, decision: PermissionDecision): Promise<void>;
+  interrupt(localId: string): Promise<void>;
+  setPermissionMode(localId: string, modeId: string): Promise<void>;
+  close(localId: string): Promise<void>;
+}
+
+export const useSessionStore = create<SessionsStore>()((set) => {
+  const update = (localId: string, fn: (s: SessionEntry) => SessionEntry): void =>
+    set((state) => {
+      const current = state.sessions[localId];
+      return current ? { sessions: { ...state.sessions, [localId]: fn(current) } } : state;
+    });
+
+  return {
+    sessions: {},
+    activeId: null,
+
+    async start(cliId, cwd, permissionMode) {
+      const { localId } = await luna.session.start({
+        cliId,
+        cwd,
+        ...(permissionMode !== undefined && { permissionMode }),
+      });
+      const entry: SessionEntry = {
+        ...initialSessionState(permissionMode ?? null),
+        localId,
+        cliId,
+        cwd,
+      };
+      set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
+    },
+
+    handleEvent({ localId, event }) {
+      update(localId, (s) => ({ ...s, ...applySessionEvent(s, event) }));
+    },
+
+    async send(localId, text) {
+      update(localId, (s) => ({ ...s, ...addUserMessage(s, text) }));
+      await luna.session.send(localId, text);
+    },
+
+    async respond(localId, requestId, decision) {
+      update(localId, (s) => ({ ...s, ...removePermission(s, requestId) }));
+      await luna.session.respondToPermission(localId, requestId, decision);
+    },
+
+    interrupt: (localId) => luna.session.interrupt(localId),
+
+    async setPermissionMode(localId, modeId) {
+      await luna.session.setPermissionMode(localId, modeId);
+      update(localId, (s) => ({ ...s, permissionMode: modeId }));
+    },
+
+    async close(localId) {
+      await luna.session.close(localId);
+      set((state) => {
+        const rest = { ...state.sessions };
+        delete rest[localId];
+        return { sessions: rest, activeId: state.activeId === localId ? null : state.activeId };
+      });
+    },
+  };
+});
