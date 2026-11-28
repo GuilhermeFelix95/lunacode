@@ -8,7 +8,7 @@ Luna is open source, so anyone can customise it. A plugin adds themes, backgroun
 
 - **A plugin is a Git repository** with a `plugin.json` at its root. Hands-on guide: [../plugins.md](../plugins.md).
 - **Installed per user**, in `<Luna data folder>/plugins`, never inside a project. Opening a project never installs or runs a plugin.
-- **Install by URL** (`owner/repo` or a full Git URL). Luna runs the user's own `git` from the PATH to clone. Luna makes no network calls of its own and handles no credentials.
+- **Install by URL or from a folder.** A URL (`owner/repo` or a full Git URL) is cloned with the user's own `git` from the PATH. A local folder (typed path or the native folder picker) without a `.git` is **copied** (no `.git`, `node_modules` or symlinks; up to 2000 files or 50 MB), and Update copies it again. A local folder that is a Git repository is cloned as before. The trust step is the same. Luna makes no network calls of its own and handles no credentials.
 - **Pin a revision** with a tag or commit (`ref`). **Updating is manual**; nothing changes on the user's machine until they ask.
 - **Enable, disable and uninstall** at any time. Uninstalling keeps the plugin's config and state folders (like Herdr), with an option to delete them.
 

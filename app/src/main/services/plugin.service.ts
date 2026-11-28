@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { promises as fs } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, isAbsolute } from 'node:path';
 import {
   PLUGIN_API_VERSION,
   type PluginActionResult,
@@ -12,6 +12,7 @@ import {
   type PluginPrepareResult,
 } from '@luna/shared';
 import { parseCommands, parseThemes } from './plugin-contributions';
+import { copyPluginFolder, isPlainFolder } from './plugin-folder';
 import { compareVersions, parseManifest, type PluginManifest } from './plugin-manifest';
 
 interface RegistryEntry {
@@ -92,7 +93,10 @@ export class PluginService {
 
   /** Clones into a staging folder and reads the manifest, without installing anything yet. */
   async prepare(source: string, ref: string | null, opId: string): Promise<PluginPrepareResult> {
-    const input = normalizeSource(source, ref);
+    const folder = source.trim();
+    const input = (await isPlainFolder(folder))
+      ? ({ ok: true, url: folder, ref: null } as const)
+      : normalizeSource(source, ref);
     if (!input.ok) return input;
     const result = await this.cloneToStaging(input.url, input.ref, opId);
     if (!result.ok) return result;
@@ -322,7 +326,13 @@ export class PluginService {
     this.clones.set(opId, controller);
     try {
       await fs.mkdir(this.staging, { recursive: true });
-      const cloned = await cloneRepo(url, ref, dir, controller.signal);
+      const local = await isPlainFolder(url);
+      if (local && this.overlapsPlugins(url)) {
+        return fail('invalid-source', 'Choose the plugin folder itself, not Luna data.');
+      }
+      const cloned = local
+        ? await this.copyFolder(url, dir)
+        : await cloneRepo(url, ref, dir, controller.signal);
       if (!cloned.ok) {
         await fs.rm(dir, { recursive: true, force: true });
         return cloned;
@@ -341,6 +351,23 @@ export class PluginService {
     } finally {
       this.clones.delete(opId);
     }
+  }
+
+  private overlapsPlugins(folder: string): boolean {
+    const inside = (a: string, b: string): boolean => {
+      const r = relative(a, b);
+      return r === '' || (!r.startsWith('..') && !isAbsolute(r));
+    };
+    return inside(folder, this.plugins) || inside(this.plugins, folder);
+  }
+
+  private async copyFolder(
+    source: string,
+    dir: string,
+  ): Promise<{ ok: true; commit: string } | Fail> {
+    const copy = await copyPluginFolder(source, dir);
+    if (!copy.ok) return fail('folder-too-large', 'The folder is too large to be a plugin.');
+    return { ok: true, commit: copy.fingerprint };
   }
 
   private async discard(stagingId: string): Promise<void> {

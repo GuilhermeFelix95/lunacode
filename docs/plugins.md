@@ -10,11 +10,11 @@ A plugin can add:
 | Show a live value in the status bar (with an icon)    | `statusBar.set`                        | yes                  |
 | Add an action to the Ctrl+K palette, maybe a shortcut | a **command** (`contributes.commands`) | yes                  |
 
-A plugin is a Git repository with a `plugin.json` at its root. Luna clones it with your own `git`, shows the commit and a trust warning, and only then installs it.
+A plugin is a folder (or Git repository) with a `plugin.json` at its root. Luna copies the folder, or clones the repository with your own `git`, shows a trust warning, and only then installs it.
 
 ## Before you start
 
-- `git` in your PATH (Luna refuses to install without it).
+- `git` in your PATH, only if you install from a repository (a plain folder needs no git).
 - A Luna version number for `minLunaVersion`: the status bar shows it (for example `v0.0.0`). Use that value or lower.
 - Code plugins run in Node as **you**, with your permissions. There is no sandbox, so never install or write a plugin you would not run in a terminal.
 
@@ -135,32 +135,24 @@ if (data.method === 'command.run' && data.params.id === 'reset') {
 
 ## 4. Try it on your machine
 
-A plugin is installed from Git, and a local folder works as a repository. From inside your plugin folder:
+No git needed. Open **Settings > Plugins**, then either press **Choose folder** and pick your plugin folder, or paste its absolute path (for example `C:/Users/you/dev/my-theme`) into the address field. Press **Install**, read the warning, and confirm. The plugin appears in the list and switches on.
 
-```bash
-git init -b main
-git add .
-git commit -m "first version"
-```
+Luna **copies** the folder (without `.git`, `node_modules` or symbolic links; up to 2000 files or 50 MB), so the installed copy does not change when you edit your files. Edit loop: change your files, then press **Update** on the plugin and Luna copies the folder again. The "commit" shown is a short fingerprint of the copied files, so you can see whether it changed.
 
-Then open **Settings > Plugins**, paste the folder's absolute path (for example `C:/Users/you/dev/my-theme`) into the address field, press **Install**, read the commit and the warning, and confirm. The plugin appears in the list and switches on.
-
-Edit loop: change your files, `git commit -am "…"`, then press **Update** on the plugin. Luna only installs **committed** work, so an uncommitted change never shows up. This is the most common reason "my change does nothing".
-
-To share it, push the repository to GitHub. Anyone installs it with `owner/repository`. They can pin a tag or commit in the **ref** field; updates are always manual.
+If the folder is a Git repository, Luna clones it instead, so only **committed** work is installed (commit before **Update**). To share a plugin, push it to GitHub; anyone installs it with `owner/repository`, optionally pinning a tag or commit in the **ref** field. Updates are always manual.
 
 ## 5. When it does not work
 
-| What you see                                     | Cause and fix                                                                                       |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| "no valid plugin.json, so nothing was installed" | The file is missing from the repo root, is not committed, or a required field is wrong (see below). |
-| "already installed"                              | Same `id` as an installed plugin. Use **Update**, or uninstall first.                               |
-| Stays off, "Requires Luna X or newer"            | Lower `minLunaVersion`, or update Luna.                                                             |
-| "Git was not found in your PATH"                 | Install git and restart Luna.                                                                       |
-| Status **Failed**                                | Your process exited (an uncaught error). Fix it, commit, **Update**, or switch it off and on.       |
-| Theme missing in Appearance                      | The plugin is off, or the theme entry was dropped (check `id`, `label`, token names and values).    |
-| Colour changes in one scheme only                | You defined `dark` but not `light` tokens (or the reverse).                                         |
-| Shortcut does nothing                            | Not `Ctrl+Alt+…` form, another plugin owns it, or the plugin is not running.                        |
+| What you see                                     | Cause and fix                                                                                                                |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| "no valid plugin.json, so nothing was installed" | The file is missing from the folder root, is not committed (for a Git repository), or a required field is wrong (see below). |
+| "already installed"                              | Same `id` as an installed plugin. Use **Update**, or uninstall first.                                                        |
+| Stays off, "Requires Luna X or newer"            | Lower `minLunaVersion`, or update Luna.                                                                                      |
+| "Git was not found in your PATH"                 | Install git and restart Luna.                                                                                                |
+| Status **Failed**                                | Your process exited (an uncaught error). Fix it, press **Update**, or switch it off and on.                                  |
+| Theme missing in Appearance                      | The plugin is off, or the theme entry was dropped (check `id`, `label`, token names and values).                             |
+| Colour changes in one scheme only                | You defined `dark` but not `light` tokens (or the reverse).                                                                  |
+| Shortcut does nothing                            | Not `Ctrl+Alt+…` form, another plugin owns it, or the plugin is not running.                                                 |
 
 `plugin.json` required fields: `id` (lowercase letters and digits separated by `.` or `-`, up to 64), `name`, `version` (`1`, `1.2` or `1.2.3`), `apiVersion` (an integer, currently `1`), `minLunaVersion`. Optional: `description`, `main` (relative path inside the folder), `contributes`.
 
@@ -169,7 +161,7 @@ To share it, push the repository to GitHub. Anyone installs it with `owner/repos
 - No side panels or tabs, no custom UI, no JavaScript injected into the interface. A plugin reaches the UI only through themes, status items and commands.
 - No access to prompts, CLI output, tokens or credentials. Luna never gives them to plugins.
 - No API to read sessions or the project yet.
-- Subfolders of a repository are not supported: `plugin.json` must be at the root.
+- Subfolders of a repository or folder are not supported: `plugin.json` must be at the root.
 
 ## Using a chat agent
 
