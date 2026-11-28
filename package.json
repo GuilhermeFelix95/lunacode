@@ -1,8 +1,24 @@
 {
   "name": "luna",
   "private": true,
+  "type": "module",
   "license": "Apache-2.0",
   "packageManager": "pnpm@12.15.0",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": "\u003e=20"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "prettier": "^3.10.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run"
+  }
 }
-

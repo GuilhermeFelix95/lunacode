@@ -2,5 +2,8 @@
   "name": "@luna/shared",
   "version": "0.0.0",
   "private": true,
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
 }

@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+
+# Cancel superseded runs of the same PR/branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # Fast, whole-repo checks.
+      - run: pnpm format:check
+      - run: pnpm lint
+
+      # Typecheck and tests only for packages affected by the change
+      # (and their dependents). On main pushes, compare with the previous commit.
+      - name: Typecheck and test affected packages
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || 'HEAD~1' }}
+        run: |
+          pnpm -r --filter "...[$BASE]" --if-present typecheck
+          pnpm exec vitest run --changed "$BASE"
