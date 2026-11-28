@@ -17,5 +17,8 @@ export function registerSessionHandlers(
   handle(IpcChannel.SessionSetPermissionMode, trusted, (req) =>
     sessions.setPermissionMode(req.localId, req.modeId),
   );
+  handle(IpcChannel.SessionSetEffort, trusted, (req) =>
+    sessions.setEffort(req.localId, req.effortId),
+  );
   handle(IpcChannel.SessionClose, trusted, (req) => sessions.close(req.localId));
 }

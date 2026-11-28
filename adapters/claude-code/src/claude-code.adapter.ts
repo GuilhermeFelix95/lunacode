@@ -2,6 +2,7 @@ import { query } from '@anthropic-ai/claude-agent-sdk';
 import { findExecutable, runCommand, type RunCommand } from '@luna/adapter-core';
 import type { AuthState, CliAdapter, CliDetection } from '@luna/shared';
 import { ClaudeCodeSession, type ClaudeQueryFn } from './claude-code.session';
+import { CLAUDE_EFFORT_LEVELS } from './effort-levels';
 import { CLAUDE_PERMISSION_MODES } from './permission-modes';
 
 const EXECUTABLE_NAMES = ['claude'] as const;
@@ -31,9 +32,11 @@ export function createClaudeCodeAdapter(deps: ClaudeCodeAdapterDeps = {}): CliAd
       resumeSession: true,
       interrupt: true,
       switchPermissionMode: true,
+      switchEffort: true,
       alwaysAllow: true,
     },
     permissionModes: CLAUDE_PERMISSION_MODES,
+    effortLevels: CLAUDE_EFFORT_LEVELS,
 
     async detect(): Promise<CliDetection> {
       const executablePath = find(EXECUTABLE_NAMES);

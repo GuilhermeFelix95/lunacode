@@ -11,12 +11,15 @@ async function collect(events: AsyncIterable<SessionEvent>): Promise<SessionEven
 }
 
 function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
-  const capture: { options?: Options } = {};
+  const capture: { options?: Options; applyFlagSettings: ReturnType<typeof vi.fn> } = {
+    applyFlagSettings: vi.fn(() => Promise.resolve()),
+  };
   const query: ClaudeQueryFn = (params) => {
     capture.options = params.options ?? {};
     return Object.assign(script(capture.options), {
       interrupt: vi.fn(),
       setPermissionMode: vi.fn(),
+      applyFlagSettings: capture.applyFlagSettings,
       close: vi.fn(),
     }) as unknown as Query;
   };
@@ -40,6 +43,14 @@ describe('ClaudeCodeSession', () => {
       allowDangerouslySkipPermissions: true,
       resume: 'abc',
     });
+  });
+
+  it('applies a known effort level to the session and rejects unknown ones', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    const session = await adapter.startSession({ cwd: '.' });
+    await session.setEffort('xhigh');
+    expect(capture.applyFlagSettings).toHaveBeenCalledWith({ effortLevel: 'xhigh' });
+    await expect(session.setEffort('turbo')).rejects.toThrow();
   });
 
   it('rejects unknown permission modes', async () => {

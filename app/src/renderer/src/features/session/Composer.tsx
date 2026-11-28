@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
 import { useClis } from '../cli/use-clis';
+import { EffortPicker } from './EffortPicker';
 import { ModePicker } from './ModePicker';
 import { useSessionStore, type SessionEntry } from './session.store';
 import styles from './Composer.module.css';
@@ -19,6 +20,21 @@ function ModeSelect({ session }: { session: SessionEntry }) {
       value={session.permissionMode}
       disabled={session.busy}
       onChange={(id) => void setMode(session.localId, id)}
+    />
+  );
+}
+
+function EffortSelect({ session }: { session: SessionEntry }) {
+  const { data } = useClis();
+  const setEffort = useSessionStore((s) => s.setEffort);
+  const cli = data?.find((c) => c.id === session.cliId);
+  if (!cli?.capabilities.switchEffort || cli.effortLevels.length === 0) return null;
+
+  return (
+    <EffortPicker
+      levels={cli.effortLevels}
+      value={session.effort}
+      onChange={(id) => void setEffort(session.localId, id)}
     />
   );
 }
@@ -58,6 +74,7 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
         />
         <div className={styles.bar}>
           <ModeSelect session={session} />
+          <EffortSelect session={session} />
           <span className={styles.spacer} />
           {session.busy ? (
             <Button

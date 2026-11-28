@@ -107,6 +107,10 @@ export interface IpcContract {
     request: { localId: string; modeId: string };
     response: void;
   };
+  [IpcChannel.SessionSetEffort]: {
+    request: { localId: string; effortId: string };
+    response: void;
+  };
   [IpcChannel.SessionClose]: { request: { localId: string }; response: void };
 }
 
@@ -177,6 +181,7 @@ export interface LunaApi {
     ): Promise<void>;
     interrupt(localId: string): Promise<void>;
     setPermissionMode(localId: string, modeId: string): Promise<void>;
+    setEffort(localId: string, effortId: string): Promise<void>;
     close(localId: string): Promise<void>;
     /** Subscribes to session events; returns an unsubscribe function. */
     onEvent(listener: (envelope: SessionEnvelope) => void): () => void;

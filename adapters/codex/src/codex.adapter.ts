@@ -1,6 +1,6 @@
 import { findExecutable, runCommand, type RunCommand } from '@luna/adapter-core';
 import type { CliAdapter, CliDetection } from '@luna/shared';
-import { CodexSession } from './codex.session';
+import { CODEX_EFFORT_LEVELS, CodexSession } from './codex.session';
 
 const EXECUTABLE_NAMES = ['codex'] as const;
 
@@ -21,12 +21,15 @@ export function createCodexAdapter(deps: CodexAdapterDeps = {}): CliAdapter {
       interrupt: true,
       switchPermissionMode: true,
       alwaysAllow: false,
+      switchEffort: true,
     },
     permissionModes: [
       { id: 'untrusted', label: 'Untrusted', skipsApproval: false },
       { id: 'on-request', label: 'On request', skipsApproval: false },
       { id: 'never', label: 'Never ask', skipsApproval: true },
     ],
+
+    effortLevels: CODEX_EFFORT_LEVELS,
 
     async detect(): Promise<CliDetection> {
       const executablePath = find(EXECUTABLE_NAMES);

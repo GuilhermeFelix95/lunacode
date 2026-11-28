@@ -44,6 +44,10 @@ export class SessionManager {
     return this.require(localId).setPermissionMode(modeId);
   }
 
+  setEffort(localId: string, effortId: string): Promise<void> {
+    return this.require(localId).setEffort(effortId);
+  }
+
   close(localId: string): void {
     const session = this.sessions.get(localId);
     if (!session) return;
