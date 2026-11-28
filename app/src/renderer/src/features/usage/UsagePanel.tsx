@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Gauge } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CliSummary, UsageWindow } from '@luna/shared';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
@@ -10,22 +12,61 @@ import styles from './UsagePanel.module.css';
 
 const REFRESH_MS = 5 * 60_000;
 
-/** Plan limits (5 hours, weekly) of every signed-in CLI, as each CLI reports them. */
+/** Sidebar button that opens a balloon with the plan limits (5 hours, weekly) of every signed-in CLI. */
 export function UsagePanel() {
   const { t } = useTranslation();
   const collapsed = useLayoutStore((s) => !s.sidebarOpen);
   const clis = useClis().data ?? [];
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const shown = clis.filter(
     (c) => c.detection.status === 'installed' && c.detection.auth !== 'logged-out',
   );
-  if (collapsed || shown.length === 0) return null;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const onPointer = (e: MouseEvent): void => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+    };
+  }, [open]);
+
+  if (shown.length === 0) return null;
   return (
-    <section className={styles.root} aria-label={t('usage.title')}>
-      <h2 className={styles.title}>{t('usage.title')}</h2>
-      {shown.map((cli) => (
-        <CliUsage key={cli.id} cli={cli} />
-      ))}
-    </section>
+    <div className={styles.root} ref={ref}>
+      <button
+        type="button"
+        className={styles.button}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        data-collapsed={collapsed || undefined}
+        title={collapsed ? t('usage.title') : undefined}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Gauge size={15} strokeWidth={1.75} aria-hidden="true" />
+        {!collapsed && <span>{t('usage.title')}</span>}
+      </button>
+      {open && (
+        <div
+          className={styles.balloon}
+          role="dialog"
+          aria-label={t('usage.title')}
+          data-collapsed={collapsed || undefined}
+        >
+          {shown.map((cli) => (
+            <CliUsage key={cli.id} cli={cli} />
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
