@@ -65,7 +65,8 @@
       "outcome": {
         "allowed": "Allowed",
         "denied": "Denied",
-        "canceled": "Canceled"
+        "canceled": "Canceled",
+        "failed": "Allowed, but failed"
       }
     }
   },
