@@ -25,7 +25,22 @@ export interface CliSummary {
 export interface StartSessionRequest {
   cliId: string;
   cwd: string;
+  localId?: string;
   permissionMode?: string;
+  resumeSessionId?: string;
+}
+
+/** Local layout metadata; conversation contents remain in each CLI's history. */
+export interface ConversationLayout {
+  sessions: {
+    cliId: string;
+    folder: string;
+    nativeSessionId?: string;
+    localId: string;
+    interrupted: boolean;
+  }[];
+  activeLocalId: string | null;
+  onboardingComplete: boolean;
 }
 
 /** A session event tagged with the Luna-side session id it belongs to. */

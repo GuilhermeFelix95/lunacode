@@ -4,6 +4,8 @@ export const IpcChannel = {
   CliList: 'cli:list',
   DialogPickFolder: 'dialog:pick-folder',
   WorkspaceDefaultFolder: 'workspace:default-folder',
+  ConversationLayoutLoad: 'conversation-layout:load',
+  ConversationLayoutSave: 'conversation-layout:save',
   FsList: 'fs:list',
   FsRead: 'fs:read',
   FsWrite: 'fs:write',

@@ -73,4 +73,113 @@ describe('SessionManager', () => {
     const manager = new SessionManager(new AdapterRegistry([]), () => undefined);
     await expect(manager.start({ cliId: 'nope', cwd: '.' })).rejects.toThrow('Unknown CLI');
   });
+
+  it('rejects a concurrent start using the same local id', async () => {
+    const { adapter, session } = fakeAdapter([]);
+    let resolveStart: ((session: CliSession) => void) | undefined;
+    adapter.startSession = vi.fn(
+      () => new Promise<CliSession>((resolve) => (resolveStart = resolve)),
+    );
+    const manager = new SessionManager(new AdapterRegistry([adapter]), () => undefined);
+
+    const starting = manager.start({ cliId: 'fake', cwd: '.', localId: 'local-1' });
+    await expect(manager.start({ cliId: 'fake', cwd: '.', localId: 'local-1' })).rejects.toThrow(
+      'Session already exists',
+    );
+
+    resolveStart?.(session);
+    await expect(starting).resolves.toEqual({ localId: 'local-1' });
+    expect(adapter.startSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes a session whose start is cancelled before it resolves', async () => {
+    const { adapter, session } = fakeAdapter([]);
+    let resolveStart: ((session: CliSession) => void) | undefined;
+    adapter.startSession = vi.fn(
+      () => new Promise<CliSession>((resolve) => (resolveStart = resolve)),
+    );
+    const manager = new SessionManager(new AdapterRegistry([adapter]), () => undefined);
+
+    const starting = manager.start({ cliId: 'fake', cwd: '.', localId: 'local-1' });
+    manager.close('local-1');
+    resolveStart?.(session);
+
+    await expect(starting).rejects.toThrow('Session was closed while starting');
+    expect(session.close).toHaveBeenCalledTimes(1);
+    expect(() => manager.send('local-1', 'hello')).toThrow('Unknown session');
+  });
+
+  it('forwards a native session id when resuming', async () => {
+    const { adapter } = fakeAdapter([]);
+    const manager = new SessionManager(new AdapterRegistry([adapter]), () => undefined);
+
+    await manager.start({
+      cliId: 'fake',
+      cwd: '.',
+      localId: 'local-1',
+      resumeSessionId: 'native-1',
+    });
+
+    expect(adapter.startSession).toHaveBeenCalledWith({ cwd: '.', resumeSessionId: 'native-1' });
+  });
+
+  it('ignores late events and stream completion from a replaced session', async () => {
+    const { adapter } = fakeAdapter([]);
+    const streams: Array<{
+      session: CliSession;
+      finish: () => void;
+      started: Promise<void>;
+      finished: Promise<void>;
+    }> = [];
+    adapter.startSession = vi.fn(() => {
+      let finish!: () => void;
+      let signalStarted!: () => void;
+      let signalFinished!: () => void;
+      const started = new Promise<void>((resolve) => {
+        signalStarted = resolve;
+      });
+      const finished = new Promise<void>((resolve) => {
+        signalFinished = resolve;
+      });
+      const session: CliSession = {
+        async *events() {
+          signalStarted();
+          await new Promise<void>((resolve) => {
+            finish = resolve;
+          });
+          yield { type: 'text_delta', text: 'old stream final event' };
+          signalFinished();
+        },
+        send: vi.fn(),
+        respondToPermission: vi.fn(),
+        interrupt: vi.fn(() => Promise.resolve()),
+        setPermissionMode: vi.fn(() => Promise.resolve()),
+        setEffort: vi.fn(() => Promise.resolve()),
+        listModels: vi.fn(() => Promise.resolve([])),
+        setModel: vi.fn(() => Promise.resolve()),
+        close: vi.fn(),
+      };
+      streams.push({ session, finish: () => finish(), started, finished });
+      return Promise.resolve(session);
+    });
+    const seen: SessionEnvelope[] = [];
+    const manager = new SessionManager(new AdapterRegistry([adapter]), (envelope) =>
+      seen.push(envelope),
+    );
+
+    await manager.start({ cliId: 'fake', cwd: '.', localId: 'local-1' });
+    const oldStream = streams[0];
+    await oldStream.started;
+    manager.close('local-1');
+    await manager.start({ cliId: 'fake', cwd: '.', localId: 'local-1' });
+    const newStream = streams[1];
+    await newStream.started;
+
+    oldStream.finish();
+    await oldStream.finished;
+
+    manager.send('local-1', 'new session is still registered');
+    expect(newStream.session.send).toHaveBeenCalledWith('new session is still registered');
+    expect(seen).toEqual([]);
+  });
 });

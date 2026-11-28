@@ -20,6 +20,10 @@ const api: LunaApi = {
   workspace: {
     defaultFolder: () => ipcRenderer.invoke(IpcChannel.WorkspaceDefaultFolder),
   },
+  conversationLayout: {
+    load: () => ipcRenderer.invoke(IpcChannel.ConversationLayoutLoad),
+    save: (layout) => ipcRenderer.invoke(IpcChannel.ConversationLayoutSave, layout),
+  },
   fs: {
     list: (root, dir) => ipcRenderer.invoke(IpcChannel.FsList, { root, path: dir }),
     read: (root, path, force) => ipcRenderer.invoke(IpcChannel.FsRead, { root, path, force }),

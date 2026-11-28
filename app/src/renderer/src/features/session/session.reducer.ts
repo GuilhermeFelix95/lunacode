@@ -54,6 +54,22 @@ export function addUserMessage(state: SessionState, text: string): SessionState 
 
 export function applySessionEvent(state: SessionState, event: SessionEvent): SessionState {
   switch (event.type) {
+    case 'history':
+      return {
+        ...state,
+        items: event.messages.map((message) =>
+          message.role === 'tool'
+            ? {
+                kind: 'tool',
+                id: message.id,
+                name: message.name,
+                input: message.input,
+                ...(message.output !== undefined && { output: message.output }),
+                ...(message.isError !== undefined && { isError: message.isError }),
+              }
+            : { kind: message.role, id: message.id, text: message.text },
+        ),
+      };
     case 'session_started':
       return { ...state, permissionMode: event.permissionMode };
     case 'text_delta':
