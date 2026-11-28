@@ -38,10 +38,6 @@
   color: var(--color-text-muted);
 }
 
-.cliPicker {
-  position: relative;
-}
-
 .pickerButton {
   min-width: 0;
   max-width: 190px;
@@ -53,13 +49,6 @@
 .folderName {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.cliMenu {
-  position: absolute;
-  z-index: 2;
-  top: calc(100% + var(--space-1));
-  left: 0;
 }
 
 .close {
@@ -143,4 +132,17 @@
   border-radius: var(--radius-lg);
   background: var(--color-danger-bg);
   color: var(--color-text);
+}
+
+.agentMenu {
+  position: relative;
+  flex: none;
+}
+
+.agentPopup {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  min-width: 240px;
 }

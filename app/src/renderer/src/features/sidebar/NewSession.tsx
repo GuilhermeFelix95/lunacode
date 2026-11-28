@@ -1,62 +1,50 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, Plus } from 'lucide-react';
-import { Kbd } from '../../components/Kbd/Kbd';
+import { FolderPlus } from 'lucide-react';
+import { Menu } from '../../components/Menu/Menu';
 import { luna } from '../../ipc/luna';
-import { useClis } from '../cli/use-clis';
 import { useSessionStore } from '../session/session.store';
+import { useAgentEntries } from './use-agent-entries';
 import styles from './NewSession.module.css';
 
+/** "Add project": pick a folder, then the agent that will work in it. Ctrl N asks for an agent in the current folder. */
 export function NewSession() {
   const { t } = useTranslation();
-  const { data } = useClis();
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
   const start = useSessionStore((s) => s.start);
-  const available = data?.filter((cli) => cli.detection.status === 'installed') ?? [];
-  const cli = available.find((entry) => entry.id === active?.cliId) ?? available[0];
-  const create = useCallback(
-    async (pickProject: boolean) => {
-      if (!cli) return;
-      const cwd = pickProject
-        ? await luna.dialog.pickFolder()
-        : (active?.cwd ?? (await luna.workspace.defaultFolder()));
-      if (cwd) await start(cli.id, cwd);
-    },
-    [active?.cwd, cli, start],
-  );
+  const [folder, setFolder] = useState<string | null>(null);
+  const close = useCallback(() => setFolder(null), []);
+  const entries = useAgentEntries((cli) => {
+    if (folder) void start(cli.id, folder);
+  });
+
+  const addProject = async (): Promise<void> => setFolder(await luna.dialog.pickFolder());
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'n') {
         event.preventDefault();
-        void create(false);
+        void (async () => setFolder(active?.cwd ?? (await luna.workspace.defaultFolder())))();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [create]);
+  }, [active?.cwd]);
 
   return (
     <div className={styles.root}>
-      <button
-        type="button"
-        className={styles.trigger}
-        disabled={!cli}
-        onClick={() => void create(false)}
-      >
-        <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
-        <span>{t('cli.newSession')}</span>
-        <Kbd>Ctrl N</Kbd>
+      <button type="button" className={styles.trigger} onClick={() => void addProject()}>
+        <FolderPlus size={15} strokeWidth={1.75} aria-hidden="true" />
+        <span>{t('cli.addProject')}</span>
       </button>
-      <button
-        type="button"
-        className={styles.trigger}
-        disabled={!cli}
-        onClick={() => void create(true)}
-      >
-        <FolderOpen size={15} strokeWidth={1.75} aria-hidden="true" />
-        <span>{t('cli.openProject')}</span>
-      </button>
+      {folder && (
+        <div className={styles.backdrop}>
+          <div className={styles.dialog}>
+            <p className={styles.dialogTitle}>{t('cli.chooseAgent')}</p>
+            <Menu entries={entries} label={t('cli.chooseAgent')} onClose={close} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
