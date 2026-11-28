@@ -200,6 +200,11 @@
   "plugins": {
     "title": "Plugins",
     "sourceLabel": "Repositório ou pasta do plugin",
+    "checkUpdates": "Verificar atualizações",
+    "updateAvailable": "Atualização disponível",
+    "updateUnknown": "Não foi possível verificar esta origem.",
+    "updatesFound": "{{count}} atualização(ões) disponível(is).",
+    "upToDate": "Tudo está atualizado.",
     "chooseFolder": "Escolher pasta",
     "sourcePlaceholder": "github.com/dono/repositorio, dono/repositorio ou caminho de uma pasta",
     "refLabel": "Tag ou commit",

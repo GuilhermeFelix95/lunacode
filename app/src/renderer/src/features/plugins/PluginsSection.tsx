@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PluginUpdateStatus } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
+import { luna } from '../../ipc/luna';
 import { InstallBox } from './InstallBox';
 import { PluginRow } from './PluginRow';
 import { usePlugins } from './use-plugins';
@@ -9,7 +12,20 @@ import styles from './Plugins.module.css';
 export function PluginsSection() {
   const { t } = useTranslation();
   const { data, isPending, isError, refetch } = usePlugins();
+  const [statuses, setStatuses] = useState<Record<string, PluginUpdateStatus>>({});
+  const [checking, setChecking] = useState(false);
+  const [checked, setChecked] = useState<'ok' | 'error' | null>(null);
   const failed = isError || (data !== undefined && !data.ok);
+
+  async function check(): Promise<void> {
+    setChecking(true);
+    const result = await luna.plugins.checkUpdates();
+    setChecking(false);
+    setChecked(result.ok ? 'ok' : 'error');
+    if (result.ok) setStatuses(result.statuses);
+  }
+
+  const available = Object.values(statuses).filter((s) => s === 'available').length;
 
   return (
     <section className={styles.section} aria-labelledby="plugins-title">
@@ -37,11 +53,35 @@ export function PluginsSection() {
           <span className={styles.hint}>{t('plugins.empty')}</span>
         </div>
       ) : (
-        <ul className={styles.list}>
-          {data.plugins.map((p) => (
-            <PluginRow key={p.id} plugin={p} />
-          ))}
-        </ul>
+        <>
+          <div className={styles.row}>
+            <Button loading={checking} onClick={() => void check()}>
+              {t('plugins.checkUpdates')}
+            </Button>
+            {checked === 'ok' && (
+              <span className={styles.hint} role="status">
+                {available > 0
+                  ? t('plugins.updatesFound', { count: available })
+                  : t('plugins.upToDate')}
+              </span>
+            )}
+            {checked === 'error' && (
+              <span className={styles.error} role="alert">
+                {t('plugins.errors.folder-unreadable')}
+              </span>
+            )}
+          </div>
+          <ul className={styles.list}>
+            {data.plugins.map((p) => (
+              <PluginRow
+                key={p.id}
+                plugin={p}
+                update={statuses[p.id]}
+                onUpdated={(id) => setStatuses((s) => ({ ...s, [id]: 'current' }))}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

@@ -13,6 +13,7 @@ export function registerPluginsHandlers(
   handle(IpcChannel.PluginsCancel, trusted, (r) => plugins.cancel(r));
   handle(IpcChannel.PluginsSetEnabled, trusted, (r) => pluginRuntime.setEnabled(r.id, r.enabled));
   handle(IpcChannel.PluginsUpdate, trusted, (r) => pluginRuntime.update(r.id));
+  handle(IpcChannel.PluginsCheckUpdates, trusted, () => plugins.checkUpdates());
   handle(IpcChannel.PluginsUninstall, trusted, (r) => pluginRuntime.uninstall(r.id, r.deleteData));
   handle(IpcChannel.PluginsStatusItems, trusted, () => pluginRuntime.statusItems());
   handle(IpcChannel.PluginsContributions, trusted, () => pluginRuntime.contributions());

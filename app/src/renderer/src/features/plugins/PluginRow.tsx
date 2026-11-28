@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PluginErrorCode, PluginInfo } from '@luna/shared';
+import type { PluginErrorCode, PluginInfo, PluginUpdateStatus } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { Switch } from '../../components/Switch/Switch';
 import { luna } from '../../ipc/luna';
@@ -10,7 +10,15 @@ import styles from './Plugins.module.css';
 type Busy = 'toggle' | 'update' | 'uninstall' | null;
 
 /** One installed plugin: state, switch, update and uninstall. */
-export function PluginRow({ plugin }: { plugin: PluginInfo }) {
+export function PluginRow({
+  plugin,
+  update,
+  onUpdated,
+}: {
+  plugin: PluginInfo;
+  update?: PluginUpdateStatus;
+  onUpdated?: (id: string) => void;
+}) {
   const { t } = useTranslation();
   const refresh = useRefreshPlugins();
   const [busy, setBusy] = useState<Busy>(null);
@@ -27,6 +35,7 @@ export function PluginRow({ plugin }: { plugin: PluginInfo }) {
     setError(null);
     const result = await action();
     if (!result.ok) setError(result.code);
+    else if (kind === 'update') onUpdated?.(plugin.id);
     await refresh();
     setBusy(null);
     setConfirming(false);
@@ -43,6 +52,9 @@ export function PluginRow({ plugin }: { plugin: PluginInfo }) {
             {plugin.repo} · v{plugin.version} · {plugin.commit}
           </span>
         </div>
+        {update === 'available' && (
+          <span className={styles.badge}>{t('plugins.updateAvailable')}</span>
+        )}
         <span className={styles.pill} data-state={plugin.state}>
           <i aria-hidden="true" />
           {t(`plugins.state.${plugin.state}`)}
@@ -81,6 +93,7 @@ export function PluginRow({ plugin }: { plugin: PluginInfo }) {
           {t('plugins.needsNewer', { version: plugin.minLunaVersion })}
         </span>
       )}
+      {update === 'unknown' && <span className={styles.hint}>{t('plugins.updateUnknown')}</span>}
       {plugin.state === 'failed' && <span className={styles.hint}>{t('plugins.failedHint')}</span>}
       {error && (
         <p className={styles.error} role="alert">
