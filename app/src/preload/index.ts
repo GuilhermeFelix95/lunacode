@@ -91,6 +91,8 @@ const api: LunaApi = {
     setEffort: (localId, effortId) =>
       ipcRenderer.invoke(IpcChannel.SessionSetEffort, { localId, effortId }),
     listModels: (localId) => ipcRenderer.invoke(IpcChannel.SessionListModels, { localId }),
+    listModelsFor: (cliId, cwd) =>
+      ipcRenderer.invoke(IpcChannel.SessionListModelsFor, { cliId, cwd }),
     setModel: (localId, modelId) =>
       ipcRenderer.invoke(IpcChannel.SessionSetModel, { localId, modelId }),
     close: (localId) => ipcRenderer.invoke(IpcChannel.SessionClose, { localId }),

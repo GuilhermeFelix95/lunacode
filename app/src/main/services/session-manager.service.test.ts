@@ -37,6 +37,14 @@ function fakeAdapter(events: SessionEvent[]) {
 }
 
 describe('SessionManager', () => {
+  it('lists models for a cli without a session and closes the transient one', async () => {
+    const { adapter, session } = fakeAdapter([]);
+    const manager = new SessionManager(new AdapterRegistry([adapter]), () => {});
+    await manager.listModelsFor('fake', '.');
+    expect(session.listModels).toHaveBeenCalled();
+    expect(session.close).toHaveBeenCalled();
+  });
+
   it('tags events with the local id and routes calls to the right session', async () => {
     const { adapter } = fakeAdapter([{ type: 'text_delta', text: 'hi' }]);
     const seen: SessionEnvelope[] = [];
