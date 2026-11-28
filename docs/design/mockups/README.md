@@ -13,5 +13,5 @@ They are **reference, not source**: the real tokens live in `app/src/renderer/sr
 | `02-diff-approval-states.html`    | Screen 2: every state, dark and light                      | [02-diff-approval.md](../02-diff-approval.md)     |
 | `03-explorer-editor-options.html` | Screen 3: the three layout options (A approved)            | [03-explorer-editor.md](../03-explorer-editor.md) |
 | `03-explorer-editor-states.html`  | Screen 3: every tree and editor state, dark and light      | [03-explorer-editor.md](../03-explorer-editor.md) |
-
-Screen 4 (git) will add `04-git-*.html` the same way.
+| `04-git-options.html`             | Screen 4: the three layout options (A approved)            | [04-git.md](../04-git.md)                         |
+| `04-git-states.html`              | Screen 4: every state, dark and light                      | [04-git.md](../04-git.md)                         |
