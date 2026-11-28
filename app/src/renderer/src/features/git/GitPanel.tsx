@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { GitActionResult } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
+import { relativeTime } from './relative-time';
 import { GitGate } from './GitStates';
 import { useGitBranches, useGitWorktrees, useRefreshGit } from './use-git';
 import styles from './Git.module.css';
@@ -27,7 +28,7 @@ function Body({
     changes: unknown[];
   };
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const refresh = useRefreshGit();
   const hasCommits = status.head !== null;
   const branches = useGitBranches(root, hasCommits);
@@ -173,7 +174,7 @@ function Body({
                         ? t('git.switching')
                         : b.current
                           ? t('git.current')
-                          : b.when}
+                          : relativeTime(b.when, i18n.language)}
                     </span>
                   </button>
                 </li>

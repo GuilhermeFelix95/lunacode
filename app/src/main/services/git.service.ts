@@ -158,7 +158,7 @@ export class GitService {
     const res = await run(root, [
       'for-each-ref',
       '--sort=-committerdate',
-      '--format=%(HEAD)\t%(refname:short)\t%(committerdate:relative)',
+      '--format=%(HEAD)\t%(refname:short)\t%(committerdate:unix)',
       'refs/heads',
     ]);
     if (res.code !== 0) throw new Error(first(res.stderr) || 'git branch failed');
@@ -167,7 +167,7 @@ export class GitService {
       .filter(Boolean)
       .map((line) => {
         const [mark, name, when] = line.split('\t');
-        return { name, current: mark === '*', when: when ?? '' };
+        return { name, current: mark === '*', when: Number(when) || 0 };
       });
   }
 
