@@ -32,9 +32,9 @@ export async function isPlainFolder(source: string): Promise<boolean> {
 /**
  * Copies a plugin folder into `dest`. Symbolic links, `.git` and `node_modules` are left out, and a
  * folder with too many files or bytes is refused (a wrong pick such as a whole drive stops early).
- * The fingerprint is a hash of the copied paths and contents, so the user can tell versions apart.
+ * With `dest` null nothing is written and only the fingerprint is computed. The fingerprint is a hash of the copied paths and contents, so the user can tell versions apart.
  */
-export async function copyPluginFolder(source: string, dest: string): Promise<FolderCopy> {
+export async function copyPluginFolder(source: string, dest: string | null): Promise<FolderCopy> {
   const hash = createHash('sha256');
   let files = 0;
   let bytes = 0;
@@ -42,7 +42,7 @@ export async function copyPluginFolder(source: string, dest: string): Promise<Fo
   async function walk(rel: string): Promise<boolean> {
     const entries = await fs.readdir(join(source, rel), { withFileTypes: true });
     entries.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-    await fs.mkdir(join(dest, rel), { recursive: true });
+    if (dest) await fs.mkdir(join(dest, rel), { recursive: true });
     for (const entry of entries) {
       const path = join(rel, entry.name);
       if (entry.isSymbolicLink()) continue;
@@ -55,7 +55,7 @@ export async function copyPluginFolder(source: string, dest: string): Promise<Fo
         bytes += data.length;
         if (files > FOLDER_MAX_FILES || bytes > FOLDER_MAX_BYTES) return false;
         hash.update(path.split('\\').join('/')).update('\0').update(data).update('\0');
-        await fs.writeFile(join(dest, path), data);
+        if (dest) await fs.writeFile(join(dest, path), data);
       }
     }
     return true;

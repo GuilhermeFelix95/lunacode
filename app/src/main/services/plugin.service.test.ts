@@ -174,6 +174,21 @@ describe('PluginService', () => {
     expect(prepared.preview.commit).toBe(first.slice(0, 12));
   });
 
+  it('checks a repository for a newer commit with ls-remote', async () => {
+    await install();
+    const status = async () => {
+      const r = await service.checkUpdates();
+      return r.ok ? r.statuses['branch-badge'] : null;
+    };
+    expect(await status()).toBe('current');
+    writeFileSync(
+      path.join(repo, 'plugin.json'),
+      JSON.stringify({ ...manifest, version: '0.9.0' }),
+    );
+    git(repo, 'commit', '-qam', 'bump');
+    expect(await status()).toBe('available');
+  });
+
   it('toggles, and keeps the choice', async () => {
     await install();
     expect(await service.setEnabled('branch-badge', false)).toEqual({ ok: true });

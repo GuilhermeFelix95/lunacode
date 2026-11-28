@@ -47,6 +47,7 @@ const api: LunaApi = {
     cancel: (target) => ipcRenderer.invoke(IpcChannel.PluginsCancel, target),
     setEnabled: (id, enabled) => ipcRenderer.invoke(IpcChannel.PluginsSetEnabled, { id, enabled }),
     update: (id) => ipcRenderer.invoke(IpcChannel.PluginsUpdate, { id }),
+    checkUpdates: () => ipcRenderer.invoke(IpcChannel.PluginsCheckUpdates),
     uninstall: (id, deleteData) =>
       ipcRenderer.invoke(IpcChannel.PluginsUninstall, { id, deleteData }),
     statusItems: () => ipcRenderer.invoke(IpcChannel.PluginsStatusItems),

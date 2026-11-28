@@ -139,6 +139,8 @@ No git needed. Open **Settings > Plugins**, then either press **Choose folder** 
 
 Luna **copies** the folder (without `.git`, `node_modules` or symbolic links; up to 2000 files or 50 MB), so the installed copy does not change when you edit your files. Edit loop: change your files, then press **Update** on the plugin and Luna copies the folder again. The "commit" shown is a short fingerprint of the copied files, so you can see whether it changed.
 
+To see whether an installed plugin has a newer version, press **Check for updates** in Settings > Plugins. Luna asks the plugin's source (your own `git`, or re-reads the folder) only when you press it, marks the ones with news as **Update available**, and never updates by itself.
+
 If the folder is a Git repository, Luna clones it instead, so only **committed** work is installed (commit before **Update**). To share a plugin, push it to GitHub; anyone installs it with `owner/repository`, optionally pinning a tag or commit in the **ref** field. Updates are always manual.
 
 ## 5. When it does not work

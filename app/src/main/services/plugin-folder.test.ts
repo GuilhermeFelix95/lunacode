@@ -118,3 +118,21 @@ describe('PluginService with a local folder', () => {
     expect(result.ok === false && result.code).toBe('invalid-source');
   });
 });
+
+describe('PluginService.checkUpdates', () => {
+  it('reports a folder as current, then available after a change, then unknown when gone', async () => {
+    const src = await makePlugin();
+    const svc = new PluginService(join(base, 'root'), '1.0.0');
+    const prepared = await svc.prepare(src, null, 'op1');
+    if (prepared.ok) await svc.confirm(prepared.preview.stagingId);
+    const status = async () => {
+      const r = await svc.checkUpdates();
+      return r.ok ? r.statuses['demo'] : null;
+    };
+    expect(await status()).toBe('current');
+    await writeFile(join(src, 'plugin.json'), manifest().replace('1.0.0', '1.2.0'));
+    expect(await status()).toBe('available');
+    await rm(src, { recursive: true, force: true });
+    expect(await status()).toBe('unknown');
+  });
+});

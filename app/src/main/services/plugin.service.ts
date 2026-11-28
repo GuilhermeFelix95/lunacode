@@ -10,9 +10,11 @@ import {
   type PluginInfo,
   type PluginListResult,
   type PluginPrepareResult,
+  type PluginUpdatesResult,
+  type PluginUpdateStatus,
 } from '@luna/shared';
 import { parseCommands, parseThemes } from './plugin-contributions';
-import { copyPluginFolder, isPlainFolder } from './plugin-folder';
+import { copyPluginFolder, isLocalFolder, isPlainFolder } from './plugin-folder';
 import { compareVersions, parseManifest, type PluginManifest } from './plugin-manifest';
 
 interface RegistryEntry {
@@ -276,6 +278,25 @@ export class PluginService {
     });
   }
 
+  /**
+   * Asks each plugin's source whether it changed. A folder is re-read; a repository is asked with
+   * `git ls-remote` (the user's own git). Only runs when the user asks.
+   */
+  async checkUpdates(): Promise<PluginUpdatesResult> {
+    try {
+      const registry = await this.readRegistry();
+      const statuses: Record<string, PluginUpdateStatus> = {};
+      await Promise.all(
+        Object.entries(registry).map(async ([id, entry]) => {
+          statuses[id] = await checkEntry(entry).catch(() => 'unknown' as const);
+        }),
+      );
+      return { ok: true, statuses };
+    } catch {
+      return fail('folder-unreadable', 'The plugins could not be read.');
+    }
+  }
+
   /** Removes the code; config and saved data stay unless `deleteData` is set. */
   uninstall(id: string, deleteData: boolean): Promise<PluginActionResult> {
     return this.serial(async () => {
@@ -437,6 +458,38 @@ export function normalizeSource(
     }
   }
   return { ok: true, url: text, ref: cleanRef };
+}
+
+const FULL_HASH = /^[0-9a-f]{40}$/i;
+const CHECK_TIMEOUT_MS = 20_000;
+
+async function checkEntry(entry: RegistryEntry): Promise<PluginUpdateStatus> {
+  if (await isLocalFolder(entry.repo)) {
+    if (await isPlainFolder(entry.repo)) {
+      const copy = await copyPluginFolder(entry.repo, null);
+      if (!copy.ok) return 'unknown';
+      return copy.fingerprint === entry.commit ? 'current' : 'available';
+    }
+  }
+  if (entry.ref && FULL_HASH.test(entry.ref)) return 'current';
+  const target = entry.ref ?? 'HEAD';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
+  try {
+    const run = await git(
+      process.cwd(),
+      ['ls-remote', '--', entry.repo, target, `${target}^{}`],
+      controller.signal,
+    );
+    if (run.code !== 0) return 'unknown';
+    const lines = run.stdout.split(/\r?\n/).filter(Boolean);
+    const line = lines.find((l) => l.endsWith('^{}')) ?? lines[0];
+    const hash = line?.split(/\s/)[0] ?? '';
+    if (!FULL_HASH.test(hash)) return 'unknown';
+    return hash === entry.commit ? 'current' : 'available';
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 interface GitRun {
