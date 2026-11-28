@@ -82,7 +82,7 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     if (isPluginCommand(value)) {
       void luna.plugins
         .drafts()
-        .then((r) => send(session.localId, value, pluginPrompt(value, r.dir)));
+        .then((r) => send(session.localId, value, pluginPrompt(value, r.dir, r.docs)));
       return;
     }
     void send(session.localId, value);

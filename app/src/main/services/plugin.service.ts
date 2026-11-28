@@ -103,6 +103,23 @@ export class PluginService {
     }
   }
 
+  /** Keeps a copy of the plugin guide beside the plugins, for an agent asked to write one. */
+  async installDocs(text: string): Promise<void> {
+    try {
+      const file = this.docsFile;
+      const current = await fs.readFile(file, 'utf8').catch(() => null);
+      if (current === text) return;
+      await fs.mkdir(join(file, '..'), { recursive: true });
+      await fs.writeFile(file, text, 'utf8');
+    } catch {
+      // The guide is a convenience; plugins work without it.
+    }
+  }
+
+  private get docsFile(): string {
+    return join(this.plugins, '.docs', 'plugins.md');
+  }
+
   /** Folders in the plugins directory that hold a valid manifest but are not installed yet. */
   async drafts(): Promise<PluginDraftsResult> {
     try {
@@ -121,9 +138,9 @@ export class PluginService {
         });
       }
       drafts.sort((a, b) => a.name.localeCompare(b.name));
-      return { dir: this.plugins, drafts };
+      return { dir: this.plugins, docs: this.docsFile, drafts };
     } catch {
-      return { dir: this.plugins, drafts: [] };
+      return { dir: this.plugins, docs: this.docsFile, drafts: [] };
     }
   }
 

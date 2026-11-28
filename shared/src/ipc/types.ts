@@ -238,6 +238,8 @@ export interface PluginDraft {
 export interface PluginDraftsResult {
   /** Where Luna keeps plugins; the place an agent writes a new one. */
   dir: string;
+  /** The plugin guide an agent should read before writing a plugin. */
+  docs: string;
   drafts: PluginDraft[];
 }
 
