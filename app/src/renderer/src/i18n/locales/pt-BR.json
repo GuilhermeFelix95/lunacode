@@ -71,7 +71,10 @@
       "high": "Alto",
       "xhigh": "Extra alto",
       "max": "Máximo"
-    }
+    },
+    "pickFolder": "Escolher pasta…",
+    "noFolder": "Sem pasta",
+    "noFolderHint": "Usa a pasta padrão do Luna"
   },
   "session": {
     "untitled": "Nova sessão",
