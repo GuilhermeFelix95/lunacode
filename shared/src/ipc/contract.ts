@@ -1,12 +1,28 @@
 import type { PermissionDecision } from '../adapter';
 import type { IpcChannel } from './channels';
-import type { AppInfo, CliSummary, SessionEnvelope, StartSessionRequest } from './types';
+import type {
+  AppInfo,
+  CliSummary,
+  FileEntry,
+  FilePathRequest,
+  FileReadResult,
+  FileStatResult,
+  SessionEnvelope,
+  StartSessionRequest,
+} from './types';
 
 /** Request/response shape of every invoke-style channel. */
 export interface IpcContract {
   [IpcChannel.AppGetInfo]: { request: void; response: AppInfo };
   [IpcChannel.CliList]: { request: void; response: CliSummary[] };
   [IpcChannel.DialogPickFolder]: { request: void; response: string | null };
+  [IpcChannel.FsList]: { request: FilePathRequest; response: FileEntry[] };
+  [IpcChannel.FsRead]: { request: FilePathRequest & { force?: boolean }; response: FileReadResult };
+  [IpcChannel.FsWrite]: {
+    request: FilePathRequest & { content: string };
+    response: { mtimeMs: number };
+  };
+  [IpcChannel.FsStat]: { request: FilePathRequest; response: FileStatResult };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
   [IpcChannel.SessionRespondPermission]: {
@@ -34,6 +50,12 @@ export interface LunaApi {
   };
   dialog: {
     pickFolder(): Promise<string | null>;
+  };
+  fs: {
+    list(root: string, dir: string): Promise<FileEntry[]>;
+    read(root: string, path: string, force?: boolean): Promise<FileReadResult>;
+    write(root: string, path: string, content: string): Promise<{ mtimeMs: number }>;
+    stat(root: string, path: string): Promise<FileStatResult>;
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;

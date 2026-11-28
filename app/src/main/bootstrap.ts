@@ -4,6 +4,7 @@ import { IpcEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
+import { FileService } from './services/file.service';
 import { SessionManager } from './services/session-manager.service';
 import { applyCsp } from './security/csp';
 import { createTrustedOrigins } from './security/trusted-origins';
@@ -37,7 +38,7 @@ export async function bootstrap(): Promise<void> {
     }
   });
   app.on('before-quit', () => sessions.closeAll());
-  registerIpcHandlers({ appInfo, registry, sessions }, trustedOrigins);
+  registerIpcHandlers({ appInfo, files: new FileService(), registry, sessions }, trustedOrigins);
 
   const open = (): BrowserWindow => createMainWindow({ trustedOrigins });
   open();

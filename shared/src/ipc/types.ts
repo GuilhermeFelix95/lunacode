@@ -31,3 +31,23 @@ export interface SessionEnvelope {
   localId: string;
   event: SessionEvent;
 }
+
+/** One row of a folder listing. `muted` marks dependency and build folders. */
+export interface FileEntry {
+  name: string;
+  kind: 'file' | 'dir';
+  muted: boolean;
+}
+
+export type FileReadResult =
+  | { kind: 'text'; content: string; mtimeMs: number; readOnly: boolean }
+  | { kind: 'binary'; size: number }
+  | { kind: 'large'; size: number };
+
+export type FileStatResult = { exists: true; mtimeMs: number } | { exists: false };
+
+/** Every file call is relative to `root` (the session folder). */
+export interface FilePathRequest {
+  root: string;
+  path: string;
+}
