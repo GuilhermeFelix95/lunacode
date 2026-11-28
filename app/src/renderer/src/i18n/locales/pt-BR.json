@@ -1,7 +1,9 @@
 {
   "workspace": {
     "emptyTitle": "Nenhuma sessão aberta",
-    "empty": "Escolha uma CLI para iniciar uma sessão."
+    "empty": "Escolha uma CLI para iniciar uma sessão.",
+    "tabs": "Abas abertas",
+    "closeTab": "Fechar {{name}}"
   },
   "theme": {
     "label": "Tema",
@@ -65,5 +67,48 @@
         "canceled": "Cancelado"
       }
     }
+  },
+  "explorer": {
+    "panel": "Painel do projeto",
+    "files": "Arquivos",
+    "changes": "Mudanças",
+    "git": "Git",
+    "soon": "Em breve",
+    "loading": "Carregando arquivos",
+    "tryAgain": "Tentar de novo",
+    "readFailed": "Não foi possível ler esta pasta.",
+    "readFailedHint": "Confira se você consegue abri-la e tente de novo.",
+    "emptyTitle": "Esta pasta está vazia",
+    "empty": "Arquivos novos aparecem aqui assim que existirem.",
+    "showing": "Mostrando {{shown}} de {{total}} itens"
+  },
+  "editor": {
+    "loading": "Carregando arquivo",
+    "saving": "Salvando…",
+    "unsaved": "Não salvo",
+    "readOnly": "Somente leitura",
+    "readOnlyNote": "Este arquivo é somente leitura no disco. Você pode ler e copiar, mas não alterar.",
+    "deletedShort": "Apagado no disco",
+    "readFailed": "Não foi possível abrir este arquivo.",
+    "binaryTitle": "Sem prévia para arquivos binários",
+    "binary": "{{size}} · O Luna não edita arquivos binários.",
+    "largeTitle": "Este arquivo é grande ({{size}})",
+    "large": "Abri-lo pode deixar o app lento.",
+    "openAnyway": "Abrir mesmo assim",
+    "saveFailed": "Não foi possível salvar o arquivo.",
+    "changedTitle": "Este arquivo mudou no disco.",
+    "changed": "Suas edições e a versão do disco são diferentes.",
+    "keepMine": "Manter o meu",
+    "loadTheirs": "Carregar o do disco",
+    "deletedTitle": "Este arquivo foi apagado do disco.",
+    "deleted": "Seu texto continua aqui.",
+    "saveRecreate": "Salvar para recriar",
+    "reloaded": "Atualizado a partir do disco agora há pouco.",
+    "dismiss": "Dispensar",
+    "closeTitle": "Salvar as alterações em {{name}}?",
+    "closeBody": "Suas alterações serão perdidas se você não salvar.",
+    "save": "Salvar",
+    "dontSave": "Não salvar",
+    "cancel": "Cancelar"
   }
 }

@@ -53,6 +53,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - 2026-11-28 — First component wave approved (button, field, state dot, session row, tool row, approval card, composer, tab, menu) — see [docs/design/components.md](docs/design/components.md).
 - 2026-11-28 — Screen 1 approved as option A (sidebar plus a single conversation; side panel on demand); split sessions deferred — see [docs/design/01-shell-sessions.md](docs/design/01-shell-sessions.md).
 - 2026-11-28 — Screen 2 approved as option A (diff inside the approval card, first-hunk preview, expands to a unified diff); built from tool input only, deviations listed — see [docs/design/02-diff-approval.md](docs/design/02-diff-approval.md).
+- 2026-11-28 — Screen 3 approved as option A (editor as a tab beside the conversation, file tree in a 300px side panel with Files | Changes | Git); built with file IPC and Monaco, deviations listed — see [docs/design/03-explorer-editor.md](docs/design/03-explorer-editor.md).
 
 ## Open questions
 

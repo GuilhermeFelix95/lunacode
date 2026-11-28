@@ -1,0 +1,132 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { X } from 'lucide-react';
+import { Button } from '../../components/Button/Button';
+import { EditorPane } from '../editor/EditorPane';
+import { SessionView } from '../session/SessionView';
+import { sessionTitle } from '../session/session-state';
+import type { SessionEntry } from '../session/session.store';
+import { baseName, emptyTabs, isDirty } from './workspace.logic';
+import { useWorkspaceStore } from './workspace.store';
+import styles from './WorkspaceArea.module.css';
+
+/** The conversation and the open files as tabs, one visible at a time. */
+export function WorkspaceArea({ session }: { session: SessionEntry }) {
+  const { t } = useTranslation();
+  const { localId, cwd } = session;
+  const { tabs, active } = useWorkspaceStore((s) => s.bySession[localId] ?? emptyTabs);
+  const { activate, close, save } = useWorkspaceStore();
+  const [closing, setClosing] = useState<string | null>(null);
+  const title = sessionTitle(session.items) || t('session.untitled');
+  const current = tabs.find((f) => f.path === active) ?? null;
+  const closingFile = tabs.find((f) => f.path === closing) ?? null;
+
+  const requestClose = (path: string): void => {
+    const file = tabs.find((f) => f.path === path);
+    if (file && isDirty(file)) setClosing(path);
+    else close(localId, path);
+  };
+
+  return (
+    <div className={styles.root}>
+      {tabs.length > 0 && (
+        <div className={styles.tabs} role="tablist" aria-label={t('workspace.tabs')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={active === null}
+            className={styles.tab}
+            onClick={() => activate(localId, null)}
+          >
+            <span className={styles.label}>{title}</span>
+          </button>
+          {tabs.map((f) => {
+            const dirty = isDirty(f);
+            return (
+              <div key={f.path} className={styles.tab} data-on={active === f.path || undefined}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={active === f.path}
+                  className={styles.tabMain}
+                  title={f.path}
+                  onClick={() => activate(localId, f.path)}
+                  onAuxClick={(e) => e.button === 1 && requestClose(f.path)}
+                >
+                  <span className={styles.label}>{baseName(f.path)}</span>
+                  {f.saving && <span className={styles.spinner} aria-hidden="true" />}
+                  {dirty && !f.saving && (
+                    <>
+                      <span className={styles.dot} aria-hidden="true" />
+                      <span className={styles.sr}>{t('editor.unsaved')}</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className={styles.x}
+                  aria-label={t('workspace.closeTab', { name: baseName(f.path) })}
+                  onClick={() => requestClose(f.path)}
+                >
+                  <X size={12} strokeWidth={2} aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={styles.body} hidden={current !== null}>
+        <SessionView session={session} />
+      </div>
+
+      {current && (
+        <div className={styles.body}>
+          <EditorPane key={current.path} localId={localId} root={cwd} file={current} />
+        </div>
+      )}
+
+      {closingFile && (
+        <div className={styles.scrim}>
+          <div
+            className={styles.confirm}
+            role="alertdialog"
+            aria-labelledby="close-title"
+            onKeyDown={(e) => e.key === 'Escape' && setClosing(null)}
+          >
+            <b id="close-title">{t('editor.closeTitle', { name: baseName(closingFile.path) })}</b>
+            <span>{t('editor.closeBody')}</span>
+            <div className={styles.row}>
+              <Button
+                variant="primary"
+                autoFocus
+                onClick={() => {
+                  void save(localId, cwd, closingFile.path).then(() => {
+                    const after = useWorkspaceStore
+                      .getState()
+                      .bySession[localId]?.tabs.find((f) => f.path === closingFile.path);
+                    if (after && !isDirty(after)) close(localId, closingFile.path);
+                  });
+                  setClosing(null);
+                }}
+              >
+                {t('editor.save')}
+              </Button>
+              <Button
+                onClick={() => {
+                  close(localId, closingFile.path);
+                  setClosing(null);
+                }}
+              >
+                {t('editor.dontSave')}
+              </Button>
+              <Button variant="ghost" onClick={() => setClosing(null)}>
+                {t('editor.cancel')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

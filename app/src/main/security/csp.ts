@@ -14,7 +14,14 @@ export function buildCsp({ isDev }: { isDev: boolean }): string {
         "style-src 'self' 'unsafe-inline'",
         "connect-src 'self'",
       ];
-  return [...directives, "img-src 'self' data:", "object-src 'none'", "base-uri 'none'"].join('; ');
+  return [
+    ...directives,
+    "worker-src 'self' blob:",
+    "font-src 'self' data:",
+    "img-src 'self' data:",
+    "object-src 'none'",
+    "base-uri 'none'",
+  ].join('; ');
 }
 
 export function applyCsp({ isDev }: { isDev: boolean }): void {

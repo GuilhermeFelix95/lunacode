@@ -1,7 +1,9 @@
 {
   "workspace": {
     "emptyTitle": "No session open",
-    "empty": "Pick a CLI to start a session."
+    "empty": "Pick a CLI to start a session.",
+    "tabs": "Open tabs",
+    "closeTab": "Close {{name}}"
   },
   "theme": {
     "label": "Theme",
@@ -65,5 +67,48 @@
         "canceled": "Canceled"
       }
     }
+  },
+  "explorer": {
+    "panel": "Project panel",
+    "files": "Files",
+    "changes": "Changes",
+    "git": "Git",
+    "soon": "Coming soon",
+    "loading": "Loading files",
+    "tryAgain": "Try again",
+    "readFailed": "Couldn't read this folder.",
+    "readFailedHint": "Check that you can open it, then try again.",
+    "emptyTitle": "This folder is empty",
+    "empty": "New files show up here as soon as they exist.",
+    "showing": "Showing {{shown}} of {{total}} entries"
+  },
+  "editor": {
+    "loading": "Loading file",
+    "saving": "Saving…",
+    "unsaved": "Unsaved",
+    "readOnly": "Read only",
+    "readOnlyNote": "This file is read-only on disk. You can read and copy it, but not change it.",
+    "deletedShort": "Deleted on disk",
+    "readFailed": "Couldn't open this file.",
+    "binaryTitle": "No preview for binary files",
+    "binary": "{{size}} · Luna does not edit binary files.",
+    "largeTitle": "This file is large ({{size}})",
+    "large": "Opening it can slow the app down.",
+    "openAnyway": "Open anyway",
+    "saveFailed": "Couldn't save the file.",
+    "changedTitle": "This file changed on disk.",
+    "changed": "Your edits and the version on disk differ.",
+    "keepMine": "Keep mine",
+    "loadTheirs": "Load theirs",
+    "deletedTitle": "This file was deleted from disk.",
+    "deleted": "Your text is still here.",
+    "saveRecreate": "Save to recreate",
+    "reloaded": "Updated from disk just now.",
+    "dismiss": "Dismiss",
+    "closeTitle": "Save changes to {{name}}?",
+    "closeBody": "Your changes will be lost if you do not save them.",
+    "save": "Save",
+    "dontSave": "Don't save",
+    "cancel": "Cancel"
   }
 }
