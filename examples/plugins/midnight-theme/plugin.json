@@ -1,0 +1,21 @@
+{
+  "id": "midnight-theme",
+  "name": "Midnight theme",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "minLunaVersion": "0.0.0",
+  "description": "Example plugin: a theme made of colour tokens and a CSS file. It has no code.",
+  "contributes": {
+    "themes": [
+      {
+        "id": "midnight",
+        "label": "Midnight",
+        "css": ["theme.css"],
+        "tokens": {
+          "dark": { "--color-bg": "#0b1020", "--color-surface": "#121a30" },
+          "light": { "--color-bg": "#eef2ff", "--color-surface": "#ffffff" }
+        }
+      }
+    ]
+  }
+}
