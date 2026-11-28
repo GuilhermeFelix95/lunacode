@@ -9,12 +9,24 @@ interface AppShellProps {
   workspace: ReactNode;
   panel?: ReactNode;
   sidebarOpen: boolean;
+  panelOpen: boolean;
   statusBar: ReactNode;
 }
 
-export function AppShell({ sidebar, workspace, panel, sidebarOpen, statusBar }: AppShellProps) {
+export function AppShell({
+  sidebar,
+  workspace,
+  panel,
+  sidebarOpen,
+  panelOpen,
+  statusBar,
+}: AppShellProps) {
   return (
-    <div className={styles.root} data-sidebar={sidebarOpen ? 'open' : 'closed'}>
+    <div
+      className={styles.root}
+      data-sidebar={sidebarOpen ? 'open' : 'closed'}
+      data-panel={panelOpen ? 'open' : 'closed'}
+    >
       <Sidebar>{sidebar}</Sidebar>
       <Workspace>{workspace}</Workspace>
       {panel}

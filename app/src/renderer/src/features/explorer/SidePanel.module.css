@@ -1,5 +1,6 @@
 .root {
   grid-area: panel;
+  padding-top: env(titlebar-area-height, 0px);
   display: flex;
   flex-direction: column;
   width: 300px;

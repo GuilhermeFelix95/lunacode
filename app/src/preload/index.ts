@@ -10,6 +10,7 @@ import {
 const api: LunaApi = {
   app: {
     getInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
+    setTitleBar: (colors) => ipcRenderer.invoke(IpcChannel.AppSetTitleBar, colors),
   },
   cli: {
     list: () => ipcRenderer.invoke(IpcChannel.CliList),
