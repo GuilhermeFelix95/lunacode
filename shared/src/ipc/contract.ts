@@ -16,6 +16,7 @@ import type {
   PluginListResult,
   PluginContributions,
   PluginPrepareResult,
+  PluginUpdatesResult,
   PluginStatusItem,
   SessionEnvelope,
   StartSessionRequest,
@@ -71,6 +72,7 @@ export interface IpcContract {
     response: PluginActionResult;
   };
   [IpcChannel.PluginsUpdate]: { request: { id: string }; response: PluginActionResult };
+  [IpcChannel.PluginsCheckUpdates]: { request: void; response: PluginUpdatesResult };
   [IpcChannel.PluginsUninstall]: {
     request: { id: string; deleteData: boolean };
     response: PluginActionResult;
@@ -140,6 +142,8 @@ export interface LunaApi {
     cancel(target: { opId?: string; stagingId?: string }): Promise<void>;
     setEnabled(id: string, enabled: boolean): Promise<PluginActionResult>;
     update(id: string): Promise<PluginActionResult>;
+    /** Asks each plugin's source whether a newer version exists. Runs only when the user asks. */
+    checkUpdates(): Promise<PluginUpdatesResult>;
     uninstall(id: string, deleteData: boolean): Promise<PluginActionResult>;
     statusItems(): Promise<PluginStatusItem[]>;
     statusClick(pluginId: string, itemId: string): Promise<void>;
