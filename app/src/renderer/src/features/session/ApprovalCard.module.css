@@ -25,8 +25,108 @@
   word-break: break-word;
 }
 
+.file {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.fileRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  background: var(--color-fill-1);
+  color: var(--color-text-muted);
+  font: 400 12.5px/18px var(--font-mono);
+}
+.fileRow svg {
+  flex: none;
+}
+
+/* Left ellipsis keeps the file name visible when the path is long. */
+.path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+.path b {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.counts {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+.added {
+  color: var(--color-success);
+}
+.removed {
+  color: var(--color-danger);
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px var(--space-3);
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 400 12px/18px var(--font-sans);
+}
+.more .link {
+  margin-left: auto;
+}
+
+.plain {
+  padding: 10px var(--space-3);
+  border-top: 1px solid var(--color-divider);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 400 12.5px/18px var(--font-sans);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.link:hover {
+  color: var(--color-text-muted);
+}
+
+.failed {
+  margin: 0;
+  padding: var(--space-2) 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  font: 400 12.5px/18px var(--font-sans);
+}
+.failed b {
+  font-weight: 500;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
+}
+
+.hint {
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font: 400 12px/18px var(--font-sans);
 }
