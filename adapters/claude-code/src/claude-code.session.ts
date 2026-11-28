@@ -104,7 +104,12 @@ export class ClaudeCodeSession implements CliSession {
   private requestPermission(
     toolName: string,
     toolInput: Record<string, unknown>,
-    details: { signal: AbortSignal; suggestions?: PermissionUpdate[]; title?: string },
+    details: {
+      signal: AbortSignal;
+      suggestions?: PermissionUpdate[];
+      title?: string;
+      toolUseID?: string;
+    },
   ): Promise<PermissionResult> {
     const id = `permission-${++this.requestCount}`;
     return new Promise((resolve) => {
@@ -118,6 +123,7 @@ export class ClaudeCodeSession implements CliSession {
           id,
           toolName,
           input: toolInput,
+          ...(details.toolUseID && { toolCallId: details.toolUseID }),
           ...(details.title && { title: details.title }),
           canAlwaysAllow: Boolean(details.suggestions?.length),
         },

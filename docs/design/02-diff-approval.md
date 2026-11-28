@@ -34,11 +34,9 @@ Luna never reads project files, and the renderer only gets the CLI's tool input.
 - **No real line numbers or `@@` headers.** Hunks are labelled `Hunk N of M`; there is no line-number gutter.
 - **`Edit` diff is the snippet only** (`old_string` → `new_string`, unchanged lines as context), not the whole file.
 - **No `new` tag on `Write`**, because Luna cannot tell a new file from an overwrite. A `Write` shows all lines as additions.
-- **Not implemented yet (needs a new IPC or CLI data):** "file changed on disk", binary files, several files in one request, `applied` vs `couldn't write the file`. The folded row says `Allowed`, because Luna only knows the answer was delivered; the CLI does the write and reports the result in its own tool row.
-- A failed **send** is shown (`Couldn't send your answer`); a failed **write** is not.
-- The tool row of the same call is still shown above the card, so the file appears twice until the CLI result is linked to the request.
+- **Not implemented yet (needs a new IPC or CLI data):** "file changed on disk", binary files, several files in one request.
+- A failed **send** is shown (`Couldn't send your answer`). The request is linked to its tool call (`toolCallId`): the tool row is folded into the decision row, so one action is one row. If the CLI reports the tool failed after an allow, the row says `Allowed, but failed` and the output shows when expanded. A CLI that gives no `toolCallId` keeps both rows.
 
 ## Open
 
-- Link a permission request to its tool call so the duplicate row disappears and `Applied` / `Couldn't write` can be shown.
 - Decide whether the card takes focus when it appears (today it does not; Tab does not reach it).

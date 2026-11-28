@@ -81,7 +81,7 @@ describe('ClaudeCodeSession', () => {
     }
     expect(seen[0]).toMatchObject({
       type: 'permission_request',
-      request: { toolName: 'Bash', canAlwaysAllow: true },
+      request: { toolName: 'Bash', toolCallId: 't1', canAlwaysAllow: true },
     });
     expect(decision).toMatchObject({
       behavior: 'allow',
