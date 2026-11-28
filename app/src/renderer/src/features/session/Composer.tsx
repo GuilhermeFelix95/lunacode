@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
@@ -19,7 +19,7 @@ function ModeSelect({ session }: { session: SessionEntry }) {
     <ModePicker
       modes={cli.permissionModes}
       value={session.permissionMode}
-      disabled={session.busy}
+      disabled={session.busy || session.restoring || Boolean(session.restoreError)}
       onChange={(id) => void setMode(session.localId, id)}
     />
   );
@@ -29,7 +29,13 @@ function EffortSelect({ session }: { session: SessionEntry }) {
   const { data } = useClis();
   const setEffort = useSessionStore((s) => s.setEffort);
   const cli = data?.find((c) => c.id === session.cliId);
-  if (!cli?.capabilities.switchEffort || cli.effortLevels.length === 0) return null;
+  if (
+    !cli?.capabilities.switchEffort ||
+    cli.effortLevels.length === 0 ||
+    session.restoring ||
+    session.restoreError
+  )
+    return null;
 
   return (
     <EffortPicker
@@ -44,13 +50,15 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   const { t } = useTranslation();
   const send = useSessionStore((s) => s.send);
   const interrupt = useSessionStore((s) => s.interrupt);
-  const [text, setText] = useState('');
-  const canSend = text.trim().length > 0 && !session.busy;
+  const setDraftText = useSessionStore((s) => s.setDraftText);
+  const text = session.draftText;
+  const canSend =
+    text.trim().length > 0 && !session.busy && !session.restoring && !session.restoreError;
 
   const submit = (): void => {
     if (!canSend) return;
     const value = text.trim();
-    setText('');
+    setDraftText(session.localId, '');
     void send(session.localId, value);
   };
 
@@ -66,9 +74,10 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
       <div className={styles.box}>
         <textarea
           className={styles.input}
+          disabled={session.restoring || Boolean(session.restoreError)}
           rows={1}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => setDraftText(session.localId, e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={t('session.placeholder', { cli: cliName })}
           aria-label={t('session.placeholder', { cli: cliName })}

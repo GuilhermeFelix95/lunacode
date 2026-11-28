@@ -5,6 +5,7 @@ import type {
   CliSession,
   ModelInfo,
   PermissionDecision,
+  SessionHistoryEntry,
   SessionEvent,
   StartSessionOptions,
 } from '@luna/shared';
@@ -165,6 +166,60 @@ export class CodexSession implements CliSession {
       sessionId: this.threadId,
       permissionMode: typeof result.approvalPolicy === 'string' ? result.approvalPolicy : '',
     });
+    if (this.options.resumeSessionId) {
+      this.out.push({ type: 'history', messages: await this.readHistory() });
+    }
+  }
+
+  private async readHistory(): Promise<SessionHistoryEntry[]> {
+    const messages: SessionHistoryEntry[] = [];
+    let cursor: string | undefined;
+    const cursors = new Set<string>();
+    do {
+      const result = await this.request('thread/turns/list', {
+        threadId: this.threadId,
+        ...(cursor && { cursor }),
+        limit: 50,
+        sortDirection: 'asc',
+        itemsView: 'full',
+      });
+      if (!Array.isArray(result.data)) throw new Error('Codex returned invalid thread history.');
+      for (const rawTurn of result.data) {
+        const turn = object(rawTurn);
+        if (!Array.isArray(turn.items)) continue;
+        for (const rawItem of turn.items) {
+          const item = object(rawItem);
+          if (typeof item.id !== 'string') continue;
+          if (item.type === 'agentMessage' && typeof item.text === 'string') {
+            messages.push({ id: item.id, role: 'assistant', text: item.text });
+          } else if (item.type === 'userMessage' && Array.isArray(item.content)) {
+            const text = item.content
+              .map((rawContent) => object(rawContent))
+              .filter((content) => content.type === 'text' && typeof content.text === 'string')
+              .map((content) => content.text as string)
+              .join('');
+            if (text) messages.push({ id: item.id, role: 'user', text });
+          } else if (item.type === 'commandExecution' || item.type === 'fileChange') {
+            messages.push({
+              id: item.id,
+              role: 'tool',
+              name: item.type,
+              input: item,
+              ...(typeof item.aggregatedOutput === 'string' && { output: item.aggregatedOutput }),
+              ...(item.status === 'failed' || item.status === 'declined'
+                ? { isError: true }
+                : { isError: false }),
+            });
+          }
+        }
+      }
+      const nextCursor = result.nextCursor;
+      if (typeof nextCursor !== 'string' || !nextCursor) break;
+      if (cursors.has(nextCursor)) throw new Error('Codex repeated a thread history cursor.');
+      cursors.add(nextCursor);
+      cursor = nextCursor;
+    } while (cursor);
+    return messages;
   }
 
   private request(method: string, params: JsonObject): Promise<JsonObject> {

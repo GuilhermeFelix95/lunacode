@@ -1,10 +1,12 @@
 import { app, BrowserWindow, utilityProcess } from 'electron';
+import { join } from 'node:path';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { createCodexAdapter } from '@luna/adapter-codex';
 import { IpcEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
+import { ConversationLayoutService } from './services/conversation-layout.service';
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
 import { PluginRuntime } from './services/plugin-runtime.service';
@@ -78,6 +80,9 @@ export async function bootstrap(): Promise<void> {
   registerIpcHandlers(
     {
       appInfo,
+      conversationLayout: new ConversationLayoutService(
+        join(app.getPath('userData'), 'conversation-layout.json'),
+      ),
       files: new FileService(),
       git: new GitService(),
       plugins,

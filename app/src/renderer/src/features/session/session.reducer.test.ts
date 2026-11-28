@@ -7,6 +7,25 @@ import {
 } from './session.reducer';
 
 describe('session reducer', () => {
+  it('restores messages and tool results in their native order', () => {
+    const state = applySessionEvent(initialSessionState(null), {
+      type: 'history',
+      messages: [
+        { id: 'u', role: 'user', text: 'Run it' },
+        {
+          id: 't',
+          role: 'tool',
+          name: 'commandExecution',
+          input: { command: 'echo ok' },
+          output: 'ok',
+          isError: false,
+        },
+        { id: 'a', role: 'assistant', text: 'Done' },
+      ],
+    });
+    expect(state.items.map((item) => item.kind)).toEqual(['user', 'tool', 'assistant']);
+    expect(state.items[1]).toMatchObject({ id: 't', output: 'ok', isError: false });
+  });
   it('replaces streamed text with the final assistant message', () => {
     let s = addUserMessage(initialSessionState('default'), 'hi');
     s = applySessionEvent(s, { type: 'text_delta', text: 'Hel' });

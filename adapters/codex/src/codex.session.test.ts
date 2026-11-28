@@ -99,4 +99,117 @@ describe('CodexSession', () => {
     session.close();
     expect(child.kill).toHaveBeenCalled();
   });
+
+  it('restores paginated native history when resuming without starting a turn', async () => {
+    const session = new CodexSession('codex', { cwd: '.', resumeSessionId: 'thread-1' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    expect((await events.next()).value).toMatchObject({ type: 'session_started' });
+    await tick();
+    expect(sent[3]).toMatchObject({
+      method: 'thread/turns/list',
+      params: { threadId: 'thread-1', limit: 50, sortDirection: 'asc', itemsView: 'full' },
+    });
+    emit(child, {
+      id: 3,
+      result: {
+        data: [
+          {
+            items: [
+              { id: 'u1', type: 'userMessage', content: [{ type: 'text', text: 'Question' }] },
+              {
+                id: 'tool1',
+                type: 'commandExecution',
+                command: 'git status',
+                status: 'completed',
+                aggregatedOutput: 'working tree clean',
+              },
+              {
+                id: 'tool2',
+                type: 'fileChange',
+                changes: [{ path: 'src/app.ts', kind: 'update' }],
+                status: 'failed',
+                aggregatedOutput: 'File change failed',
+              },
+              { id: 'a1', type: 'agentMessage', text: 'Answer' },
+            ],
+          },
+        ],
+        nextCursor: 'older',
+      },
+    });
+    await tick();
+    expect(sent[4]).toMatchObject({
+      method: 'thread/turns/list',
+      params: { threadId: 'thread-1', cursor: 'older' },
+    });
+    emit(child, { id: 4, result: { data: [], nextCursor: null } });
+    expect((await events.next()).value).toEqual({
+      type: 'history',
+      messages: [
+        { id: 'u1', role: 'user', text: 'Question' },
+        {
+          id: 'tool1',
+          role: 'tool',
+          name: 'commandExecution',
+          input: {
+            id: 'tool1',
+            type: 'commandExecution',
+            command: 'git status',
+            status: 'completed',
+            aggregatedOutput: 'working tree clean',
+          },
+          output: 'working tree clean',
+          isError: false,
+        },
+        {
+          id: 'tool2',
+          role: 'tool',
+          name: 'fileChange',
+          input: {
+            id: 'tool2',
+            type: 'fileChange',
+            changes: [{ path: 'src/app.ts', kind: 'update' }],
+            status: 'failed',
+            aggregatedOutput: 'File change failed',
+          },
+          output: 'File change failed',
+          isError: true,
+        },
+        { id: 'a1', role: 'assistant', text: 'Answer' },
+      ],
+    });
+    expect(sent.some((message) => message.method === 'turn/start')).toBe(false);
+    session.close();
+  });
+
+  it('reports a history read failure without emitting partial or empty history', async () => {
+    const session = new CodexSession('codex', { cwd: '.', resumeSessionId: 'thread-1' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' } } });
+    expect((await events.next()).value).toMatchObject({ type: 'session_started' });
+    await tick();
+    emit(child, {
+      id: 3,
+      result: {
+        data: [
+          {
+            items: [
+              { id: 'u1', type: 'userMessage', content: [{ type: 'text', text: 'Question' }] },
+            ],
+          },
+        ],
+        nextCursor: 'next',
+      },
+    });
+    await tick();
+    emit(child, { id: 4, error: { code: -32601, message: 'unsupported' } });
+    expect((await events.next()).value).toMatchObject({ type: 'error' });
+    expect(sent.some((message) => message.method === 'turn/start')).toBe(false);
+    await expect(events.next()).resolves.toMatchObject({ done: true });
+  });
 });

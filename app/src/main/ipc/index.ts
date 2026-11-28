@@ -1,5 +1,6 @@
 import type { AdapterRegistry } from '../services/adapter-registry.service';
 import type { AppInfoService } from '../services/app-info.service';
+import type { ConversationLayoutService } from '../services/conversation-layout.service';
 import type { FileService } from '../services/file.service';
 import type { GitService } from '../services/git.service';
 import type { PluginRuntime } from '../services/plugin-runtime.service';
@@ -15,9 +16,11 @@ import { registerGitHandlers } from './handlers/git.handler';
 import { registerPluginsHandlers } from './handlers/plugins.handler';
 import { registerSessionHandlers } from './handlers/session.handler';
 import { registerWorkspaceHandlers } from './handlers/workspace.handler';
+import { registerConversationLayoutHandlers } from './handlers/conversation-layout.handler';
 
 export interface IpcServices {
   appInfo: AppInfoService;
+  conversationLayout: ConversationLayoutService;
   files: FileService;
   git: GitService;
   plugins: PluginService;
@@ -37,4 +40,5 @@ export function registerIpcHandlers(services: IpcServices, trusted: TrustedOrigi
   registerPluginsHandlers(services, trusted);
   registerSessionHandlers(services, trusted);
   registerWorkspaceHandlers(services, trusted);
+  registerConversationLayoutHandlers(services, trusted);
 }

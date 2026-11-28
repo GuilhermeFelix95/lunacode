@@ -3,6 +3,7 @@ import type { IpcChannel } from './channels';
 import type {
   AppInfo,
   CliSummary,
+  ConversationLayout,
   FileEntry,
   FilePathRequest,
   FileReadResult,
@@ -29,6 +30,8 @@ export interface IpcContract {
   [IpcChannel.CliList]: { request: void; response: CliSummary[] };
   [IpcChannel.DialogPickFolder]: { request: void; response: string | null };
   [IpcChannel.WorkspaceDefaultFolder]: { request: void; response: string };
+  [IpcChannel.ConversationLayoutLoad]: { request: void; response: ConversationLayout };
+  [IpcChannel.ConversationLayoutSave]: { request: ConversationLayout; response: void };
   [IpcChannel.FsList]: { request: FilePathRequest; response: FileEntry[] };
   [IpcChannel.FsRead]: { request: FilePathRequest & { force?: boolean }; response: FileReadResult };
   [IpcChannel.FsWrite]: {
@@ -135,6 +138,10 @@ export interface LunaApi {
   };
   workspace: {
     defaultFolder(): Promise<string>;
+  };
+  conversationLayout: {
+    load(): Promise<ConversationLayout>;
+    save(layout: ConversationLayout): Promise<void>;
   };
   fs: {
     list(root: string, dir: string): Promise<FileEntry[]>;

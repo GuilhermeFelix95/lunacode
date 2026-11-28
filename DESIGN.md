@@ -44,6 +44,8 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 
 ## Decisions log
 
+- 2026-11-28 — First use explains Luna, detects available CLIs and asks for a project folder. New conversations inherit the active project and allow changing CLI or folder until the first message; afterwards the CLI stays fixed.
+- 2026-11-28 — Restore open conversations and the active selection on launch using CLI-native history. Start each existing CLI session without resending prompts; show interruptions and recoverable errors. Store only layout metadata, never unsent message text.
 - 2026-11-28 — `DESIGN.md` at the root plus one page per screen in `docs/design/` (English) — contributors need the approved contract in the repo, not only in artifacts.
 - 2026-11-28 — Artifacts are used to approve each screen (2–3 options when in doubt); only approved designs are recorded in the repo — keeps the docs free of discarded ideas.
 - 2026-11-28 — Plugins reserve extension points only — avoids redoing the layout later without designing the plugin API now.
@@ -55,7 +57,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - 2026-11-28 — Screen 2 approved as option A (diff inside the approval card, first-hunk preview, expands to a unified diff); built from tool input only, deviations listed — see [docs/design/02-diff-approval.md](docs/design/02-diff-approval.md).
 - 2026-11-28 — Screen 3 approved as option A (editor as a tab beside the conversation, file tree in a 300px side panel with Files | Changes | Git); built with file IPC and Monaco, deviations listed — see [docs/design/03-explorer-editor.md](docs/design/03-explorer-editor.md).
 - 2026-11-28 — Screen 4 approved as option A (Changes and Git tabs; the diff opens as a tab; a folder without git offers git init); built on the user's own git with no network or credentials — see [docs/design/04-git.md](docs/design/04-git.md).
-- 2026-11-28 — New sessions start in Luna's own empty folder (`Documents/Luna Workspace`, created on first use) so no dialog is needed; "Open project…" in the sidebar picks another folder. `Documents/Luna` was avoided because it can already hold a user project.
+- 2026-11-28 — Superseded by the conversation setup decision above: new sessions previously started in Luna's own empty folder (`Documents/Luna Workspace`); "Open project…" picked another folder.
 - 2026-11-28 — Plugin API specified: Git repo installed per user by URL through the user's `git`, `plugin.json`, Node code in an isolated process with full user power and a trust warning, visual customisation through CSS/tokens/contributions only (no JS injected into the renderer), manual updates — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
 - 2026-11-28 — Screen 5 approved as option A (Settings as a tab beside the conversation; install field on top; one row per plugin with switch, update and uninstall; trust step before the clone is kept; no automatic update checks) — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
 

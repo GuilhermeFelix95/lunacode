@@ -1,7 +1,19 @@
 import type { PermissionRequest } from './permissions';
 
+export type SessionHistoryEntry =
+  | { id: string; role: 'user' | 'assistant'; text: string }
+  | {
+      id: string;
+      role: 'tool';
+      name: string;
+      input: Record<string, unknown>;
+      output?: string;
+      isError?: boolean;
+    };
+
 export type SessionEvent =
   | { type: 'session_started'; sessionId: string; permissionMode: string; cliVersion?: string }
+  | { type: 'history'; messages: SessionHistoryEntry[] }
   | { type: 'text_delta'; text: string }
   | { type: 'message'; id: string; text: string }
   | { type: 'tool_call'; id: string; name: string; input: Record<string, unknown> }
