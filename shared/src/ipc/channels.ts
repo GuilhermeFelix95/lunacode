@@ -3,6 +3,7 @@ export const IpcChannel = {
   AppGetInfo: 'app:get-info',
   CliList: 'cli:list',
   DialogPickFolder: 'dialog:pick-folder',
+  WorkspaceDefaultFolder: 'workspace:default-folder',
   FsList: 'fs:list',
   FsRead: 'fs:read',
   FsWrite: 'fs:write',

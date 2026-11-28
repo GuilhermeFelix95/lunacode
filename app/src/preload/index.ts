@@ -17,6 +17,9 @@ const api: LunaApi = {
   dialog: {
     pickFolder: () => ipcRenderer.invoke(IpcChannel.DialogPickFolder),
   },
+  workspace: {
+    defaultFolder: () => ipcRenderer.invoke(IpcChannel.WorkspaceDefaultFolder),
+  },
   fs: {
     list: (root, dir) => ipcRenderer.invoke(IpcChannel.FsList, { root, path: dir }),
     read: (root, path, force) => ipcRenderer.invoke(IpcChannel.FsRead, { root, path, force }),

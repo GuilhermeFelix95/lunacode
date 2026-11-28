@@ -55,6 +55,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - 2026-11-28 — Screen 2 approved as option A (diff inside the approval card, first-hunk preview, expands to a unified diff); built from tool input only, deviations listed — see [docs/design/02-diff-approval.md](docs/design/02-diff-approval.md).
 - 2026-11-28 — Screen 3 approved as option A (editor as a tab beside the conversation, file tree in a 300px side panel with Files | Changes | Git); built with file IPC and Monaco, deviations listed — see [docs/design/03-explorer-editor.md](docs/design/03-explorer-editor.md).
 - 2026-11-28 — Screen 4 approved as option A (Changes and Git tabs; the diff opens as a tab; a folder without git offers git init); built on the user's own git with no network or credentials — see [docs/design/04-git.md](docs/design/04-git.md).
+- 2026-11-28 — New sessions start in Luna's own empty folder (`Documents/Luna Workspace`, created on first use) so no dialog is needed; "Open project…" in the sidebar picks another folder. `Documents/Luna` was avoided because it can already hold a user project.
 
 ## Open questions
 
