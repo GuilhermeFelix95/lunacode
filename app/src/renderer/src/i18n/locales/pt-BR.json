@@ -52,6 +52,12 @@
       "needs-you": "Precisa de você",
       "failed": "Falhou"
     },
+    "question": {
+      "title": "Pergunta do agente",
+      "other": "Outro",
+      "answer": "Responder",
+      "skip": "Pular"
+    },
     "permission": {
       "title": "Pedido de permissão",
       "wants": "Permitir {{tool}}?",
