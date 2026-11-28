@@ -11,6 +11,10 @@
     "light": "Claro",
     "dark": "Escuro"
   },
+  "slash": {
+    "title": "Comandos e skills",
+    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin" }
+  },
   "context": {
     "label": "Contexto {{percent}}%",
     "tooltip": "Janela de contexto: {{used}} de {{max}} tokens ({{percent}}%)"

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   CliSession,
+  CommandInfo,
   ModelInfo,
   PermissionDecision,
   SessionEnvelope,
@@ -58,6 +59,20 @@ export class SessionManager {
 
   setPermissionMode(localId: string, modeId: string): Promise<void> {
     return this.require(localId).setPermissionMode(modeId);
+  }
+
+  listCommands(localId: string): Promise<CommandInfo[]> {
+    return this.require(localId).listCommands();
+  }
+
+  /** Lists a CLI's commands before any session exists (draft): a short-lived session is opened and closed. */
+  async listCommandsFor(cliId: string, cwd: string): Promise<CommandInfo[]> {
+    const session = await this.registry.get(cliId).startSession({ cwd });
+    try {
+      return await session.listCommands();
+    } finally {
+      session.close();
+    }
   }
 
   listModels(localId: string): Promise<ModelInfo[]> {

@@ -46,6 +46,13 @@ function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
           { value: 'old', displayName: 'Old', description: 'No effort' },
         ]),
       ),
+      supportedCommands: vi.fn(() =>
+        Promise.resolve([
+          { name: 'compact', description: 'Compact', argumentHint: '', builtin: true },
+          { name: 'my-skill', description: 'Mine', argumentHint: '<file>' },
+          { name: 'plug:run', description: 'Plugin', argumentHint: '' },
+        ]),
+      ),
       setModel: capture.setModel,
       close: vi.fn(),
     }) as unknown as Query;
@@ -265,6 +272,22 @@ describe('ClaudeCodeSession', () => {
     ]);
     await session.setModel('sonnet');
     expect(capture.setModel).toHaveBeenCalledWith('sonnet');
+  });
+
+  it('lists native commands and skills with their origin', async () => {
+    const { adapter } = adapterWith(async function* () {});
+    const session = await adapter.startSession({ cwd: '.' });
+    await expect(session.listCommands()).resolves.toEqual([
+      { name: 'compact', insert: '/compact ', description: 'Compact', origin: 'cli' },
+      {
+        name: 'my-skill',
+        insert: '/my-skill ',
+        description: 'Mine',
+        argumentHint: '<file>',
+        origin: 'skill',
+      },
+      { name: 'plug:run', insert: '/plug:run ', description: 'Plugin', origin: 'plugin' },
+    ]);
   });
 
   it('rejects unknown permission modes', async () => {
