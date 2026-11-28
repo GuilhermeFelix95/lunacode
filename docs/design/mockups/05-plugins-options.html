@@ -1,0 +1,121 @@
+<title>Luna Plugins Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Screen 5: three ways to manage plugins. Same approved tokens and components as screens 1 to 4. */
+:root,.t-dark{
+  --color-bg:#0d0e11;--color-surface:#121317;--color-fill-1:#181a1f;--color-fill-2:#20232a;
+  --color-border:#ffffff1a;--color-border-hover:#ffffff38;--color-divider:#ffffff0f;
+  --color-text:#e7e8ec;--color-text-muted:#a4a6b0;--color-text-placeholder:#84868f;--color-text-disabled:#5a5c65;
+  --color-tint-hover-soft:#ffffff0a;--color-tint-selected:#ffffff1a;--color-tint-pressed:#ffffff24;
+  --color-primary:#e7e8ec;--color-on-primary:#0d0e11;--color-accent:#86a0ff;--color-accent-bg:#86a0ff1f;--color-focus:#86a0ff;
+  --color-overlay:#000000a6;--color-shadow:#00000066;--color-success:#5fc08f;--color-warn:#e0a84a;--color-warn-bg:#e0a84a1f;--color-danger:#ef6b66;--color-danger-bg:#ef6b661f;
+  --font-sans:'Geist','Segoe UI',system-ui,sans-serif;--font-mono:'Geist Mono','Cascadia Mono',Consolas,monospace;color-scheme:dark}
+.t-light{
+  --color-bg:#f7f7f9;--color-surface:#fff;--color-fill-1:#f0f1f4;--color-fill-2:#e7e8ec;
+  --color-border:#0d0e1a1f;--color-border-hover:#0d0e1a47;--color-divider:#0d0e1a14;
+  --color-text:#15161a;--color-text-muted:#5b5d68;--color-text-placeholder:#72747f;--color-text-disabled:#a9abb4;
+  --color-tint-hover-soft:#0d0e1a0a;--color-tint-selected:#0d0e1a1a;--color-tint-pressed:#0d0e1a24;
+  --color-primary:#15161a;--color-on-primary:#fff;--color-accent:#3d58d6;--color-accent-bg:#3d58d61a;--color-focus:#3d58d6;
+  --color-overlay:#0d0e1a73;--color-shadow:#0d0e1a1f;--color-success:#1f8a56;--color-warn:#a8680a;--color-warn-bg:#a8680a1a;--color-danger:#c93b36;--color-danger-bg:#c93b361a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 14px/21px var(--font-sans);padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font:500 28px/36px var(--font-sans)} h2{margin:0;font:500 18px/26px var(--font-sans)}
+p{margin:0;color:var(--color-text-muted);max-width:68ch}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 13px/18px var(--font-sans);padding:6px 12px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--color-tint-selected);border-color:var(--color-border-hover)}
+.chip:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px;align-items:start}
+.opt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.why{display:flex;flex-direction:column;gap:6px;color:var(--color-text-muted);font-size:13px;line-height:19px}
+.why b{color:var(--color-text);font-weight:500}
+.scroll{overflow-x:auto;border-radius:12px}
+.win{position:relative;min-width:620px;height:520px;display:grid;grid-template-columns:200px 1fr;grid-template-rows:1fr 24px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:12px;overflow:hidden;font:400 13px/18px var(--font-sans)}
+.sb{background:var(--color-fill-1);border-right:1px solid var(--color-divider);display:flex;flex-direction:column;min-height:0}
+.sec{padding:10px 12px 4px;color:var(--color-text-muted);font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
+.srow{display:flex;gap:8px;align-items:center;margin:0 6px;padding:4px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;color:var(--color-text-muted)}
+.srow.on{background:var(--color-tint-selected);color:var(--color-text)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--color-text-muted);flex:none}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--color-surface)}
+.tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--color-divider);background:var(--color-fill-1);flex:none;overflow:hidden}
+.tab{padding:5px 10px;border-radius:6px 6px 0 0;color:var(--color-text-muted);font-size:12.5px;white-space:nowrap}
+.tab.on{background:var(--color-surface);color:var(--color-text)}
+.body{flex:1;min-height:0;overflow:hidden;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.sbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--color-divider);background:var(--color-fill-1);color:var(--color-text-muted);font-size:12px}
+.sbar .r{margin-left:auto}
+.ttl{display:flex;align-items:baseline;gap:10px}.ttl b{font:500 16px/22px var(--font-sans)}.ttl span{color:var(--color-text-muted);font-size:12.5px}
+.inst{display:flex;gap:8px}
+.inp{flex:1;min-width:0;font:400 12.5px/18px var(--font-mono);padding:6px 10px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-bg);color:var(--color-text-placeholder);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp.ref{flex:none;width:120px}
+.btn{font:500 12.5px/18px var(--font-sans);padding:6px 12px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text);white-space:nowrap}
+.btn.pri{background:var(--color-primary);color:var(--color-on-primary);border-color:transparent}
+.btn.sm{padding:3px 8px;font-size:12px}
+.hint{color:var(--color-text-muted);font-size:12px;line-height:17px}
+.list{display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);min-width:0}
+.pl.sel{border-color:var(--color-border-hover);background:var(--color-fill-1)}
+.pl .tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.pl .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .meta{color:var(--color-text-muted);font:400 11.5px/16px var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .act{display:flex;gap:6px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:1px 8px;border-radius:999px;font-size:11.5px;line-height:17px;flex:none;border:1px solid var(--color-border);color:var(--color-text-muted)}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--color-success)}.pill.off{color:var(--color-text-muted)}.pill.bad{color:var(--color-danger);background:var(--color-danger-bg);border-color:transparent}.pill.warn{color:var(--color-warn);background:var(--color-warn-bg);border-color:transparent}
+.sw{width:30px;height:18px;border-radius:999px;background:var(--color-fill-2);border:1px solid var(--color-border);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--color-text-muted)}
+.sw.on{background:var(--color-accent-bg);border-color:var(--color-accent)}.sw.on::after{left:14px;background:var(--color-accent)}
+.note{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:8px;background:var(--color-warn-bg);color:var(--color-text);font-size:12.5px;line-height:18px}
+.err{background:var(--color-danger-bg)}
+.scrim{position:absolute;inset:0;background:var(--color-overlay);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{width:100%;max-width:470px;background:var(--color-surface);border:1px solid var(--color-border-hover);border-radius:12px;box-shadow:0 8px 24px var(--color-shadow);display:flex;flex-direction:column;gap:12px;padding:16px}
+.dlg h3{margin:0;font:500 15px/22px var(--font-sans)}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:4px 10px;font-size:12.5px}
+.kv span:nth-child(odd){color:var(--color-text-muted)}.kv span:nth-child(even){font-family:var(--font-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:230px 1fr;min-height:0;flex:1;margin:-16px -20px}
+.split .l{border-right:1px solid var(--color-divider);padding:10px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.split .r{padding:16px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;min-width:0}
+.li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;min-width:0}
+.li.on{background:var(--color-tint-selected)}
+.li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.nav{width:150px;flex:none;border-right:1px solid var(--color-divider);padding:10px 6px;display:flex;flex-direction:column;gap:2px}
+.md{position:absolute;inset:28px 40px;background:var(--color-surface);border:1px solid var(--color-border-hover);border-radius:12px;box-shadow:0 8px 24px var(--color-shadow);display:flex;overflow:hidden}
+.md .pane{flex:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.dim{opacity:.5}
+</style>
+<div class="page">
+<header style="display:flex;flex-direction:column;gap:10px">
+<h1>Screen 5 · Plugins, three layout options</h1>
+<p>Job: install a plugin from a repository URL, see what is installed and turn it on, off, update or remove it. One next action: paste a URL and install. Plugins are per user, updates are manual, and a plugin runs as the user, so installing always shows the trust warning first. Settings does not exist yet, so each option also decides where Settings lives.</p>
+<div class="ctrl" role="group" aria-label="Theme"><button class="chip" id="th-dark" aria-pressed="true">Dark</button><button class="chip" id="th-light" aria-pressed="false">Light</button></div>
+</header>
+<div class="grid" id="g"></div>
+</div>
+<script>
+const sess=(on)=>`<div class="sec">Luna</div><div class="srow"><span class="dot"></span>Reject other-org tokens</div><div class="srow"><span class="dot"></span>Refactor billing</div><div style="flex:1"></div><div class="srow ${on?'on':''}" style="margin-bottom:8px">⚙ Settings</div>`;
+const sbar=`<div class="sbar"><span>Claude Code</span><span class="r">2 sessions</span><span>Plugin: git-branch-badge</span></div>`;
+const P=(nm,meta,pill,extra,sel)=>`<div class="pl ${sel?'sel':''}"><div class="tx"><span class="nm">${nm}</span><span class="meta">${meta}</span></div>${pill}${extra||''}</div>`;
+const ok='<span class="pill ok"><i></i>Enabled</span>',off='<span class="pill off"><i></i>Disabled</span>',bad='<span class="pill bad"><i></i>Failed</span>',warn='<span class="pill warn"><i></i>Needs a newer Luna</span>';
+const acts='<div class="act"><button class="btn sm">Update</button><button class="btn sm">Uninstall</button></div>';
+const sw=(on)=>`<span class="sw ${on?'on':''}"></span>`;
+const install=`<div class="inst"><div class="inp">github.com/owner/repository or owner/repository</div><div class="inp ref">ref (optional)</div><button class="btn pri">Install</button></div><span class="hint">Installs with your own git. Plugins run as you, so only install code you trust.</span>`;
+const list=(a)=>`<div class="list">${P('Midnight Aurora theme with animated background','owner/luna-midnight-aurora · v1.4.2 · 3f9c2ab',ok,sw(1)+(a?acts:''))}${P('Git branch badge','owner/luna-branch-badge · v0.3.0 · 8be10d4',ok,sw(1)+(a?acts:''))}${P('Pomodoro timer in the status bar','owner/luna-pomodoro · v2.0.1 · c41e7f9',off,sw(0)+(a?acts:''))}${P('Session notes','owner/luna-session-notes · v0.9.0 · a02d6e1',bad,(a?'<div class="act"><button class="btn sm">Try again</button><button class="btn sm">Uninstall</button></div>':''))}${P('Compact density','owner/luna-compact · v3.0.0 · 91bb0c8',warn,(a?'<div class="act"><button class="btn sm">Uninstall</button></div>':''))}</div>`;
+const trust=`<div class="scrim"><div class="dlg"><h3>Install this plugin?</h3><div class="kv"><span>Repository</span><span>owner/luna-midnight-aurora</span><span>Commit</span><span>3f9c2ab71d0e</span><span>Version</span><span>1.4.2 · API 1</span></div><div class="note">This code runs on your computer with your permissions. Luna cannot limit what it does. Install it only if you trust its author.</div><div class="row"><button class="btn">Cancel</button><button class="btn pri">Install</button></div></div></div>`;
+const A=`<div class="win"><div class="sb">${sess(1)}</div><div class="main"><div class="tabs"><div class="tab">Reject other-org tokens</div><div class="tab on">Settings · Plugins ×</div></div><div class="body"><div class="ttl"><b>Plugins</b><span>5 installed</span></div>${install}${list(1)}</div></div>${sbar}</div>`;
+const B=`<div class="win"><div class="sb dim">${sess(1)}</div><div class="main dim"><div class="tabs"><div class="tab on">Reject other-org tokens</div></div><div class="body"></div></div>${sbar}<div class="scrim" style="position:absolute"><div class="md" style="position:relative;inset:auto;width:100%;max-width:560px;height:440px"><div class="nav"><div class="li">Appearance</div><div class="li on">Plugins</div><div class="li">Shortcuts</div></div><div class="pane"><div class="ttl"><b>Plugins</b><span>5 installed</span></div>${install}<div class="list">${P('Midnight Aurora theme with animated background','owner/luna-midnight-aurora · v1.4.2',ok,sw(1))}${P('Git branch badge','owner/luna-branch-badge · v0.3.0',ok,sw(1))}${P('Pomodoro timer in the status bar','owner/luna-pomodoro · v2.0.1',off,sw(0))}${P('Session notes','owner/luna-session-notes · v0.9.0',bad,'')}</div></div></div></div></div>`;
+const C=`<div class="win"><div class="sb">${sess(1)}</div><div class="main"><div class="tabs"><div class="tab">Reject other-org tokens</div><div class="tab on">Settings · Plugins ×</div></div><div class="body"><div class="split"><div class="l"><div style="padding:4px 4px 8px"><button class="btn pri" style="width:100%">Install plugin…</button></div><div class="li on"><span class="dot" style="background:var(--color-success)"></span><span class="nm">Midnight Aurora theme with animated background</span></div><div class="li"><span class="dot" style="background:var(--color-success)"></span><span class="nm">Git branch badge</span></div><div class="li"><span class="dot"></span><span class="nm">Pomodoro timer in the status bar</span></div><div class="li"><span class="dot" style="background:var(--color-danger)"></span><span class="nm">Session notes</span></div><div class="li"><span class="dot" style="background:var(--color-warn)"></span><span class="nm">Compact density</span></div></div><div class="r"><div class="ttl"><b>Midnight Aurora theme with animated background</b></div><div style="display:flex;gap:8px;align-items:center">${ok}${sw(1)}<span class="hint">Takes effect now</span></div><div class="kv" style="grid-template-columns:90px 1fr"><span>Repository</span><span>owner/luna-midnight-aurora</span><span>Version</span><span>1.4.2 · API 1</span><span>Commit</span><span>3f9c2ab71d0e</span><span>Adds</span><span>1 theme · 1 status item</span></div><div class="hint">Config and state are kept when you uninstall.</div><div class="row" style="justify-content:flex-start"><button class="btn">Update</button><button class="btn">Uninstall</button></div></div></div></div></div>${sbar}</div>`;
+const opts=[
+['A · Settings as a tab, plugins as a list','Settings opens as a tab beside the conversation, like the editor and diff. The install field sits on top, each plugin is one row with its actions.','<b>Fits:</b> the tab model already approved in screen 3; everything visible at once. <b>Cost:</b> actions crowd long names; Settings later grows other sections inside the same tab.',A],
+['B · Settings dialog with sections','A gear opens a centered dialog with a section list (Appearance, Plugins). Plugins is one section.','<b>Fits:</b> familiar, keeps the workspace untouched, room for more sections. <b>Cost:</b> a modal hides the app while a plugin changes it (themes), and the trust dialog would stack on top.',B],
+['C · Master and detail','Settings tab with the plugin list on the left and the selected plugin on the right: status, switch, version, commit, actions. Install is a button that opens the trust dialog.','<b>Fits:</b> long names and details breathe, one place for each plugin\'s state and actions. <b>Cost:</b> two clicks to act on a plugin, and a bigger build.',C]];
+const g=document.getElementById('g');
+opts.forEach(([t,d,w,h])=>{g.insertAdjacentHTML('beforeend',`<section class="opt"><h2>${t}</h2><p>${d}</p><div class="scroll">${h}</div><div class="why">${w.split('. ').map(x=>`<span>${x}</span>`).join('')}</div></section>`)});
+g.insertAdjacentHTML('beforeend',`<section class="opt" style="grid-column:1/-1"><h2>Install: the trust step (all options)</h2><p>Pasting a URL and pressing Install clones to a temporary folder, reads <code>plugin.json</code>, then asks before keeping anything. Nothing runs before the user confirms.</p><div class="scroll"><div class="win" style="height:340px">${'<div class="sb dim">'+sess(1)+'</div>'}<div class="main dim"><div class="tabs"><div class="tab on">Settings · Plugins</div></div><div class="body"><div class="ttl"><b>Plugins</b></div>${install}</div></div>${sbar}${trust}</div></div></section>`);
+const root=document.documentElement;
+function theme(l){root.className=l?'t-light':'t-dark';document.getElementById('th-dark').setAttribute('aria-pressed',String(!l));document.getElementById('th-light').setAttribute('aria-pressed',String(l))}
+document.getElementById('th-dark').onclick=()=>theme(false);document.getElementById('th-light').onclick=()=>theme(true);
+</script>

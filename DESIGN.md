@@ -57,6 +57,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - 2026-11-28 — Screen 4 approved as option A (Changes and Git tabs; the diff opens as a tab; a folder without git offers git init); built on the user's own git with no network or credentials — see [docs/design/04-git.md](docs/design/04-git.md).
 - 2026-11-28 — New sessions start in Luna's own empty folder (`Documents/Luna Workspace`, created on first use) so no dialog is needed; "Open project…" in the sidebar picks another folder. `Documents/Luna` was avoided because it can already hold a user project.
 - 2026-11-28 — Plugin API specified: Git repo installed per user by URL through the user's `git`, `plugin.json`, Node code in an isolated process with full user power and a trust warning, visual customisation through CSS/tokens/contributions only (no JS injected into the renderer), manual updates — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
+- 2026-11-28 — Screen 5 approved as option A (Settings as a tab beside the conversation; install field on top; one row per plugin with switch, update and uninstall; trust step before the clone is kept; no automatic update checks) — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
 
 ## Open questions
 
