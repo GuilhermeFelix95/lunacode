@@ -186,6 +186,17 @@
     "title": "Configurações",
     "close": "Fechar configurações"
   },
+  "appearance": {
+    "title": "Aparência",
+    "default": "Luna (padrão)",
+    "none": "Plugins podem adicionar mais temas. Instale um abaixo."
+  },
+  "commands": {
+    "title": "Paleta de comandos",
+    "placeholder": "Digite um comando…",
+    "none": "Nenhum comando ainda. Plugins podem adicionar comandos.",
+    "noMatch": "Nenhum comando encontrado."
+  },
   "plugins": {
     "title": "Plugins",
     "sourceLabel": "Repositório do plugin",

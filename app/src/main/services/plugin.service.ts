@@ -5,11 +5,13 @@ import { join } from 'node:path';
 import {
   PLUGIN_API_VERSION,
   type PluginActionResult,
+  type PluginContributions,
   type PluginErrorCode,
   type PluginInfo,
   type PluginListResult,
   type PluginPrepareResult,
 } from '@luna/shared';
+import { parseCommands, parseThemes } from './plugin-contributions';
 import { compareVersions, parseManifest, type PluginManifest } from './plugin-manifest';
 
 interface RegistryEntry {
@@ -167,6 +169,39 @@ export class PluginService {
     } catch {
       return null;
     }
+  }
+
+  /** Folder that holds the installed plugins; the asset protocol serves files from it. */
+  get pluginsDir(): string {
+    return this.plugins;
+  }
+
+  /** True when the plugin is installed, enabled and supported by this Luna. */
+  async isActive(id: string): Promise<boolean> {
+    try {
+      const entry = (await this.readRegistry())[id];
+      const manifest = entry?.enabled ? await this.readManifest(join(this.plugins, id)) : null;
+      return manifest !== null && manifest.id === id && this.supported(manifest);
+    } catch {
+      return false;
+    }
+  }
+
+  /** Themes and commands declared by every active plugin, whether or not its code is running. */
+  async contributions(): Promise<PluginContributions> {
+    const result: PluginContributions = { themes: [], commands: [] };
+    try {
+      for (const id of Object.keys(await this.readRegistry())) {
+        if (!(await this.isActive(id))) continue;
+        const manifest = await this.readManifest(join(this.plugins, id));
+        if (!manifest) continue;
+        result.themes.push(...parseThemes(id, manifest.contributes));
+        result.commands.push(...parseCommands(id, manifest.contributes));
+      }
+    } catch {
+      return { themes: [], commands: [] };
+    }
+    return result;
   }
 
   /** Launch info for every plugin that should be running now. */

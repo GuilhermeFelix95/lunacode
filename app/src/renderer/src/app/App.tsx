@@ -13,9 +13,12 @@ import { SessionList } from '../features/sidebar/SessionList';
 import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
 import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
+import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
+import { CommandPalette } from '../features/commands/CommandPalette';
 
 export function App() {
   useApplyTheme();
+  useApplyPluginTheme();
   useSessionEvents();
   useSessionShortcuts();
   useAutoStart();
@@ -24,25 +27,28 @@ export function App() {
   const hideStandalone = useSettingsStore((s) => s.hideStandalone);
 
   return (
-    <AppShell
-      sidebar={
-        <>
-          <SessionList />
-          <NewSession />
-          <SettingsButton />
-        </>
-      }
-      panel={<SidePanel />}
-      statusBar={<StatusInfo />}
-      workspace={
-        active ? (
-          <WorkspaceArea key={active.localId} session={active} />
-        ) : standalone ? (
-          <SettingsView onClose={hideStandalone} />
-        ) : (
-          <EmptyState />
-        )
-      }
-    />
+    <>
+      <CommandPalette />
+      <AppShell
+        sidebar={
+          <>
+            <SessionList />
+            <NewSession />
+            <SettingsButton />
+          </>
+        }
+        panel={<SidePanel />}
+        statusBar={<StatusInfo />}
+        workspace={
+          active ? (
+            <WorkspaceArea key={active.localId} session={active} />
+          ) : standalone ? (
+            <SettingsView onClose={hideStandalone} />
+          ) : (
+            <EmptyState />
+          )
+        }
+      />
+    </>
   );
 }

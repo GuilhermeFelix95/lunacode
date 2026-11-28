@@ -26,6 +26,8 @@ export const IpcChannel = {
   PluginsUninstall: 'plugins:uninstall',
   PluginsStatusItems: 'plugins:status-items',
   PluginsStatusClick: 'plugins:status-click',
+  PluginsContributions: 'plugins:contributions',
+  PluginsRunCommand: 'plugins:run-command',
   SessionStart: 'session:start',
   SessionSend: 'session:send',
   SessionRespondPermission: 'session:respond-permission',
