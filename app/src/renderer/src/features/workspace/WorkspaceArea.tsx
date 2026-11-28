@@ -1,8 +1,7 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
-import { EditorPane } from '../editor/EditorPane';
 import { DiffPane } from '../git/DiffPane';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { SessionView } from '../session/SessionView';
@@ -11,6 +10,11 @@ import type { SessionEntry } from '../session/session.store';
 import { baseName, emptyTabs, isDirty } from './workspace.logic';
 import { useWorkspaceStore } from './workspace.store';
 import styles from './WorkspaceArea.module.css';
+
+/** Monaco is large, so the editor is only loaded when the first file is opened. */
+const EditorPane = lazy(() =>
+  import('../editor/EditorPane').then((m) => ({ default: m.EditorPane })),
+);
 
 /** The conversation and the open files as tabs, one visible at a time. */
 export function WorkspaceArea({ session }: { session: SessionEntry }) {
@@ -95,7 +99,9 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
               onOpenFile={() => void open(localId, cwd, diffTarget(current.path))}
             />
           ) : (
-            <EditorPane key={current.path} localId={localId} root={cwd} file={current} />
+            <Suspense fallback={<div aria-busy="true" aria-label={t('editor.loading')} />}>
+              <EditorPane key={current.path} localId={localId} root={cwd} file={current} />
+            </Suspense>
           )}
         </div>
       )}
