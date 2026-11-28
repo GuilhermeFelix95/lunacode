@@ -132,15 +132,22 @@ const first = (text: string): string => text.trim().split('\n')[0] ?? '';
 
 export class GitService {
   async status(root: string): Promise<GitStatusResult> {
-    const res = await run(root, ['status', '--porcelain=v2', '--branch', '-z']);
+    const res = await run(root, ['status', '--porcelain=v2', '--branch', '-z', '--', '.']);
     if (res.missing) return { state: 'no-git' };
     if (res.code !== 0) {
       if (/not a git repository/i.test(res.stderr)) return { state: 'no-repo' };
       throw new Error(first(res.stderr) || 'git status failed');
     }
     const parsed = parseStatus(res.stdout);
+    // Git reports paths from the repository root; the session may live in a subfolder.
+    const prefix = (await run(root, ['rev-parse', '--show-prefix'])).stdout.trim();
+    if (prefix) {
+      parsed.changes = parsed.changes
+        .filter((c) => c.path.startsWith(prefix))
+        .map((c) => ({ ...c, path: c.path.slice(prefix.length) }));
+    }
     if (parsed.head) {
-      const stat = await run(root, ['diff', 'HEAD', '--numstat', '-z']);
+      const stat = await run(root, ['diff', 'HEAD', '--numstat', '-z', '--relative']);
       if (stat.code === 0) {
         const counts = parseNumstat(stat.stdout);
         for (const c of parsed.changes) {
