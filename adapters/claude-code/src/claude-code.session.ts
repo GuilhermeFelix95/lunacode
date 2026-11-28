@@ -117,7 +117,9 @@ export class ClaudeCodeSession implements CliSession {
       decision.behavior === 'allow'
         ? {
             behavior: 'allow',
-            updatedInput: pending.input,
+            updatedInput: decision.answers
+              ? { ...pending.input, answers: decision.answers }
+              : pending.input,
             ...(decision.alwaysAllow &&
               pending.suggestions && { updatedPermissions: pending.suggestions }),
           }

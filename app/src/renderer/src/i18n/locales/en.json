@@ -52,6 +52,12 @@
       "needs-you": "Needs you",
       "failed": "Failed"
     },
+    "question": {
+      "title": "Question from the agent",
+      "other": "Other",
+      "answer": "Answer",
+      "skip": "Skip"
+    },
     "permission": {
       "title": "Permission request",
       "wants": "Allow {{tool}}?",

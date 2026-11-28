@@ -315,6 +315,31 @@ describe('ClaudeCodeSession', () => {
     });
   });
 
+  it('returns the chosen answers to the CLI as part of updatedInput', async () => {
+    let decision: PermissionResult | null | undefined;
+    const { adapter } = adapterWith(async function* (options) {
+      decision = await options.canUseTool?.(
+        'AskUserQuestion',
+        { questions: [{ question: 'Style?' }] },
+        { signal: new AbortController().signal, toolUseID: 't2', requestId: 'r2' },
+      );
+      yield* [];
+    });
+    const session = await adapter.startSession({ cwd: '.' });
+    for await (const event of session.events()) {
+      if (event.type === 'permission_request') {
+        session.respondToPermission(event.request.id, {
+          behavior: 'allow',
+          answers: { 'Style?': 'Cool night' },
+        });
+      }
+    }
+    expect(decision).toMatchObject({
+      behavior: 'allow',
+      updatedInput: { questions: [{ question: 'Style?' }], answers: { 'Style?': 'Cool night' } },
+    });
+  });
+
   it('emits an error event when the SDK stream throws', async () => {
     const { adapter } = adapterWith(async function* () {
       yield* [];

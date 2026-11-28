@@ -22,4 +22,5 @@ export interface PermissionRequest {
 }
 
 export type PermissionDecision =
-  { behavior: 'allow'; alwaysAllow?: boolean } | { behavior: 'deny'; message?: string };
+  | { behavior: 'allow'; alwaysAllow?: boolean; answers?: Record<string, string> }
+  | { behavior: 'deny'; message?: string };
