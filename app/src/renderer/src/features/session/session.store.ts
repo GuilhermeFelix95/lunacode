@@ -19,6 +19,7 @@ interface SessionsStore {
   sessions: Record<string, SessionEntry>;
   activeId: string | null;
   start(cliId: string, cwd: string, permissionMode?: string): Promise<void>;
+  select(localId: string): void;
   handleEvent(envelope: SessionEnvelope): void;
   send(localId: string, text: string): Promise<void>;
   respond(localId: string, requestId: string, decision: PermissionDecision): Promise<void>;
@@ -51,6 +52,10 @@ export const useSessionStore = create<SessionsStore>()((set) => {
         cwd,
       };
       set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
+    },
+
+    select(localId) {
+      set((state) => (state.sessions[localId] ? { activeId: localId } : state));
     },
 
     handleEvent({ localId, event }) {

@@ -1,7 +1,17 @@
 {
-  "workspace": { "empty": "Start a session from a CLI in the sidebar." },
+  "workspace": {
+    "emptyTitle": "No session open",
+    "empty": "Pick a CLI to start a session."
+  },
   "theme": { "label": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
-  "status": { "loading": "Loading…", "error": "Could not load app info" },
+  "status": {
+    "loading": "Loading…",
+    "error": "Could not load app info",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "needsYou_one": "{{count}} needs you",
+    "needsYou_other": "{{count}} need you"
+  },
   "cli": {
     "notInstalled": "Not found on PATH",
     "newSession": "New session",
@@ -9,12 +19,18 @@
     "auth": { "logged-in": "logged in", "logged-out": "logged out", "unknown": "login unknown" }
   },
   "session": {
-    "placeholder": "Message the CLI…",
+    "untitled": "New session",
+    "placeholder": "Message {{cli}}…",
     "send": "Send",
     "stop": "Stop",
-    "close": "Close",
+    "closeSession": "Close session",
     "mode": "Mode",
     "skipsApproval": "no approval",
+    "state": {
+      "working": "Working",
+      "needs-you": "Needs you",
+      "failed": "Failed"
+    },
     "permission": {
       "title": "Permission request",
       "wants": "Allow {{tool}}?",
