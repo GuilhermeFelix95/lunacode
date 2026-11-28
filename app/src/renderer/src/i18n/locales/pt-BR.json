@@ -42,6 +42,7 @@
     "model": "Modelo",
     "modelDefault": "padrão",
     "modelsLoading": "Carregando…",
+    "modelsFilter": "Filtrar modelos…",
     "effort": "Esforço",
     "effortDefault": "padrão",
     "skipsApproval": "sem aprovação",

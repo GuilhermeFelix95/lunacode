@@ -49,13 +49,26 @@ function validateLayout(value: unknown): ConversationLayout {
     const sessionKeys = Object.keys(item);
     if (
       sessionKeys.some(
-        (key) => !['cliId', 'folder', 'nativeSessionId', 'localId', 'interrupted'].includes(key),
+        (key) =>
+          ![
+            'cliId',
+            'folder',
+            'nativeSessionId',
+            'localId',
+            'interrupted',
+            'permissionMode',
+            'effort',
+            'model',
+          ].includes(key),
       ) ||
       !isNonEmptyString(item.cliId) ||
       !isNonEmptyString(item.folder) ||
       (item.nativeSessionId !== undefined && !isNonEmptyString(item.nativeSessionId)) ||
       !isNonEmptyString(item.localId) ||
       typeof item.interrupted !== 'boolean' ||
+      (item.permissionMode !== undefined && !isNonEmptyString(item.permissionMode)) ||
+      (item.effort !== undefined && !isNonEmptyString(item.effort)) ||
+      (item.model !== undefined && !isNonEmptyString(item.model)) ||
       localIds.has(item.localId)
     ) {
       throw new Error('Invalid conversation layout');
@@ -67,6 +80,9 @@ function validateLayout(value: unknown): ConversationLayout {
       ...(item.nativeSessionId !== undefined && { nativeSessionId: item.nativeSessionId }),
       localId: item.localId,
       interrupted: item.interrupted,
+      ...(item.permissionMode !== undefined && { permissionMode: item.permissionMode }),
+      ...(item.effort !== undefined && { effort: item.effort }),
+      ...(item.model !== undefined && { model: item.model }),
     });
   }
 

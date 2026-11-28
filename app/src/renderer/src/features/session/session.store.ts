@@ -88,8 +88,9 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
             localId: item.localId,
             cliId: item.cliId,
             cwd: item.folder,
-            effort: null,
-            model: null,
+            permissionMode: item.permissionMode ?? null,
+            effort: item.effort ?? null,
+            model: item.model ?? null,
             draftText: '',
             draft: !item.nativeSessionId,
             connected: false,
@@ -174,12 +175,15 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
           cwd: folder ?? session.cwd,
           localId,
           resumeSessionId: session.nativeSessionId,
+          ...(session.permissionMode && { permissionMode: session.permissionMode }),
         });
         if (!get().sessions[localId]) {
           await luna.session.close(localId);
           return;
         }
         update(localId, (s) => (s.restoreError ? s : { ...s, connected: true }));
+        if (session.effort) await luna.session.setEffort(localId, session.effort).catch(() => {});
+        if (session.model) await luna.session.setModel(localId, session.model).catch(() => {});
       } catch {
         update(localId, (s) => ({
           ...s,
@@ -318,6 +322,9 @@ useSessionStore.subscribe((state) => {
       folder: session.cwd,
       localId: session.localId,
       interrupted: session.interrupted,
+      ...(session.permissionMode && { permissionMode: session.permissionMode }),
+      ...(session.effort && { effort: session.effort }),
+      ...(session.model && { model: session.model }),
       ...(session.nativeSessionId && { nativeSessionId: session.nativeSessionId }),
     })),
     activeLocalId: state.activeId,
