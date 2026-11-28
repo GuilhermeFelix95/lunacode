@@ -23,6 +23,7 @@ Read this when the user asks you to create, change, install or explain a Luna pl
 - Theme: tokens are `--name: value`; value up to 200 characters with none of `; { } < > \ @`, `url(`, `image-set`, `expression`, `/*`. Define both `dark` and `light`. At most 5 `.css` files (relative, no `..`). Images and fonts are referenced from the CSS with a relative `url()`; only `.css .png .jpg .jpeg .gif .webp .avif .svg .woff .woff2 .ttf .otf` are served. Overridable tokens are in `app/src/renderer/src/styles/tokens.css`.
 - Status bar (`statusBar.set { id, text, tooltip?, clickable?, icon? }`): text 1 to 80 characters, tooltip up to 200, 8 items per plugin, `icon` one of `activity bell check clock cloud code cpu flame git-branch heart info list play rocket star terminal triangle-alert zap`. Send only after the `luna.init` message.
 - Command (`contributes.commands`): `id` up to 64, `title` up to 60, optional `keybinding` exactly `Ctrl+Alt+<A-Z|0-9|F1-F12>` (optionally `Ctrl+Alt+Shift+…`). The plugin receives `command.run { id }`.
+- Project: `luna.init` has `project: { folder, branch }` and `luna.project { folder, branch }` follows the active session (either may be `null`). Nothing else about the user's work is shared.
 - Code talks JSON-RPC 2.0 through `process.parentPort` in Node. Keep state in the `dataDir` from `luna.init`, never in the plugin folder (it is replaced on update).
 
 ## When the user wants to learn

@@ -20,6 +20,9 @@ export function registerPluginsHandlers(
   handle(IpcChannel.PluginsRunCommand, trusted, (r) =>
     pluginRuntime.runCommand(r.pluginId, r.commandId),
   );
+  handle(IpcChannel.PluginsSetProject, trusted, (r) =>
+    pluginRuntime.setProject(r.folder, r.branch),
+  );
   handle(IpcChannel.PluginsStatusClick, trusted, (r) =>
     pluginRuntime.statusClick(r.pluginId, r.itemId),
   );
