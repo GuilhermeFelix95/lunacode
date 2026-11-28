@@ -45,6 +45,7 @@
     "modelsFilter": "Filter models…",
     "effort": "Effort",
     "effortDefault": "default",
+    "effortApplied": "The CLI used {{applied}} on the last turn, not {{selected}}.",
     "skipsApproval": "no approval",
     "state": {
       "working": "Working",
