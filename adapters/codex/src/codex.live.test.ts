@@ -28,4 +28,32 @@ describe.skipIf(process.env['LUNA_CODEX_LIVE_TEST'] !== '1')('installed Codex', 
       session.close();
     }
   }, 90000);
+
+  it('relays a real approval request and denies it', async () => {
+    const session = await createCodexAdapter().startSession({
+      cwd: process.cwd(),
+      permissionMode: 'on-request',
+    });
+    try {
+      const iterator = session.events()[Symbol.asyncIterator]();
+      expect((await iterator.next()).value).toMatchObject({ type: 'session_started' });
+      session.send(
+        'Run the shell command `echo LUNA_APPROVAL_TEST` with elevated permissions, asking the user for approval first. Do not use any other tool.',
+      );
+      let requested = false;
+      for (;;) {
+        const event = await iterator.next();
+        if (event.done) throw new Error('Codex session ended before the turn completed.');
+        if (event.value.type === 'permission_request') {
+          requested = true;
+          session.respondToPermission(event.value.request.id, { behavior: 'deny' });
+        }
+        if (event.value.type === 'turn_completed') break;
+        if (event.value.type === 'error') throw new Error('Codex reported a session error.');
+      }
+      expect(requested).toBe(true);
+    } finally {
+      session.close();
+    }
+  }, 90000);
 });
