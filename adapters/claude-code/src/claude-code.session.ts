@@ -15,6 +15,8 @@ import type {
   PermissionDecision,
   SessionEvent,
   StartSessionOptions,
+  UsageInfo,
+  UsageWindow,
 } from '@luna/shared';
 import { mapSdkMessage } from './map-sdk-message';
 import { isClaudeEffort } from './effort-levels';
@@ -161,6 +163,24 @@ export class ClaudeCodeSession implements CliSession {
       description: m.description,
       supportedEfforts: m.supportedEffortLevels ?? (m.supportsEffort ? undefined : []),
     }));
+  }
+
+  async getUsage(): Promise<UsageInfo | null> {
+    const usage = await this.claude.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET({
+      skipBehaviors: true,
+    });
+    const limits = usage.rate_limits;
+    if (!usage.rate_limits_available || !limits) return null;
+    const windows: UsageWindow[] = [];
+    for (const [id, w] of [
+      ['five_hour', limits.five_hour],
+      ['weekly', limits.seven_day],
+    ] as const) {
+      if (w?.utilization == null) continue;
+      const at = w.resets_at ? Date.parse(w.resets_at) : NaN;
+      windows.push({ id, usedPercent: w.utilization, resetsAt: Number.isNaN(at) ? null : at });
+    }
+    return { windows };
   }
 
   async setModel(modelId: string): Promise<void> {

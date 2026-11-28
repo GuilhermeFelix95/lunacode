@@ -175,6 +175,34 @@ describe('CodexSession', () => {
     session.close();
   });
 
+  it('maps the account rate limits to usage windows', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    const usage = session.getUsage();
+    await tick();
+    expect(sent.at(-1)).toMatchObject({ method: 'account/rateLimits/read' });
+    emit(child, {
+      id: sent.at(-1)?.id,
+      result: {
+        rateLimits: {
+          primary: { usedPercent: 30, windowDurationMins: 300, resetsAt: 1000 },
+          secondary: { usedPercent: 5, windowDurationMins: 10080, resetsAt: null },
+        },
+      },
+    });
+    await expect(usage).resolves.toEqual({
+      windows: [
+        { id: 'five_hour', usedPercent: 30, resetsAt: 1_000_000 },
+        { id: 'weekly', usedPercent: 5, resetsAt: null },
+      ],
+    });
+    session.close();
+  });
+
   it('restores paginated native history when resuming without starting a turn', async () => {
     const session = new CodexSession('codex', { cwd: '.', resumeSessionId: 'thread-1' });
     const events = session.events()[Symbol.asyncIterator]();

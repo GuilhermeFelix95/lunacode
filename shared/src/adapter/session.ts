@@ -1,4 +1,5 @@
 import type { CommandInfo } from './commands';
+import type { UsageInfo } from './usage';
 import type { SessionEvent } from './events';
 import type { ModelInfo } from './models';
 import type { PermissionDecision } from './permissions';
@@ -26,6 +27,8 @@ export interface CliSession {
   listModels(): Promise<ModelInfo[]>;
   /** Commands and skills the CLI offers right now; empty when it does not list any. */
   listCommands(): Promise<CommandInfo[]>;
+  /** Plan usage windows (5 hours, weekly); null when the CLI does not report them. */
+  getUsage(): Promise<UsageInfo | null>;
   /** One of the ids from `listModels`; applies from the next turn. */
   setModel(modelId: string): Promise<void>;
   close(): void;

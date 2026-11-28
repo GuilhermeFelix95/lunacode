@@ -1,4 +1,4 @@
-import type { CommandInfo, ModelInfo, PermissionDecision } from '../adapter';
+import type { CommandInfo, ModelInfo, PermissionDecision, UsageInfo } from '../adapter';
 import type { IpcChannel } from './channels';
 import type {
   AppInfo,
@@ -121,6 +121,10 @@ export interface IpcContract {
     request: { cliId: string; cwd: string };
     response: CommandInfo[];
   };
+  [IpcChannel.SessionUsageFor]: {
+    request: { cliId: string; cwd: string };
+    response: UsageInfo | null;
+  };
   [IpcChannel.SessionListModels]: { request: { localId: string }; response: ModelInfo[] };
   [IpcChannel.SessionListModelsFor]: {
     request: { cliId: string; cwd: string };
@@ -217,6 +221,8 @@ export interface LunaApi {
     setEffort(localId: string, effortId: string): Promise<void>;
     listCommands(localId: string): Promise<CommandInfo[]>;
     listCommandsFor(cliId: string, cwd: string): Promise<CommandInfo[]>;
+    /** Plan usage of a CLI, read through a short-lived session of it. */
+    usageFor(cliId: string, cwd: string): Promise<UsageInfo | null>;
     listModels(localId: string): Promise<ModelInfo[]>;
     listModelsFor(cliId: string, cwd: string): Promise<ModelInfo[]>;
     setModel(localId: string, modelId: string): Promise<void>;

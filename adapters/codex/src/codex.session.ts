@@ -9,6 +9,8 @@ import type {
   SessionHistoryEntry,
   SessionEvent,
   StartSessionOptions,
+  UsageInfo,
+  UsageWindow,
 } from '@luna/shared';
 
 /** Reasoning effort levels accepted by `turn/start` in the Codex app-server. */
@@ -130,6 +132,24 @@ export class CodexSession implements CliSession {
         return [{ name: s.name, insert: `$${s.name} `, description, origin }];
       });
     });
+  }
+
+  async getUsage(): Promise<UsageInfo | null> {
+    await this.ready;
+    const result = await this.request('account/rateLimits/read', {});
+    const limits = object(result.rateLimits);
+    const windows: UsageWindow[] = [];
+    for (const raw of [limits.primary, limits.secondary]) {
+      const w = object(raw);
+      if (typeof w.usedPercent !== 'number') continue;
+      const minutes = typeof w.windowDurationMins === 'number' ? w.windowDurationMins : 0;
+      windows.push({
+        id: minutes > 0 && minutes <= 720 ? 'five_hour' : 'weekly',
+        usedPercent: w.usedPercent,
+        resetsAt: typeof w.resetsAt === 'number' ? w.resetsAt * 1000 : null,
+      });
+    }
+    return windows.length > 0 ? { windows } : null;
   }
 
   async listModels(): Promise<ModelInfo[]> {
