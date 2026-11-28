@@ -7,6 +7,11 @@ import type {
   FilePathRequest,
   FileReadResult,
   FileStatResult,
+  GitActionResult,
+  GitBranch,
+  GitDiffResult,
+  GitStatusResult,
+  GitWorktree,
   SessionEnvelope,
   StartSessionRequest,
 } from './types';
@@ -23,6 +28,27 @@ export interface IpcContract {
     response: { mtimeMs: number };
   };
   [IpcChannel.FsStat]: { request: FilePathRequest; response: FileStatResult };
+  [IpcChannel.GitStatus]: { request: { root: string }; response: GitStatusResult };
+  [IpcChannel.GitBranches]: { request: { root: string }; response: GitBranch[] };
+  [IpcChannel.GitSwitch]: { request: { root: string; name: string }; response: GitActionResult };
+  [IpcChannel.GitCreateBranch]: {
+    request: { root: string; name: string };
+    response: GitActionResult;
+  };
+  [IpcChannel.GitWorktrees]: { request: { root: string }; response: GitWorktree[] };
+  [IpcChannel.GitWorktreeAdd]: {
+    request: { root: string; path: string; branch: string };
+    response: GitActionResult;
+  };
+  [IpcChannel.GitWorktreeRemove]: {
+    request: { root: string; path: string; force: boolean };
+    response: GitActionResult;
+  };
+  [IpcChannel.GitInit]: { request: { root: string }; response: GitActionResult };
+  [IpcChannel.GitDiff]: {
+    request: { root: string; path: string; force?: boolean };
+    response: GitDiffResult;
+  };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
   [IpcChannel.SessionRespondPermission]: {
@@ -56,6 +82,17 @@ export interface LunaApi {
     read(root: string, path: string, force?: boolean): Promise<FileReadResult>;
     write(root: string, path: string, content: string): Promise<{ mtimeMs: number }>;
     stat(root: string, path: string): Promise<FileStatResult>;
+  };
+  git: {
+    status(root: string): Promise<GitStatusResult>;
+    branches(root: string): Promise<GitBranch[]>;
+    switchBranch(root: string, name: string): Promise<GitActionResult>;
+    createBranch(root: string, name: string): Promise<GitActionResult>;
+    worktrees(root: string): Promise<GitWorktree[]>;
+    addWorktree(root: string, path: string, branch: string): Promise<GitActionResult>;
+    removeWorktree(root: string, path: string, force: boolean): Promise<GitActionResult>;
+    init(root: string): Promise<GitActionResult>;
+    diff(root: string, path: string, force?: boolean): Promise<GitDiffResult>;
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;

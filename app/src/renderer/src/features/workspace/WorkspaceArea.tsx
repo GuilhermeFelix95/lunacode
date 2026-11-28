@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
 import { EditorPane } from '../editor/EditorPane';
+import { DiffPane } from '../git/DiffPane';
+import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { SessionView } from '../session/SessionView';
 import { sessionTitle } from '../session/session-state';
 import type { SessionEntry } from '../session/session.store';
@@ -15,7 +17,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
   const { t } = useTranslation();
   const { localId, cwd } = session;
   const { tabs, active } = useWorkspaceStore((s) => s.bySession[localId] ?? emptyTabs);
-  const { activate, close, save } = useWorkspaceStore();
+  const { activate, close, save, open } = useWorkspaceStore();
   const [closing, setClosing] = useState<string | null>(null);
   const title = sessionTitle(session.items) || t('session.untitled');
   const current = tabs.find((f) => f.path === active) ?? null;
@@ -53,7 +55,10 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
                   onClick={() => activate(localId, f.path)}
                   onAuxClick={(e) => e.button === 1 && requestClose(f.path)}
                 >
-                  <span className={styles.label}>{baseName(f.path)}</span>
+                  <span className={styles.label}>
+                    {baseName(f.path)}
+                    {isDiffTab(f.path) ? ` · ${t('git.diffTab')}` : ''}
+                  </span>
                   {f.saving && <span className={styles.spinner} aria-hidden="true" />}
                   {dirty && !f.saving && (
                     <>
@@ -82,7 +87,16 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
 
       {current && (
         <div className={styles.body}>
-          <EditorPane key={current.path} localId={localId} root={cwd} file={current} />
+          {isDiffTab(current.path) ? (
+            <DiffPane
+              key={current.path}
+              root={cwd}
+              path={diffTarget(current.path)}
+              onOpenFile={() => void open(localId, cwd, diffTarget(current.path))}
+            />
+          ) : (
+            <EditorPane key={current.path} localId={localId} root={cwd} file={current} />
+          )}
         </div>
       )}
 
