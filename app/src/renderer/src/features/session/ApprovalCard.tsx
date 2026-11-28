@@ -6,6 +6,7 @@ import { Button } from '../../components/Button/Button';
 import { Diff } from '../../components/Diff/Diff';
 import { Kbd } from '../../components/Kbd/Kbd';
 import { fileChangesFromRequest, LARGE_DIFF_LINES, splitPath, type FileChange } from './diff';
+import { parseQuestions, QuestionCard } from './QuestionCard';
 import { toolTarget } from './session-state';
 import { useSessionStore } from './session.store';
 import styles from './ApprovalCard.module.css';
@@ -25,13 +26,17 @@ export function Counts({ change }: { change: FileChange }) {
 }
 
 /** Inline approval. Enter allows and Escape denies, only while the card has focus. */
-export function ApprovalCard({
-  localId,
-  request,
-}: {
-  localId: string;
-  request: PermissionRequest;
-}) {
+export function ApprovalCard(props: { localId: string; request: PermissionRequest }) {
+  const questions =
+    props.request.toolName === 'AskUserQuestion' ? parseQuestions(props.request.input) : null;
+  return questions ? (
+    <QuestionCard localId={props.localId} request={props.request} questions={questions} />
+  ) : (
+    <PermissionCard {...props} />
+  );
+}
+
+function PermissionCard({ localId, request }: { localId: string; request: PermissionRequest }) {
   const { t } = useTranslation();
   const respond = useSessionStore((s) => s.respond);
   const [phase, setPhase] = useState<Phase>('idle');
