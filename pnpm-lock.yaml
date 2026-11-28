@@ -201,6 +201,19 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
 
+  adapters/codex:
+    dependencies:
+      '@luna/adapter-core':
+        specifier: workspace:*
+        version: link:../core
+      '@luna/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+
   adapters/core:
     dependencies:
       '@luna/shared':
@@ -229,6 +242,9 @@ importers:
       '@luna/adapter-claude-code':
         specifier: workspace:*
         version: link:../adapters/claude-code
+      '@luna/adapter-codex':
+        specifier: workspace:*
+        version: link:../adapters/codex
       '@luna/shared':
         specifier: workspace:*
         version: link:../shared
