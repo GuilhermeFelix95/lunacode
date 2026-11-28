@@ -1,0 +1,159 @@
+<title>Luna Git States</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Screen 2: three ways to review an edit diff inside the approval card. Same approved tokens and components as screens 1. */
+:root,.t-dark{
+  --color-bg:#0d0e11;--color-surface:#121317;--color-fill-1:#181a1f;--color-fill-2:#20232a;
+  --color-border:#ffffff1a;--color-border-hover:#ffffff38;--color-divider:#ffffff0f;
+  --color-text:#e7e8ec;--color-text-muted:#a4a6b0;--color-text-placeholder:#84868f;--color-text-disabled:#5a5c65;
+  --color-tint-hover-soft:#ffffff0a;--color-tint-selected:#ffffff1a;--color-tint-pressed:#ffffff24;
+  --color-primary:#e7e8ec;--color-on-primary:#0d0e11;--color-accent:#86a0ff;--color-accent-bg:#86a0ff1f;--color-focus:#86a0ff;
+  --color-shadow:#00000066;--color-success:#5fc08f;--color-warn:#e0a84a;--color-warn-bg:#e0a84a1f;--color-danger:#ef6b66;
+  --font-sans:'Geist','Segoe UI',system-ui,sans-serif;--font-mono:'Geist Mono','Cascadia Mono',Consolas,monospace;
+  --radius-sm:4px;--radius-md:6px;--radius-lg:10px;--ease:cubic-bezier(.2,0,0,1);color-scheme:dark}
+.t-light{
+  --color-bg:#f7f7f9;--color-surface:#fff;--color-fill-1:#f0f1f4;--color-fill-2:#e7e8ec;
+  --color-border:#0d0e1a1f;--color-border-hover:#0d0e1a47;--color-divider:#0d0e1a14;
+  --color-text:#15161a;--color-text-muted:#5b5d68;--color-text-placeholder:#72747f;--color-text-disabled:#a9abb4;
+  --color-tint-hover-soft:#0d0e1a0a;--color-tint-selected:#0d0e1a1a;--color-tint-pressed:#0d0e1a24;
+  --color-primary:#15161a;--color-on-primary:#fff;--color-accent:#3d58d6;--color-accent-bg:#3d58d61a;--color-focus:#3d58d6;
+  --color-shadow:#0d0e1a1f;--color-success:#1f8a56;--color-warn:#a8680a;--color-warn-bg:#a8680a1a;--color-danger:#c93b36;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 14px/21px var(--font-sans);padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font:500 28px/36px var(--font-sans)} h2{margin:0;font:500 18px/26px var(--font-sans)}
+
+p{margin:0;color:var(--color-text-muted);max-width:68ch}
+.scroller{overflow-x:auto;border-radius:12px}
+.pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pros div{border-top:1px solid var(--color-divider);padding-top:8px;color:var(--color-text-muted);font-size:13px;line-height:19px}
+.pros b{color:var(--color-text);font-weight:500}
+.opt{display:flex;flex-direction:column;gap:12px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 13px/18px var(--font-sans);padding:6px 12px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--color-tint-selected);border-color:var(--color-border-hover)}
+.chip:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.win{min-width:960px;height:560px;display:grid;grid-template-rows:1fr 24px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:12px;overflow:hidden;font:400 13px/18px var(--font-sans)}
+.cols{display:grid;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--color-divider)}
+.col:last-child{border-right:0}
+.sb{background:var(--color-fill-1)}
+.hd{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-bottom:1px solid var(--color-divider);flex:none;color:var(--color-text-muted);font-size:12px;white-space:nowrap;overflow:hidden}
+.hd b{color:var(--color-text);font-weight:500}
+.tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--color-divider);flex:none;background:var(--color-fill-1);overflow:hidden}
+.tab{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px 6px 0 0;color:var(--color-text-muted);font-size:12.5px;white-space:nowrap}
+.tab.on{background:var(--color-surface);color:var(--color-text)}
+.tab i{font-style:normal;color:var(--color-warn)}
+.tab .x{color:var(--color-text-disabled)}
+.tree{padding:6px;display:flex;flex-direction:column;gap:1px;overflow:hidden;font-size:12.5px}
+.tr{display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.sel{background:var(--color-tint-selected);color:var(--color-text)}
+.tr .m{margin-left:auto;font-size:11px}
+.tr .m.mod{color:var(--color-warn)}
+.tr .m.add{color:var(--color-success)}
+.tr.ign{color:var(--color-text-disabled)}
+.ch{width:10px;color:var(--color-text-disabled);flex:none}
+.code{flex:1;min-height:0;overflow:hidden;background:var(--color-surface);font:400 12px/19px var(--font-mono);padding:8px 0;display:flex}
+.gut{width:44px;text-align:right;padding-right:12px;color:var(--color-text-disabled);flex:none;white-space:pre}
+.src{white-space:pre;color:var(--color-text);overflow:hidden;flex:1}
+.src .k{color:var(--color-accent)}
+.src .s{color:var(--color-success)}
+.src .c{color:var(--color-text-placeholder)}
+.src .chg{background:color-mix(in srgb,var(--color-warn) 14%,transparent);display:inline-block;width:100%}
+.crumb{display:flex;gap:6px;align-items:center;height:28px;padding:0 12px;border-bottom:1px solid var(--color-divider);color:var(--color-text-muted);font:400 12px/16px var(--font-mono);flex:none;background:var(--color-surface);white-space:nowrap;overflow:hidden}
+.msg{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;flex:1;min-height:0}
+.me{align-self:flex-end;background:var(--color-fill-2);border-radius:10px;padding:6px 10px;max-width:90%}
+.ma{color:var(--color-text)}
+.tl{color:var(--color-text-muted);font:400 12px/18px var(--font-mono)}
+.tl b{color:var(--color-text);font-weight:500}
+.cmp{margin:8px 12px 12px;border:1px solid var(--color-border);border-radius:10px;padding:8px 10px;color:var(--color-text-placeholder);flex:none}
+.sbar{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--color-divider);background:var(--color-fill-1);color:var(--color-text-muted);font-size:12px}
+.sbar .r{margin-left:auto}
+.sec{padding:8px 12px 4px;color:var(--color-text-muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.srow{display:flex;gap:8px;align-items:center;margin:0 6px;padding:4px 8px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.srow.on{background:var(--color-tint-selected)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--color-text-muted);flex:none}
+.dot.w{background:var(--color-warn)}
+.cap2{display:flex;flex-direction:column;gap:2px}
+.cap2 b{font-weight:500;font-size:18px}
+.cap2 span{color:var(--color-text-muted);font-size:13px;line-height:19px;max-width:80ch}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--color-fill-2);margin:8px 12px}
+.seg span{flex:1;text-align:center;padding:3px 0;border-radius:6px;color:var(--color-text-muted);font-size:12px}
+.seg .on{background:var(--color-bg);color:var(--color-text)}
+
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;align-items:start}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cell h3{margin:0;font:500 13px/18px var(--font-sans)}
+.cell p{margin:0;color:var(--color-text-muted);font-size:12.5px;line-height:18px}
+.box{border:1px solid var(--color-border);border-radius:10px;background:var(--color-fill-1);min-height:200px;overflow:hidden;display:flex;flex-direction:column}
+.item{display:flex;align-items:center;gap:8px;margin:0 8px 1px;padding:4px 8px;border-radius:6px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.item.sel{background:var(--color-tint-selected)}
+.item .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.item .r{margin-left:auto;color:var(--color-text-muted);font-size:11.5px;flex:none}
+.sec{padding:8px 12px 4px;color:var(--color-text-muted);font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
+.st{width:14px;flex:none;text-align:center;font:500 11px/14px var(--font-mono)}
+.st.m{color:var(--color-warn)}.st.a{color:var(--color-success)}.st.d{color:var(--color-danger)}.st.u,.st.c{color:var(--color-text-muted)}.st.c{color:var(--color-danger)}
+.cur{width:7px;height:7px;border-radius:50%;background:var(--color-success);flex:none}
+.hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--color-divider);font-size:12.5px}
+.hdr b{font-weight:500}.hdr .r{margin-left:auto;color:var(--color-text-muted)}
+.btn{font:500 12.5px/18px var(--font-sans);padding:4px 10px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text)}
+.note{margin:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--color-border);font-size:12.5px;line-height:18px;display:flex;flex-direction:column;gap:6px}
+.note.w{border-color:var(--color-warn)}.note.e{border-color:var(--color-danger)}
+.note .row{display:flex;gap:8px}
+.empty{padding:24px 16px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:12.5px;color:var(--color-text-muted)}
+.empty b{color:var(--color-text);font-weight:500}
+.sk{margin:6px 12px;height:12px;border-radius:4px;background:var(--color-border);opacity:.6}
+.inp{margin:4px 12px;padding:5px 8px;border:1px solid var(--color-border);border-radius:6px;font-size:12.5px;background:var(--color-surface)}
+.inp.bad{border-color:var(--color-danger)}
+.dlines{font:12px/19px var(--font-mono);padding:6px 0;white-space:pre;overflow:hidden}
+.dl{padding:0 12px}.dl.a{background:color-mix(in srgb,var(--color-success) 14%,transparent)}.dl.d{background:color-mix(in srgb,var(--color-danger) 14%,transparent)}
+</style>
+<div class="page">
+<header style="display:flex;flex-direction:column;gap:10px">
+<h1>Screen 4 · Git, every state (option A)</h1>
+<p>Side panel, 300px, tabs Files | Changes | Git. Each cell is the panel (or the diff tab) in one state. State is dot plus word, never colour alone. No primary button where either choice could lose work. Push and pull are out of v1.</p>
+<div class="ctrl" role="group" aria-label="Theme"><button class="chip" id="th-dark" aria-pressed="true">Dark</button><button class="chip" id="th-light" aria-pressed="false">Light</button></div>
+</header>
+<div class="cells" id="c"></div>
+</div>
+<script>
+const seg=(on)=>`<div class="seg">${['Files','Changes','Git'].map(n=>`<span class="${n===on?'on':''}">${n}</span>`).join('')}</div>`;
+const ch=(s,n,r,sel)=>`<div class="item ${sel?'sel':''}"><span class="st ${s.toLowerCase()}">${s}</span><span class="t">${n}</span><span class="r">${r||''}</span></div>`;
+const br=(n,r,cur)=>`<div class="item">${cur?'<span class="cur"></span>':'<span style="width:7px"></span>'}<span class="t">${n}</span><span class="r">${r||''}</span></div>`;
+const hd=(b,r,dot)=>`<div class="hdr">${dot?'<span class="cur"></span>':''}<b>${b}</b><span class="r">${r||''}</span></div>`;
+const nt=(k,msg,btns)=>`<div class="note ${k}"><span>${msg}</span><div class="row">${(btns||[]).map(b=>`<button class="btn">${b}</button>`).join('')}</div></div>`;
+const em=(t,s,b)=>`<div class="empty"><b>${t}</b><span>${s}</span>${b?`<button class="btn">${b}</button>`:''}</div>`;
+const L='feat/verify-organization-scoped-token-with-a-very-long-branch-name';
+const F='verify-organization-scoped-token.ts';
+const P=(tab,inner)=>seg(tab)+inner;
+const S=[
+['Loading','Skeleton rows; panel keeps its size.',P('Changes',hd('Reading repository…','')+'<div class="sk"></div><div class="sk" style="width:70%"></div><div class="sk" style="width:85%"></div>')],
+['Folder without git','One sentence and why it matters. Offering git init is an open question.',P('Changes',em('This folder is not a git repository','Changes and branches appear once it is one.'))],
+['Repo without commits','Branch exists, nothing to compare against.',P('Changes',hd('main','No commits yet',1)+em('No commits yet','Files you add will show as new.'))],
+['Clean','Nothing changed; the next action is the branch list.',P('Changes',hd('feat/explorer-editor','Clean',1)+em('No changes','The working tree matches the last commit.','Go to Git'))],
+['With changes','M modified, A added, D deleted, ? untracked; +/− counts. Click opens the diff as a tab.',P('Changes',hd('feat/explorer-editor','5 changed',1)+ch('M',F,'+4 −1',1)+ch('M','rate-limit.ts','+2 −0')+ch('A','audit-log.ts','+31')+ch('D','legacy-token.ts','−58')+ch('U','notes.md',''))],
+['Many changed files','Capped at 500 rows, footer says how many were left out.',P('Changes',hd('feat/explorer-editor','1 240 changed',1)+ch('M','a.ts','+1')+ch('M','b.ts','+3')+ch('M','c.ts','+2')+'<div class="item"><span class="t" style="color:var(--color-text-muted)">740 more not shown</span></div>')],
+['Long names','Ellipsis at the end; full path in the tooltip and in the diff tab.',P('Changes',hd(L,'1 changed',1)+ch('M','src/middleware/'+F,'+4 −1'))],
+['Merge conflict','Conflicted files first, worded as a problem. No primary action: Luna does not resolve.',P('Changes',hd('main','Merging',1)+nt('e','2 files have conflicts. Resolve them in your CLI or editor.',[])+ch('C','src/auth.ts','conflict')+ch('C','src/token.ts','conflict')+ch('M','rate-limit.ts','+2 −0'))],
+['Detached HEAD','Shows the short hash instead of a branch.',P('Git',hd('a1b2c3d','Detached HEAD')+nt('w','You are not on a branch. New commits can be lost.',['Create branch here'])+'<div class="sec">Branches</div>'+br('main','')+br('feat/diff-approval',''))],
+['No upstream','Plain word, not an error; push is out of v1.',P('Git',hd('feat/explorer-editor','No upstream',1)+'<div class="sec">Branches</div>'+br('feat/explorer-editor','',1)+br('main',''))],
+['git not on PATH','Danger note; Luna never installs executables.',P('Changes',nt('e','Git was not found in your PATH. Install it and restart Luna.',['Try again']))],
+['Read error','Fails in this panel only; the rest of the app keeps working.',P('Changes',nt('e','Could not read the repository: permission denied.',['Try again']))],
+['Branch list','Current branch has a dot and the word Current for screen readers; changed count on the right.',P('Git',hd('feat/explorer-editor','2 changed',1)+'<div class="sec">Branches</div>'+br('feat/explorer-editor','2 changed',1)+br('feat/diff-approval','')+br('main','')+br('fix/verify-token-org-claim','3 days ago')+'<div style="padding:8px 12px"><button class="btn">New branch…</button></div>')],
+['Switch blocked by changes','Switching would overwrite work, so it is refused and said plainly. No primary button.',P('Git',nt('w','2 files have changes that switching would overwrite: rate-limit.ts, audit-log.ts.',['See changes','Dismiss'])+'<div class="sec">Branches</div>'+br('feat/explorer-editor','2 changed',1)+br('main',''))],
+['Switching','Row shows a spinner; same size; other rows disabled.',P('Git','<div class="sec">Branches</div>'+br('feat/explorer-editor','',1)+`<div class="item sel"><span class="sp" style="width:7px"></span><span class="t">main</span><span class="r">Switching…</span></div>`)],
+['Create branch','Inline name field, base is the current branch; one primary: Create.',P('Git','<div class="sec">New branch from feat/explorer-editor</div><div class="inp">feat/git-tab</div><div class="note"><div class="row"><button class="btn" style="background:var(--color-primary);color:var(--color-on-primary);border-color:transparent">Create</button><button class="btn">Cancel</button></div></div>')],
+['Invalid or existing name','Danger border plus text, never colour alone.',P('Git','<div class="sec">New branch from feat/explorer-editor</div><div class="inp bad">main</div><div style="margin:0 12px;color:var(--color-danger);font-size:12px">A branch named main already exists.</div>')],
+['Worktrees','Path, branch and a changed count; open starts a session in that folder.',P('Git','<div class="sec">Worktrees · 3</div>'+br('../luna-hotfix','fix/csp')+br('../luna-review','feat/diff-approval')+br('../luna-old','2 changed')+'<div style="padding:8px 12px"><button class="btn">New worktree…</button></div>')],
+['Remove worktree with changes','Either choice can lose work, so no primary: Remove anyway is plain, Keep is default focus.',P('Git',nt('w','../luna-old has 2 uncommitted files. Removing it deletes them.',['Keep','Remove anyway']))],
+['Diff tab · normal','Opens beside the conversation; hunks with +/− lines, line numbers in code.','<div class="hdr"><b>'+F+'</b><span class="r">+4 −1</span></div><div class="dlines"><div class="dl d">−  return reply.code(401).send();</div><div class="dl a">+  return reply.code(401).send({ error });</div><div class="dl a">+  if (claims.org !== org) deny();</div></div>'],
+['Diff · empty / binary / large','Empty: the sentence. Binary: size only. Large: Open anyway.','<div class="hdr"><b>logo.png</b><span class="r">Binary</span></div>'+em('Binary file','Changed, 12 KB. No preview.')],
+['Changed by the CLI while viewing','Refreshes silently; a note says so with Dismiss.',P('Changes',hd('feat/explorer-editor','6 changed',1)+nt('',"Updated just now. 1 new change.",['Dismiss'])+ch('M',F,'+4 −1')+ch('A','new-file.ts','+9'))]
+];
+document.getElementById('c').innerHTML=S.map((s,i)=>`<div class="cell"><h3>${i+1} · ${s[0]}</h3><p>${s[1]}</p><div class="box">${s[2]}</div></div>`).join('');
+function setTheme(t){document.body.className=t==='light'?'t-light':'t-dark';document.getElementById('th-dark').setAttribute('aria-pressed',t==='dark');document.getElementById('th-light').setAttribute('aria-pressed',t==='light')}
+document.getElementById('th-dark').onclick=()=>setTheme('dark');document.getElementById('th-light').onclick=()=>setTheme('light');
+</script>

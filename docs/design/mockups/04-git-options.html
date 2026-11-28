@@ -1,0 +1,154 @@
+<title>Luna Git Options</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Screen 2: three ways to review an edit diff inside the approval card. Same approved tokens and components as screens 1. */
+:root,.t-dark{
+  --color-bg:#0d0e11;--color-surface:#121317;--color-fill-1:#181a1f;--color-fill-2:#20232a;
+  --color-border:#ffffff1a;--color-border-hover:#ffffff38;--color-divider:#ffffff0f;
+  --color-text:#e7e8ec;--color-text-muted:#a4a6b0;--color-text-placeholder:#84868f;--color-text-disabled:#5a5c65;
+  --color-tint-hover-soft:#ffffff0a;--color-tint-selected:#ffffff1a;--color-tint-pressed:#ffffff24;
+  --color-primary:#e7e8ec;--color-on-primary:#0d0e11;--color-accent:#86a0ff;--color-accent-bg:#86a0ff1f;--color-focus:#86a0ff;
+  --color-shadow:#00000066;--color-success:#5fc08f;--color-warn:#e0a84a;--color-warn-bg:#e0a84a1f;--color-danger:#ef6b66;
+  --font-sans:'Geist','Segoe UI',system-ui,sans-serif;--font-mono:'Geist Mono','Cascadia Mono',Consolas,monospace;
+  --radius-sm:4px;--radius-md:6px;--radius-lg:10px;--ease:cubic-bezier(.2,0,0,1);color-scheme:dark}
+.t-light{
+  --color-bg:#f7f7f9;--color-surface:#fff;--color-fill-1:#f0f1f4;--color-fill-2:#e7e8ec;
+  --color-border:#0d0e1a1f;--color-border-hover:#0d0e1a47;--color-divider:#0d0e1a14;
+  --color-text:#15161a;--color-text-muted:#5b5d68;--color-text-placeholder:#72747f;--color-text-disabled:#a9abb4;
+  --color-tint-hover-soft:#0d0e1a0a;--color-tint-selected:#0d0e1a1a;--color-tint-pressed:#0d0e1a24;
+  --color-primary:#15161a;--color-on-primary:#fff;--color-accent:#3d58d6;--color-accent-bg:#3d58d61a;--color-focus:#3d58d6;
+  --color-shadow:#0d0e1a1f;--color-success:#1f8a56;--color-warn:#a8680a;--color-warn-bg:#a8680a1a;--color-danger:#c93b36;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 14px/21px var(--font-sans);padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font:500 28px/36px var(--font-sans)} h2{margin:0;font:500 18px/26px var(--font-sans)}
+
+p{margin:0;color:var(--color-text-muted);max-width:68ch}
+.scroller{overflow-x:auto;border-radius:12px}
+.pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pros div{border-top:1px solid var(--color-divider);padding-top:8px;color:var(--color-text-muted);font-size:13px;line-height:19px}
+.pros b{color:var(--color-text);font-weight:500}
+.opt{display:flex;flex-direction:column;gap:12px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 13px/18px var(--font-sans);padding:6px 12px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--color-tint-selected);border-color:var(--color-border-hover)}
+.chip:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.win{min-width:960px;height:560px;display:grid;grid-template-rows:1fr 24px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:12px;overflow:hidden;font:400 13px/18px var(--font-sans)}
+.cols{display:grid;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--color-divider)}
+.col:last-child{border-right:0}
+.sb{background:var(--color-fill-1)}
+.hd{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-bottom:1px solid var(--color-divider);flex:none;color:var(--color-text-muted);font-size:12px;white-space:nowrap;overflow:hidden}
+.hd b{color:var(--color-text);font-weight:500}
+.tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--color-divider);flex:none;background:var(--color-fill-1);overflow:hidden}
+.tab{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px 6px 0 0;color:var(--color-text-muted);font-size:12.5px;white-space:nowrap}
+.tab.on{background:var(--color-surface);color:var(--color-text)}
+.tab i{font-style:normal;color:var(--color-warn)}
+.tab .x{color:var(--color-text-disabled)}
+.tree{padding:6px;display:flex;flex-direction:column;gap:1px;overflow:hidden;font-size:12.5px}
+.tr{display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.sel{background:var(--color-tint-selected);color:var(--color-text)}
+.tr .m{margin-left:auto;font-size:11px}
+.tr .m.mod{color:var(--color-warn)}
+.tr .m.add{color:var(--color-success)}
+.tr.ign{color:var(--color-text-disabled)}
+.ch{width:10px;color:var(--color-text-disabled);flex:none}
+.code{flex:1;min-height:0;overflow:hidden;background:var(--color-surface);font:400 12px/19px var(--font-mono);padding:8px 0;display:flex}
+.gut{width:44px;text-align:right;padding-right:12px;color:var(--color-text-disabled);flex:none;white-space:pre}
+.src{white-space:pre;color:var(--color-text);overflow:hidden;flex:1}
+.src .k{color:var(--color-accent)}
+.src .s{color:var(--color-success)}
+.src .c{color:var(--color-text-placeholder)}
+.src .chg{background:color-mix(in srgb,var(--color-warn) 14%,transparent);display:inline-block;width:100%}
+.crumb{display:flex;gap:6px;align-items:center;height:28px;padding:0 12px;border-bottom:1px solid var(--color-divider);color:var(--color-text-muted);font:400 12px/16px var(--font-mono);flex:none;background:var(--color-surface);white-space:nowrap;overflow:hidden}
+.msg{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;flex:1;min-height:0}
+.me{align-self:flex-end;background:var(--color-fill-2);border-radius:10px;padding:6px 10px;max-width:90%}
+.ma{color:var(--color-text)}
+.tl{color:var(--color-text-muted);font:400 12px/18px var(--font-mono)}
+.tl b{color:var(--color-text);font-weight:500}
+.cmp{margin:8px 12px 12px;border:1px solid var(--color-border);border-radius:10px;padding:8px 10px;color:var(--color-text-placeholder);flex:none}
+.sbar{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--color-divider);background:var(--color-fill-1);color:var(--color-text-muted);font-size:12px}
+.sbar .r{margin-left:auto}
+.sec{padding:8px 12px 4px;color:var(--color-text-muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.srow{display:flex;gap:8px;align-items:center;margin:0 6px;padding:4px 8px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.srow.on{background:var(--color-tint-selected)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--color-text-muted);flex:none}
+.dot.w{background:var(--color-warn)}
+.cap2{display:flex;flex-direction:column;gap:2px}
+.cap2 b{font-weight:500;font-size:18px}
+.cap2 span{color:var(--color-text-muted);font-size:13px;line-height:19px;max-width:80ch}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--color-fill-2);margin:8px 12px}
+.seg span{flex:1;text-align:center;padding:3px 0;border-radius:6px;color:var(--color-text-muted);font-size:12px}
+.seg .on{background:var(--color-bg);color:var(--color-text)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px;align-items:start}
+.opt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.opt h2{margin:0}
+.fr{display:flex;border:1px solid var(--color-border);border-radius:10px;overflow:hidden;background:var(--color-surface);min-width:0;height:430px}
+.fr .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.pn{width:250px;flex:none;display:flex;flex-direction:column;background:var(--color-fill-1);border-left:1px solid var(--color-divider);min-height:0}
+.sec{padding:8px 12px 4px;color:var(--color-text-muted);font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
+.item{display:flex;align-items:center;gap:8px;margin:0 8px 1px;padding:4px 8px;border-radius:6px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.item.sel{background:var(--color-tint-selected)}
+.item .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.item .r{margin-left:auto;color:var(--color-text-muted);font-size:11.5px;flex:none}
+.st{width:14px;flex:none;text-align:center;font:500 11px/14px var(--font-mono)}
+.st.m{color:var(--color-warn)}.st.a{color:var(--color-success)}.st.d{color:var(--color-danger)}.st.u{color:var(--color-text-muted)}
+.cur{width:7px;height:7px;border-radius:50%;background:var(--color-success);flex:none}
+.hdr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--color-divider);font-size:12.5px}
+.hdr b{font-weight:500}
+.hdr .r{margin-left:auto;color:var(--color-text-muted)}
+.dlines{font:12.5px/20px var(--font-mono);padding:8px 0;white-space:pre;overflow:hidden}
+.dl{padding:0 16px}.dl.a{background:color-mix(in srgb,var(--color-success) 14%,transparent)}.dl.d{background:color-mix(in srgb,var(--color-danger) 14%,transparent)}
+.dh{padding:2px 16px;color:var(--color-text-muted);background:var(--color-fill-1)}
+.btn{font:500 12.5px/18px var(--font-sans);padding:4px 10px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text)}
+.pop{margin:8px;border:1px solid var(--color-border-hover);border-radius:10px;background:var(--color-surface);box-shadow:0 8px 24px var(--color-shadow);padding:6px 0}
+.why{display:flex;flex-direction:column;gap:6px;color:var(--color-text-muted);font-size:13px;line-height:19px}
+.why b{color:var(--color-text);font-weight:500}
+.sbar2{display:flex;align-items:center;gap:10px;height:24px;padding:0 12px;border-top:1px solid var(--color-divider);font-size:12px;color:var(--color-text-muted);background:var(--color-fill-1)}
+.sbar2 .br{color:var(--color-text);font-weight:500}
+</style>
+<div class="page">
+<header style="display:flex;flex-direction:column;gap:10px">
+<h1>Screen 4 · Git, three layout options</h1>
+<p>Job: see the state of the repository, switch or create a branch, use worktrees and review the diff of what changed. One next action: pick a branch or a worktree. Same session, same files, so every option keeps the side panel and the tab strip approved in screen 3. Push and pull are out of v1.</p>
+<div class="ctrl" role="group" aria-label="Theme"><button class="chip" id="th-dark" aria-pressed="true">Dark</button><button class="chip" id="th-light" aria-pressed="false">Light</button></div>
+</header>
+<div class="grid" id="g"></div>
+</div>
+<script>
+const diff=`<div class="dlines"><div class="dh">Hunk 1 of 2</div><div class="dl d">−  if (!token) return reply.code(401).send();</div><div class="dl a">+  if (!token) return reply.code(401).send({ error: "missing_token" });</div><div class="dl"> </div><div class="dl">   const claims = await verifyToken(token);</div><div class="dl a">+  if (claims.org !== req.params.org) {</div><div class="dl a">+    return reply.code(403).send({ error: "wrong_org" });</div><div class="dl a">+  }</div></div>`;
+const F='verify-organization-scoped-token.ts';
+const tabs=`<div class="tabs"><div class="tab">Reject other-org tokens</div><div class="tab on">${F} · diff <span class="x">×</span></div></div>`;
+const seg=(on)=>`<div class="seg">${['Files','Changes','Git'].map(n=>`<span class="${n===on?'on':''}">${n}</span>`).join('')}</div>`;
+const ch=(s,n,r,sel)=>`<div class="item ${sel?'sel':''}"><span class="st ${s.toLowerCase()}">${s}</span><span class="t">${n}</span><span class="r">${r||''}</span></div>`;
+const br=(n,r,cur)=>`<div class="item">${cur?'<span class="cur" title="current"></span>':'<span style="width:7px"></span>'}<span class="t">${n}</span><span class="r">${r||''}</span></div>`;
+const A=`<div class="fr"><div class="main">${tabs}${diff}</div><div class="pn">${seg('Changes')}
+<div class="hdr"><b>feat/explorer-editor</b><span class="r">3 changed</span></div>
+<div class="sec">Changes</div>${ch('M',F,'+4 −1',1)}${ch('M','rate-limit.ts','+2 −0')}${ch('A','audit-log.ts','+31')}${ch('D','legacy-token.ts','−58')}${ch('U','notes.md','')}
+</div></div>
+<div class="fr" style="height:300px"><div class="main"><div class="hdr"><b>Git tab</b><span class="r">branches and worktrees</span></div><div style="padding:16px;color:var(--color-text-muted);font-size:13px">The Git tab holds branches and worktrees; Changes holds the files.</div></div><div class="pn">${seg('Git')}
+<div class="sec">Branches</div>${br('feat/explorer-editor','2 changed',1)}${br('feat/diff-approval','')}${br('main','')}${br('fix/verify-token-org-claim','3 days ago')}
+<div class="sec">Worktrees</div>${br('../luna-hotfix','fix/csp')}${br('../luna-review','feat/diff-approval')}
+<div style="padding:8px 12px"><button class="btn">New branch…</button></div></div></div>`;
+const B=`<div class="fr"><div class="main">${tabs}${diff}</div><div class="pn">${seg('Git')}
+<div class="hdr"><span class="cur"></span><b>feat/explorer-editor</b><span class="r">no upstream</span></div>
+<div class="sec">Changes · 5</div>${ch('M',F,'+4 −1',1)}${ch('M','rate-limit.ts','+2 −0')}${ch('A','audit-log.ts','+31')}<div class="item"><span class="t" style="color:var(--color-text-muted)">2 more…</span></div>
+<div class="sec">Branches</div>${br('feat/diff-approval','')}${br('main','')}
+<div class="sec">Worktrees · 2</div>${br('../luna-hotfix','fix/csp')}
+</div></div>`;
+const C=`<div class="fr" style="flex-direction:column;height:430px"><div class="hdr"><b>Reject other-org tokens</b><span class="r">Claude Code · auth-service</span><button class="btn" style="margin-left:8px">⎇ feat/explorer-editor ⌄</button></div><div style="display:flex;flex:1;min-height:0"><div class="main">${tabs}${diff}
+<div class="pop" style="width:280px;align-self:flex-start;position:absolute;margin:0 0 0 12px;display:none"></div></div><div class="pn">${seg('Changes')}<div class="sec">Changes · 5</div>${ch('M',F,'+4 −1',1)}${ch('M','rate-limit.ts','+2 −0')}${ch('A','audit-log.ts','+31')}${ch('D','legacy-token.ts','−58')}${ch('U','notes.md','')}</div></div>
+<div class="sbar2"><span class="br">⎇ feat/explorer-editor</span><span>5 changed</span><span style="margin-left:auto">1 worktree</span></div></div>
+<div class="fr" style="height:250px;position:relative"><div class="main"><div class="hdr"><b>Reject other-org tokens</b><span class="r"><button class="btn">⎇ feat/explorer-editor ⌄</button></span></div></div>
+<div class="pop" style="position:absolute;top:44px;right:12px;width:300px;margin:0"><div class="sec">Branches</div>${br('feat/explorer-editor','',1)}${br('feat/diff-approval','')}${br('main','')}<div class="sec">Worktrees</div>${br('../luna-hotfix','fix/csp')}<div style="padding:6px 12px"><button class="btn">New branch…</button></div></div></div>`;
+const O=[['A · Two tabs: Changes and Git','Changes lists the files you or the CLI touched; clicking one opens its diff as a tab beside the conversation. The Git tab holds branches and worktrees. Each tab has one job.','Pros: one job per tab, nothing crowded. Cons: switching branch means leaving the file list.',A],
+['B · One Git tab, three sections','Changes, branches and worktrees stacked in one panel, branch name pinned on top. The Changes tab is dropped, the control becomes Files | Git.','Pros: everything git in one place, one tab less. Cons: a long changes list pushes branches out of view.',B],
+['C · Branch in the header, Changes in the panel','The current branch is a menu in the session header and status bar (branches, worktrees, New branch). The side panel keeps only Changes. Git tab disappears.','Pros: switching is one click from anywhere, like the CLI prompt. Cons: worktrees hide inside a menu; the panel loses a Git view.',C]];
+document.getElementById('g').innerHTML=O.map(o=>`<section class="opt"><h2 style="font:500 18px/26px var(--font-sans)">${o[0]}</h2><div class="why"><span>${o[1]}</span><span><b>${o[2]}</b></span></div>${o[3]}</section>`).join('');
+function setTheme(t){document.body.className=t==='light'?'t-light':'t-dark';document.getElementById('th-dark').setAttribute('aria-pressed',t==='dark');document.getElementById('th-light').setAttribute('aria-pressed',t==='light')}
+document.getElementById('th-dark').onclick=()=>setTheme('dark');document.getElementById('th-light').onclick=()=>setTheme('light');
+</script>
