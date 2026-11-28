@@ -16,6 +16,8 @@ export interface SessionEntry extends SessionState {
   cwd: string;
   /** Effort level chosen in this session; null while the CLI default applies. */
   effort: string | null;
+  /** Model chosen in this session; null while the CLI default applies. */
+  model: string | null;
 }
 
 interface SessionsStore {
@@ -29,6 +31,7 @@ interface SessionsStore {
   interrupt(localId: string): Promise<void>;
   setPermissionMode(localId: string, modeId: string): Promise<void>;
   setEffort(localId: string, effortId: string): Promise<void>;
+  setModel(localId: string, modelId: string): Promise<void>;
   close(localId: string): Promise<void>;
 }
 
@@ -55,6 +58,7 @@ export const useSessionStore = create<SessionsStore>()((set) => {
         cliId,
         cwd,
         effort: null,
+        model: null,
       };
       set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
     },
@@ -83,6 +87,11 @@ export const useSessionStore = create<SessionsStore>()((set) => {
     async setPermissionMode(localId, modeId) {
       await luna.session.setPermissionMode(localId, modeId);
       update(localId, (s) => ({ ...s, permissionMode: modeId }));
+    },
+
+    async setModel(localId, modelId) {
+      await luna.session.setModel(localId, modelId);
+      update(localId, (s) => ({ ...s, model: modelId }));
     },
 
     async setEffort(localId, effortId) {

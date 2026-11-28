@@ -33,6 +33,7 @@ export function createClaudeCodeAdapter(deps: ClaudeCodeAdapterDeps = {}): CliAd
       interrupt: true,
       switchPermissionMode: true,
       switchEffort: true,
+      switchModel: true,
       alwaysAllow: true,
     },
     permissionModes: CLAUDE_PERMISSION_MODES,

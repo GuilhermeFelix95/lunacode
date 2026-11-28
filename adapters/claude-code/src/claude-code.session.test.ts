@@ -11,8 +11,13 @@ async function collect(events: AsyncIterable<SessionEvent>): Promise<SessionEven
 }
 
 function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
-  const capture: { options?: Options; applyFlagSettings: ReturnType<typeof vi.fn> } = {
+  const capture: {
+    options?: Options;
+    applyFlagSettings: ReturnType<typeof vi.fn>;
+    setModel: ReturnType<typeof vi.fn>;
+  } = {
     applyFlagSettings: vi.fn(() => Promise.resolve()),
+    setModel: vi.fn(() => Promise.resolve()),
   };
   const query: ClaudeQueryFn = (params) => {
     capture.options = params.options ?? {};
@@ -20,6 +25,10 @@ function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
       interrupt: vi.fn(),
       setPermissionMode: vi.fn(),
       applyFlagSettings: capture.applyFlagSettings,
+      supportedModels: vi.fn(() =>
+        Promise.resolve([{ value: 'sonnet', displayName: 'Sonnet', description: 'Fast' }]),
+      ),
+      setModel: capture.setModel,
       close: vi.fn(),
     }) as unknown as Query;
   };
@@ -51,6 +60,16 @@ describe('ClaudeCodeSession', () => {
     await session.setEffort('xhigh');
     expect(capture.applyFlagSettings).toHaveBeenCalledWith({ effortLevel: 'xhigh' });
     await expect(session.setEffort('turbo')).rejects.toThrow();
+  });
+
+  it('lists the models the SDK reports and switches the model', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    const session = await adapter.startSession({ cwd: '.' });
+    await expect(session.listModels()).resolves.toEqual([
+      { id: 'sonnet', label: 'Sonnet', description: 'Fast' },
+    ]);
+    await session.setModel('sonnet');
+    expect(capture.setModel).toHaveBeenCalledWith('sonnet');
   });
 
   it('rejects unknown permission modes', async () => {

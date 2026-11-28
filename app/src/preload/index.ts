@@ -86,6 +86,9 @@ const api: LunaApi = {
       ipcRenderer.invoke(IpcChannel.SessionSetPermissionMode, { localId, modeId }),
     setEffort: (localId, effortId) =>
       ipcRenderer.invoke(IpcChannel.SessionSetEffort, { localId, effortId }),
+    listModels: (localId) => ipcRenderer.invoke(IpcChannel.SessionListModels, { localId }),
+    setModel: (localId, modelId) =>
+      ipcRenderer.invoke(IpcChannel.SessionSetModel, { localId, modelId }),
     close: (localId) => ipcRenderer.invoke(IpcChannel.SessionClose, { localId }),
     onEvent: (listener) => {
       const wrapped = (_event: unknown, envelope: SessionEnvelope): void => listener(envelope);
