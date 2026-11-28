@@ -1,12 +1,13 @@
 import { AppShell } from '../components/layout';
 import { EmptyState } from '../features/session/EmptyState';
-import { SessionView } from '../features/session/SessionView';
+import { SidePanel } from '../features/explorer/SidePanel';
 import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
 import { useSessionEvents } from '../features/session/use-session-events';
 import { NewSession } from '../features/sidebar/NewSession';
 import { SessionList } from '../features/sidebar/SessionList';
 import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
+import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
 
 export function App() {
@@ -23,8 +24,9 @@ export function App() {
           <NewSession />
         </>
       }
+      panel={<SidePanel />}
       statusBar={<StatusInfo />}
-      workspace={active ? <SessionView key={active.localId} session={active} /> : <EmptyState />}
+      workspace={active ? <WorkspaceArea key={active.localId} session={active} /> : <EmptyState />}
     />
   );
 }
