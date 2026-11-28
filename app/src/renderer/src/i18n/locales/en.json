@@ -42,6 +42,7 @@
     "model": "Model",
     "modelDefault": "default",
     "modelsLoading": "Loading…",
+    "modelsFilter": "Filter models…",
     "effort": "Effort",
     "effortDefault": "default",
     "skipsApproval": "no approval",
