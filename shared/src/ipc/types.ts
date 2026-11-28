@@ -114,7 +114,8 @@ export type PluginErrorCode =
   | 'not-found'
   | 'needs-newer-luna'
   | 'update-failed'
-  | 'folder-unreadable';
+  | 'folder-unreadable'
+  | 'folder-too-large';
 
 /** `needs-newer-luna` stays off until Luna is updated; `failed` means its process stopped unexpectedly. */
 export type PluginState = 'enabled' | 'disabled' | 'needs-newer-luna' | 'failed';
