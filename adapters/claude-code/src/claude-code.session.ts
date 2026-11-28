@@ -1,3 +1,4 @@
+import { getSessionMessages } from '@anthropic-ai/claude-agent-sdk';
 import type {
   PermissionMode,
   PermissionResult,
@@ -19,6 +20,25 @@ import { isClaudeEffort } from './effort-levels';
 import { isClaudePermissionMode } from './permission-modes';
 
 export type ClaudeQueryFn = (params: Parameters<typeof query>[0]) => Query;
+export type ClaudeGetSessionMessagesFn = typeof getSessionMessages;
+type HistoryEntry = Extract<SessionEvent, { type: 'history' }>['messages'][number];
+type HistoryToolEntry = Extract<HistoryEntry, { role: 'tool' }>;
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function textContent(content: unknown): string {
+  if (typeof content === 'string') return content;
+  if (!Array.isArray(content)) return '';
+  return content
+    .map((rawBlock) => asRecord(rawBlock))
+    .filter((block) => block.type === 'text' && typeof block.text === 'string')
+    .map((block) => block.text as string)
+    .join('');
+}
 
 interface PendingPermission {
   input: Record<string, unknown>;
@@ -40,7 +60,12 @@ export class ClaudeCodeSession implements CliSession {
   private readonly claude: Query;
   private requestCount = 0;
 
-  constructor(queryFn: ClaudeQueryFn, executablePath: string, options: StartSessionOptions) {
+  constructor(
+    queryFn: ClaudeQueryFn,
+    executablePath: string,
+    options: StartSessionOptions,
+    getSessionMessagesFn: ClaudeGetSessionMessagesFn = getSessionMessages,
+  ) {
     const permissionMode = toMode(options.permissionMode);
     this.claude = queryFn({
       prompt: this.input,
@@ -56,7 +81,7 @@ export class ClaudeCodeSession implements CliSession {
           this.requestPermission(toolName, toolInput, details),
       },
     });
-    void this.pump();
+    void this.pump(options, getSessionMessagesFn);
   }
 
   events(): AsyncIterable<SessionEvent> {
@@ -152,8 +177,62 @@ export class ClaudeCodeSession implements CliSession {
     this.pending.clear();
   }
 
-  private async pump(): Promise<void> {
+  private async pump(
+    options: StartSessionOptions,
+    getSessionMessagesFn: ClaudeGetSessionMessagesFn,
+  ): Promise<void> {
     try {
+      if (options.resumeSessionId) {
+        await this.claude.initializationResult();
+        let history = await getSessionMessagesFn(options.resumeSessionId, { dir: options.cwd });
+        if (history.length === 0) history = await getSessionMessagesFn(options.resumeSessionId);
+        const messages: HistoryEntry[] = [];
+        const toolCalls = new Map<string, HistoryToolEntry>();
+        for (const item of history) {
+          if ((item.type !== 'user' && item.type !== 'assistant') || item.parent_tool_use_id)
+            continue;
+          const content = asRecord(item.message).content;
+          if (item.type === 'assistant') {
+            if (Array.isArray(content)) {
+              for (const rawBlock of content) {
+                const block = asRecord(rawBlock);
+                if (block.type === 'text' && typeof block.text === 'string' && block.text) {
+                  messages.push({ id: item.uuid, role: 'assistant', text: block.text });
+                } else if (
+                  block.type === 'tool_use' &&
+                  typeof block.id === 'string' &&
+                  typeof block.name === 'string'
+                ) {
+                  const tool: HistoryToolEntry = {
+                    id: block.id,
+                    role: 'tool',
+                    name: block.name,
+                    input: asRecord(block.input),
+                  };
+                  messages.push(tool);
+                  toolCalls.set(block.id, tool);
+                }
+              }
+            }
+            const text = typeof content === 'string' ? content : '';
+            if (text) messages.push({ id: item.uuid, role: 'assistant', text });
+          } else {
+            if (Array.isArray(content)) {
+              for (const rawBlock of content) {
+                const block = asRecord(rawBlock);
+                if (block.type !== 'tool_result' || typeof block.tool_use_id !== 'string') continue;
+                const tool = toolCalls.get(block.tool_use_id);
+                if (!tool) continue;
+                tool.output = textContent(block.content);
+                tool.isError = block.is_error === true;
+              }
+            }
+            const text = textContent(content);
+            if (text) messages.push({ id: item.uuid, role: 'user', text });
+          }
+        }
+        this.out.push({ type: 'history', messages });
+      }
       for await (const message of this.claude) {
         for (const event of mapSdkMessage(message)) this.out.push(event);
       }

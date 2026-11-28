@@ -1,7 +1,11 @@
-import { query } from '@anthropic-ai/claude-agent-sdk';
+import { getSessionMessages, query } from '@anthropic-ai/claude-agent-sdk';
 import { findExecutable, runCommand, type RunCommand } from '@luna/adapter-core';
 import type { AuthState, CliAdapter, CliDetection } from '@luna/shared';
-import { ClaudeCodeSession, type ClaudeQueryFn } from './claude-code.session';
+import {
+  ClaudeCodeSession,
+  type ClaudeGetSessionMessagesFn,
+  type ClaudeQueryFn,
+} from './claude-code.session';
 import { CLAUDE_EFFORT_LEVELS } from './effort-levels';
 import { CLAUDE_PERMISSION_MODES } from './permission-modes';
 
@@ -9,12 +13,14 @@ const EXECUTABLE_NAMES = ['claude'] as const;
 
 export interface ClaudeCodeAdapterDeps {
   query?: ClaudeQueryFn;
+  getSessionMessages?: ClaudeGetSessionMessagesFn;
   findExecutable?: (names: readonly string[]) => string | undefined;
   runCommand?: RunCommand;
 }
 
 export function createClaudeCodeAdapter(deps: ClaudeCodeAdapterDeps = {}): CliAdapter {
   const queryFn = deps.query ?? query;
+  const getMessages = deps.getSessionMessages ?? getSessionMessages;
   const find = deps.findExecutable ?? ((names) => findExecutable(names));
   const run = deps.runCommand ?? runCommand;
 
@@ -54,7 +60,9 @@ export function createClaudeCodeAdapter(deps: ClaudeCodeAdapterDeps = {}): CliAd
       const executablePath = find(EXECUTABLE_NAMES);
       if (!executablePath) return Promise.reject(new Error('Claude Code was not found on PATH.'));
       try {
-        return Promise.resolve(new ClaudeCodeSession(queryFn, executablePath, options));
+        return Promise.resolve(
+          new ClaudeCodeSession(queryFn, executablePath, options, getMessages),
+        );
       } catch (error) {
         return Promise.reject(error instanceof Error ? error : new Error(String(error)));
       }
