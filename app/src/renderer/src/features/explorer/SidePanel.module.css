@@ -12,6 +12,8 @@
 .toggle {
   position: fixed;
   z-index: 2;
+  /* Sits over the draggable header, so it must opt out or clicks start a window drag. */
+  -webkit-app-region: no-drag;
   top: 0;
   display: flex;
   align-items: center;
