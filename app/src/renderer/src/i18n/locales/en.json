@@ -181,5 +181,58 @@
     "diffLarge": "This diff has {{lines}} lines.",
     "openAnyway": "Open anyway",
     "hunk": "Hunk {{index}} of {{total}}"
+  },
+  "settings": {
+    "title": "Settings",
+    "close": "Close settings"
+  },
+  "plugins": {
+    "title": "Plugins",
+    "sourceLabel": "Plugin repository",
+    "sourcePlaceholder": "github.com/owner/repository or owner/repository",
+    "refLabel": "Tag or commit",
+    "refPlaceholder": "ref (optional)",
+    "install": "Install",
+    "cancel": "Cancel",
+    "installHint": "Installs with your own git. Plugins run as you, so only install code you trust.",
+    "cloning": "Cloning {{source}}…",
+    "trust": {
+      "title": "Install this plugin?",
+      "repository": "Repository",
+      "commit": "Commit",
+      "version": "Version",
+      "versionValue": "{{version}} · API {{api}}",
+      "warning": "This code runs on your computer with your permissions. Luna cannot limit what it does. Install it only if you trust its author."
+    },
+    "state": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "needs-newer-luna": "Needs a newer Luna"
+    },
+    "toggle": "Turn {{name}} on or off",
+    "update": "Update",
+    "updating": "Updating…",
+    "uninstall": "Uninstall",
+    "keep": "Keep",
+    "uninstallTitle": "Uninstall {{name}}?",
+    "deleteData": "Also delete its config and saved data",
+    "needsNewer": "Requires Luna {{version}} or newer. It stays off until you update Luna.",
+    "loading": "Loading plugins",
+    "retry": "Try again",
+    "emptyTitle": "No plugins installed",
+    "empty": "Paste a repository URL above to add themes, status bar items or commands.",
+    "errors": {
+      "git-missing": "Git was not found in your PATH. Install it and restart Luna.",
+      "clone-failed": "Could not clone this repository. Check the address and your access, then try again.",
+      "invalid-source": "Enter a repository address like owner/repository, without a user name or token.",
+      "invalid-manifest": "This repository has no valid plugin.json, so nothing was installed.",
+      "api-too-new": "This plugin needs a newer plugin API than this version of Luna has. Update Luna to install it.",
+      "already-installed": "This plugin is already installed. Use Update to change its version.",
+      "cancelled": "The installation was cancelled.",
+      "not-found": "This plugin is no longer installed.",
+      "needs-newer-luna": "This plugin needs a newer Luna and cannot be turned on yet.",
+      "update-failed": "Could not update. The installed version is unchanged.",
+      "folder-unreadable": "Could not read the plugins folder. Check that Luna can open it, then try again."
+    }
   }
 }

@@ -1,5 +1,8 @@
 import { AppShell } from '../components/layout';
 import { EmptyState } from '../features/session/EmptyState';
+import { SettingsButton } from '../features/settings/SettingsButton';
+import { SettingsView } from '../features/settings/SettingsView';
+import { useSettingsStore } from '../features/settings/settings.store';
 import { SidePanel } from '../features/explorer/SidePanel';
 import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
@@ -17,6 +20,8 @@ export function App() {
   useSessionShortcuts();
   useAutoStart();
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
+  const standalone = useSettingsStore((s) => s.standalone);
+  const hideStandalone = useSettingsStore((s) => s.hideStandalone);
 
   return (
     <AppShell
@@ -24,11 +29,20 @@ export function App() {
         <>
           <SessionList />
           <NewSession />
+          <SettingsButton />
         </>
       }
       panel={<SidePanel />}
       statusBar={<StatusInfo />}
-      workspace={active ? <WorkspaceArea key={active.localId} session={active} /> : <EmptyState />}
+      workspace={
+        active ? (
+          <WorkspaceArea key={active.localId} session={active} />
+        ) : standalone ? (
+          <SettingsView onClose={hideStandalone} />
+        ) : (
+          <EmptyState />
+        )
+      }
     />
   );
 }
