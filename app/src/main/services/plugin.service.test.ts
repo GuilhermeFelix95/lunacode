@@ -19,6 +19,13 @@ describe('parseManifest', () => {
     expect(parseManifest(manifest)).toMatchObject({ id: 'branch-badge', main: null });
   });
 
+  it('keeps known categories once each and ignores the rest', () => {
+    expect(parseManifest(manifest)?.categories).toEqual([]);
+    const parsed = parseManifest({ ...manifest, categories: ['git', 'nope', 'theme', 'git'] });
+    expect(parsed?.categories).toEqual(['theme', 'git']);
+    expect(parseManifest({ ...manifest, categories: 'theme' })).toBeNull();
+  });
+
   it('rejects bad ids, missing fields and entry files outside the folder', () => {
     expect(parseManifest({ ...manifest, id: '../x' })).toBeNull();
     expect(parseManifest({ ...manifest, id: 'Upper' })).toBeNull();

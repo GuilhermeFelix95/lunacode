@@ -1,3 +1,5 @@
+import { PLUGIN_CATEGORIES, type PluginCategory } from '@luna/shared';
+
 export interface PluginManifest {
   id: string;
   name: string;
@@ -5,6 +7,7 @@ export interface PluginManifest {
   apiVersion: number;
   minLunaVersion: string;
   description: string | null;
+  categories: PluginCategory[];
   main: string | null;
   contributes: Record<string, unknown>;
 }
@@ -19,6 +22,7 @@ export function parseManifest(raw: unknown): PluginManifest | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
   const m = raw as Record<string, unknown>;
   const { id, name, version, minLunaVersion, apiVersion, description, main, contributes } = m;
+  const { categories } = m;
   if (!isText(id) || !ID_PATTERN.test(id) || id.length > 64) return null;
   if (!isText(name) || !isText(version) || !VERSION_PATTERN.test(version)) return null;
   if (!isText(minLunaVersion) || !VERSION_PATTERN.test(minLunaVersion)) return null;
@@ -26,6 +30,7 @@ export function parseManifest(raw: unknown): PluginManifest | null {
     return null;
   }
   if (description !== undefined && typeof description !== 'string') return null;
+  if (categories !== undefined && !Array.isArray(categories)) return null;
   if (main !== undefined && (!isText(main) || !isInsideFolder(main))) return null;
   if (
     contributes !== undefined &&
@@ -40,9 +45,16 @@ export function parseManifest(raw: unknown): PluginManifest | null {
     apiVersion,
     minLunaVersion,
     description: description ?? null,
+    categories: knownCategories(categories),
     main: main ?? null,
     contributes: (contributes as Record<string, unknown> | undefined) ?? {},
   };
+}
+
+/** Keeps the categories Luna knows, once each; unknown names are ignored. */
+function knownCategories(raw: unknown): PluginCategory[] {
+  if (!Array.isArray(raw)) return [];
+  return PLUGIN_CATEGORIES.filter((c) => raw.includes(c));
 }
 
 /** A relative path that stays inside the plugin folder. */

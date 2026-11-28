@@ -189,11 +189,23 @@ export interface PluginStatusItem {
   icon: string | null;
 }
 
+/** The fixed list a plugin can pick from in `categories`; none of them means "Other". */
+export const PLUGIN_CATEGORIES = [
+  'theme',
+  'productivity',
+  'git',
+  'editor',
+  'agents',
+  'utilities',
+] as const;
+export type PluginCategory = (typeof PLUGIN_CATEGORIES)[number];
+
 export interface PluginInfo {
   id: string;
   name: string;
   version: string;
   description: string | null;
+  categories: PluginCategory[];
   /** The address it was installed from. */
   repo: string;
   ref: string | null;

@@ -20,6 +20,7 @@ export function pluginPrompt(text: string, pluginsDir: string, docsFile: string)
     '{ "id": "<lowercase letters, digits, dots and dashes>", "name": "...", "version": "0.1.0", "apiVersion": 1, "minLunaVersion": "0.0.0", "description": "...", "contributes": { ... } }',
     'The folder name must equal the id.',
     '',
+    'Add "categories": [...] to plugin.json, picking from: theme, productivity, git, editor, agents, utilities (a theme MUST include "theme"; Settings > Plugins filters by it). Omit it only when none fits.',
     'For a THEME, add contributes.themes: [{ "id": "...", "label": "...", "css": ["theme.css"], "tokens": { "dark": { "--color-bg": "#..." }, "light": { "--color-bg": "#..." } } }].',
     'Define both dark and light tokens. Overridable tokens: --color-bg, --color-surface, --color-text, --color-text-muted, --color-border, --color-primary, --color-accent, --color-danger, --color-success, --color-warn, --radius-*, --space-*, --font-sans, --font-mono.',
     'Do not style bare elements (button, input, code, pre) and never set padding, margin, size or border-width: that shifts the layout of Luna. Use tokens, plus body background and box-shadow/outline for glow.',

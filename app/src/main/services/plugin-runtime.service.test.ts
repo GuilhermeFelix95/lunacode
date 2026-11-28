@@ -42,6 +42,7 @@ const launch = (id: string): PluginLaunch => ({
 const info = (id: string, state: PluginInfo['state'] = 'enabled'): PluginInfo => ({
   id,
   name: id,
+  categories: [],
   version: '1.0.0',
   description: null,
   repo: 'r',
