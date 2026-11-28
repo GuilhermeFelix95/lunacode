@@ -115,6 +115,10 @@ export interface IpcContract {
     response: void;
   };
   [IpcChannel.SessionListModels]: { request: { localId: string }; response: ModelInfo[] };
+  [IpcChannel.SessionListModelsFor]: {
+    request: { cliId: string; cwd: string };
+    response: ModelInfo[];
+  };
   [IpcChannel.SessionSetModel]: {
     request: { localId: string; modelId: string };
     response: void;
@@ -195,6 +199,7 @@ export interface LunaApi {
     setPermissionMode(localId: string, modeId: string): Promise<void>;
     setEffort(localId: string, effortId: string): Promise<void>;
     listModels(localId: string): Promise<ModelInfo[]>;
+    listModelsFor(cliId: string, cwd: string): Promise<ModelInfo[]>;
     setModel(localId: string, modelId: string): Promise<void>;
     close(localId: string): Promise<void>;
     /** Subscribes to session events; returns an unsubscribe function. */

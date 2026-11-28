@@ -21,6 +21,9 @@ export function registerSessionHandlers(
     sessions.setEffort(req.localId, req.effortId),
   );
   handle(IpcChannel.SessionListModels, trusted, (req) => sessions.listModels(req.localId));
+  handle(IpcChannel.SessionListModelsFor, trusted, (req) =>
+    sessions.listModelsFor(req.cliId, req.cwd),
+  );
   handle(IpcChannel.SessionSetModel, trusted, (req) => sessions.setModel(req.localId, req.modelId));
   handle(IpcChannel.SessionClose, trusted, (req) => sessions.close(req.localId));
 }
