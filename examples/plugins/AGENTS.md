@@ -4,7 +4,7 @@ Read this when the user asks you to create, change, install or explain a Luna pl
 
 ## What you may and may not do
 
-- You write plugin files and run `git init`, `git add`, `git commit` inside the plugin folder. That is all.
+- You write plugin files inside the plugin folder. That is all; no git is needed (Luna copies the folder).
 - **Never install the plugin yourself.** Do not copy files into Luna's data folder and do not edit `plugins.json`. Installing is the user's trust decision, made in **Settings > Plugins**, where Luna shows the commit and a warning. Finish by telling the user the absolute folder path to paste there.
 - Never put tokens, API keys or credentials in a plugin. Never read Luna's data folder.
 - Plugin code runs as the user with no sandbox. Keep it minimal and say plainly what it does (files, network, processes). If the user asks you to install someone else's plugin, read its `plugin.json` and all its code first and summarise what it runs; do not recommend installing code you have not read.
@@ -15,8 +15,8 @@ Read this when the user asks you to create, change, install or explain a Luna pl
 2. Pick the smallest contribution: colours or images only means a **theme with no `main`**; a live value means a status bar item; an action means a command.
 3. Create the folder with `plugin.json` at its root (not in a subfolder). Required: `id`, `name`, `version`, `apiVersion: 1`, `minLunaVersion`. Use the Luna version shown in the status bar, or `0.0.0`.
 4. Copy the closest example from `examples/plugins/` (`midnight-theme`, `hello-status`) and change it, instead of writing from memory.
-5. Check against the limits below, then run `git init -b main && git add . && git commit -m "first version"`. Uncommitted files are not installed.
-6. Tell the user: open Settings > Plugins, paste `<absolute path>`, press Install, read the warning, confirm. For a later change: commit, then press **Update**.
+5. Check against the limits below. Keep the folder small (up to 2000 files or 50 MB; `.git`, `node_modules` and symlinks are not copied).
+6. Tell the user: open Settings > Plugins, paste `<absolute path>` (or press **Choose folder**), press Install, read the warning, confirm. For a later change: press **Update**.
 
 ## Limits that Luna enforces (invalid entries are silently dropped)
 
@@ -27,4 +27,4 @@ Read this when the user asks you to create, change, install or explain a Luna pl
 
 ## When the user wants to learn
 
-Build it with them in small steps: theme first (no code), then a status item, then a command. After each step have them commit, press Update, and look at the result. Explain why each rule above exists (for example: only committed work is installed, themes cannot load arbitrary URLs).
+Build it with them in small steps: theme first (no code), then a status item, then a command. After each step have them press Update, and look at the result. Explain why each rule above exists (for example: Update copies the folder again, themes cannot load arbitrary URLs).
