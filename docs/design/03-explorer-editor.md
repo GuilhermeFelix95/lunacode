@@ -7,7 +7,7 @@ Job: find a file in the session folder, read it, edit it and save it. One next a
 ## Structure
 
 - **Workspace area** (`features/workspace/WorkspaceArea`): a tab strip (the conversation first, then one tab per open file) and the active tab's content. The strip only appears once a file is open. The conversation stays mounted while a file is shown, so its scroll position is kept.
-- **Side panel** (`features/explorer/SidePanel`): 300px, right of the workspace. A `Files | Changes | Git` control; only Files works today (`Changes` and `Git` are disabled until screen 4).
+- **Side panel** (`features/explorer/SidePanel`): 300px, right of the workspace. A `Files | Changes | Git` control; all three work since screen 4.
 - **File tree** (`features/explorer/FileTree`): lazy, one query per folder, refreshed every 4 s so files written by the CLI appear without a reload. Folders first. Dependency and build folders (`node_modules`, `dist`, `build`, `out`, `.git`, `.next`, `coverage`) are muted.
 - **Editor** (`features/editor/EditorPane`): Monaco, themed from the design tokens (`monaco-setup.ts`). A breadcrumb row shows the path and the state (`Unsaved · Ctrl S`, `Saving…`, `Read only`, `Deleted on disk`).
 - **Tabs**: file name, a dot when there are unsaved changes (also announced as text), a spinner while saving, a close button.
@@ -50,6 +50,6 @@ All file access goes through typed IPC (`fs:list`, `fs:read`, `fs:write`, `fs:st
 
 ## Open
 
-- Wire `Changes` and `Git` in the side panel (screen 4) and add the `M`/`A` markers.
+- Add the `M`/`A` markers to the tree (Changes and Git shipped in screen 4).
 - Close a session's tabs when the session closes (`workspace.store.forget` exists but is not called yet).
 - Split the Monaco bundle and load languages on demand.
