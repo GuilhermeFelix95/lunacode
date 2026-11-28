@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, File as FileIcon } from 'lucide-react';
@@ -61,6 +61,16 @@ function Folder({
     refetchInterval: REFRESH_MS,
   });
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const entries = query.data;
+  // Opening a file from elsewhere (e.g. a path in a message) expands the folders that hold it.
+  useEffect(() => {
+    if (!entries || !activePath) return;
+    const prefix = dir === '.' ? '' : `${dir}/`;
+    if (!activePath.startsWith(prefix)) return;
+    const next = activePath.slice(prefix.length).split('/')[0];
+    const target = entries.find((e) => e.kind !== 'file' && e.name === next);
+    if (target && activePath !== `${prefix}${next}`) setOpen((o) => ({ ...o, [next]: true }));
+  }, [entries, activePath, dir]);
 
   if (query.isPending) {
     return (
@@ -81,8 +91,7 @@ function Folder({
       </div>
     );
   }
-  const entries = query.data;
-  if (entries.length === 0) {
+  if (!entries || entries.length === 0) {
     return depth === 0 ? (
       <div className={styles.empty}>
         <b>{t('explorer.emptyTitle')}</b>
