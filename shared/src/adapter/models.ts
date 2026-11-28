@@ -4,4 +4,6 @@ export interface ModelInfo {
   id: string;
   label: string;
   description?: string;
+  /** Effort ids this model accepts; absent when the CLI does not say, empty when it has none. */
+  supportedEfforts?: string[];
 }
