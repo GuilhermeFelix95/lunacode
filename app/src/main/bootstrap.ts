@@ -6,6 +6,7 @@ import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
+import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
 import { WorkspaceService } from './services/workspace.service';
 import { applyCsp } from './security/csp';
@@ -45,6 +46,7 @@ export async function bootstrap(): Promise<void> {
       appInfo,
       files: new FileService(),
       git: new GitService(),
+      plugins: new PluginService(app.getPath('userData'), app.getVersion()),
       registry,
       sessions,
       workspace: new WorkspaceService(app.getPath('documents')),

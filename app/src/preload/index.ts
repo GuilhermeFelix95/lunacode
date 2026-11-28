@@ -39,6 +39,17 @@ const api: LunaApi = {
     init: (root) => ipcRenderer.invoke(IpcChannel.GitInit, { root }),
     diff: (root, path, force) => ipcRenderer.invoke(IpcChannel.GitDiff, { root, path, force }),
   },
+  plugins: {
+    list: () => ipcRenderer.invoke(IpcChannel.PluginsList),
+    prepare: (source, ref, opId) =>
+      ipcRenderer.invoke(IpcChannel.PluginsPrepare, { source, ref, opId }),
+    confirm: (stagingId) => ipcRenderer.invoke(IpcChannel.PluginsConfirm, { stagingId }),
+    cancel: (target) => ipcRenderer.invoke(IpcChannel.PluginsCancel, target),
+    setEnabled: (id, enabled) => ipcRenderer.invoke(IpcChannel.PluginsSetEnabled, { id, enabled }),
+    update: (id) => ipcRenderer.invoke(IpcChannel.PluginsUpdate, { id }),
+    uninstall: (id, deleteData) =>
+      ipcRenderer.invoke(IpcChannel.PluginsUninstall, { id, deleteData }),
+  },
   session: {
     start: (request) => ipcRenderer.invoke(IpcChannel.SessionStart, request),
     send: (localId, text) => ipcRenderer.invoke(IpcChannel.SessionSend, { localId, text }),
