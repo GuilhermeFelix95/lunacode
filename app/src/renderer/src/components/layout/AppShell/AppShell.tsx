@@ -7,14 +7,16 @@ import styles from './AppShell.module.css';
 interface AppShellProps {
   sidebar: ReactNode;
   workspace: ReactNode;
+  panel?: ReactNode;
   statusBar: ReactNode;
 }
 
-export function AppShell({ sidebar, workspace, statusBar }: AppShellProps) {
+export function AppShell({ sidebar, workspace, panel, statusBar }: AppShellProps) {
   return (
     <div className={styles.root}>
       <Sidebar>{sidebar}</Sidebar>
       <Workspace>{workspace}</Workspace>
+      {panel}
       <StatusBar>{statusBar}</StatusBar>
     </div>
   );
