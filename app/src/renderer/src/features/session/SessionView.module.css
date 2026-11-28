@@ -1,109 +1,79 @@
 .root {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  gap: var(--space-3);
+  flex: 1;
+  min-height: 0;
 }
 
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  font-size: var(--font-size-1);
-  color: var(--color-text-muted);
+  gap: 10px;
+  flex: none;
+  height: 40px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+  font: 400 13px/18px var(--font-sans);
 }
 
-.cwd {
-  flex: 1;
+.title {
+  min-width: 0;
   overflow: hidden;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.mode {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+.meta {
+  flex: none;
+  color: var(--color-text-muted);
 }
 
-.messages {
+.close {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+
+.scroll {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-4) var(--space-2);
+}
+
+.column {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  overflow-y: auto;
-  font-size: var(--font-size-2);
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 .user,
 .assistant,
 .error {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-1);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .user {
   align-self: flex-end;
-  background: var(--color-accent);
-  color: #fff;
+  max-width: 80%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-fill-2);
 }
 
 .assistant {
-  background: var(--color-surface);
+  font: 400 14px/21px var(--font-sans);
 }
 
 .error {
-  border: 1px solid var(--color-accent);
-}
-
-.tool,
-.permission {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-1);
-  font-size: var(--font-size-1);
-}
-
-.permission {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  border-color: var(--color-accent);
-}
-
-.code {
-  margin: 0;
-  overflow-x: auto;
-  font-size: var(--font-size-1);
-}
-
-.actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.composer {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.composer input {
-  flex: 1;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-1);
-  background: var(--color-bg);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-bg);
   color: var(--color-text);
-}
-
-.root button,
-.mode select {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-1);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
 }
