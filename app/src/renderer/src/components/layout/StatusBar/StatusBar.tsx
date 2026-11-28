@@ -1,0 +1,6 @@
+import type { ReactNode } from 'react';
+import styles from './StatusBar.module.css';
+
+export function StatusBar({ children }: { children: ReactNode }) {
+  return <footer className={styles.root}>{children}</footer>;
+}

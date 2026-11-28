@@ -1,0 +1,26 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --radius-1: 6px;
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --font-size-1: 12px;
+  --font-size-2: 14px;
+
+  --color-bg: #ffffff;
+  --color-surface: #f4f4f6;
+  --color-border: #dcdce2;
+  --color-text: #1b1b1f;
+  --color-text-muted: #5f5f6a;
+  --color-accent: #6d4aff;
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #15151a;
+  --color-surface: #1e1e25;
+  --color-border: #2f2f39;
+  --color-text: #ececf1;
+  --color-text-muted: #9a9aa8;
+  --color-accent: #8d73ff;
+}
