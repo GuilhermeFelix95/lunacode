@@ -11,6 +11,7 @@ import { NewAgentButton } from './NewAgentButton';
 import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
+import { Markdown } from '../../components/Markdown/Markdown';
 import { ToolRow } from './ToolRow';
 import styles from './SessionView.module.css';
 
@@ -109,9 +110,9 @@ export function SessionView({
                   );
                 case 'assistant':
                   return (
-                    <p key={item.id} className={styles.assistant}>
-                      {item.text}
-                    </p>
+                    <div key={item.id} className={styles.assistant}>
+                      <Markdown text={item.text} />
+                    </div>
                   );
                 case 'tool':
                   return <ToolRow key={item.id} item={item} />;
@@ -125,7 +126,11 @@ export function SessionView({
                   );
               }
             })}
-            {session.streaming && <p className={styles.assistant}>{session.streaming}</p>}
+            {session.streaming && (
+              <div className={styles.assistant}>
+                <Markdown text={session.streaming} />
+              </div>
+            )}
             {session.permissions.map((request) => (
               <ApprovalCard key={request.id} localId={session.localId} request={request} />
             ))}
