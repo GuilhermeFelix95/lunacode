@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
 import type {
   CliSession,
+  CommandInfo,
   ModelInfo,
   PermissionDecision,
   SessionHistoryEntry,
@@ -107,6 +108,28 @@ export class CodexSession implements CliSession {
       throw new Error('Unknown Codex approval policy.');
     if (this.turnId) throw new Error('Cannot change approval policy during an active turn.');
     this.permissionMode = modeId;
+  }
+
+  /** Codex exposes skills (invoked as `$name`); its slash commands are not available to clients. */
+  async listCommands(): Promise<CommandInfo[]> {
+    await this.ready;
+    const result = await this.request('skills/list', { cwds: [this.options.cwd] });
+    const entries = Array.isArray(result.data) ? result.data : [];
+    return entries.flatMap((entry) => {
+      const skills = object(entry).skills;
+      return (Array.isArray(skills) ? skills : []).flatMap((raw) => {
+        const s = object(raw);
+        if (s.enabled === false || typeof s.name !== 'string') return [];
+        const description =
+          typeof s.shortDescription === 'string'
+            ? s.shortDescription
+            : typeof s.description === 'string'
+              ? s.description
+              : '';
+        const origin: CommandInfo['origin'] = typeof s.pluginId === 'string' ? 'plugin' : 'skill';
+        return [{ name: s.name, insert: `$${s.name} `, description, origin }];
+      });
+    });
   }
 
   async listModels(): Promise<ModelInfo[]> {
