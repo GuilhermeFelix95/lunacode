@@ -138,9 +138,25 @@ export interface PluginCommand {
   keybinding: string | null;
 }
 
+/** A tab a plugin adds to the side panel; its page is shown in an isolated frame. */
+export interface PluginPanel {
+  pluginId: string;
+  id: string;
+  title: string;
+  url: string;
+}
+
 export interface PluginContributions {
   themes: PluginTheme[];
   commands: PluginCommand[];
+  panels: PluginPanel[];
+}
+
+/** A message a plugin sent to one of its panels. */
+export interface PluginPanelPost {
+  pluginId: string;
+  panelId: string;
+  data: unknown;
 }
 
 /** A status bar item a running plugin put on the right side of the status bar. */

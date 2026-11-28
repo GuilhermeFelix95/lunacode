@@ -9,6 +9,7 @@ A plugin can add:
 | Change colours, add a background image or a font      | a **theme** (`contributes.themes`)     | no                   |
 | Show a live value in the status bar (with an icon)    | `statusBar.set`                        | yes                  |
 | Add an action to the Ctrl+K palette, maybe a shortcut | a **command** (`contributes.commands`) | yes                  |
+| Show your own page in a tab of the side panel         | a **panel** (`contributes.panels`)     | only to talk to Node |
 
 A plugin is a folder (or Git repository) with a `plugin.json` at its root. Luna copies the folder, or clones the repository with your own `git`, shows a trust warning, and only then installs it.
 
@@ -141,7 +142,34 @@ if (data.method === 'command.run' && data.params.id === 'reset') {
 - `keybinding` is optional and must match `Ctrl+Alt+<A-Z | 0-9 | F1-F12>`, optionally `Ctrl+Alt+Shift+…`. Anything else is ignored, but the command still works from the palette. Ctrl+Alt is required so Luna's own shortcuts stay free. If two plugins claim the same keys, the first one wins.
 - `id` up to 64 characters, `title` up to 60, up to 20 commands per plugin. Luna only forwards commands your manifest declares.
 
-## 4. Try it on your machine
+## 4. A side panel
+
+In `plugin.json`:
+
+```json
+"contributes": { "panels": [{ "id": "main", "title": "Hello", "html": "panel.html" }] }
+```
+
+`panel.html` is a normal page with **inline** `<script>` and `<style>`. Luna adds a tab named `title` next to Files, Changes and Git and shows the page in an isolated frame. The page cannot reach Luna, the network, cookies or storage, and `.js` files are not served, so keep scripts inline. It may load your own CSS, images and fonts with relative URLs.
+
+Page and plugin talk by messages (needs `main`):
+
+```js
+// in panel.html
+parent.postMessage({ hello: true }, '*'); // to the plugin
+window.addEventListener('message', (e) => show(e.data)); // from the plugin
+```
+
+```js
+// in index.js, after luna.init
+if (data.method === 'panel.message') {
+  send('panel.post', { panelId: data.params.panelId, data: { count: ++n } });
+}
+```
+
+Messages are JSON, up to 64 KB as text. `id` and `title` follow the same limits as commands (up to 20 panels). The page does not get Luna's colours: style it yourself (it sits on the side panel background). Complete example: [`examples/plugins/hello-panel`](../examples/plugins/hello-panel).
+
+## 5. Try it on your machine
 
 No git needed. Open **Settings > Plugins**, then either press **Choose folder** and pick your plugin folder, or paste its absolute path (for example `C:/Users/you/dev/my-theme`) into the address field. Press **Install**, read the warning, and confirm. The plugin appears in the list and switches on.
 
@@ -151,24 +179,25 @@ To see whether an installed plugin has a newer version, press **Check for update
 
 If the folder is a Git repository, Luna clones it instead, so only **committed** work is installed (commit before **Update**). To share a plugin, push it to GitHub; anyone installs it with `owner/repository`, optionally pinning a tag or commit in the **ref** field. Updates are always manual.
 
-## 5. When it does not work
+## 6. When it does not work
 
-| What you see                                     | Cause and fix                                                                                                                |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| "no valid plugin.json, so nothing was installed" | The file is missing from the folder root, is not committed (for a Git repository), or a required field is wrong (see below). |
-| "already installed"                              | Same `id` as an installed plugin. Use **Update**, or uninstall first.                                                        |
-| Stays off, "Requires Luna X or newer"            | Lower `minLunaVersion`, or update Luna.                                                                                      |
-| "Git was not found in your PATH"                 | Install git and restart Luna.                                                                                                |
-| Status **Failed**                                | Your process exited (an uncaught error). Fix it, press **Update**, or switch it off and on.                                  |
-| Theme missing in Appearance                      | The plugin is off, or the theme entry was dropped (check `id`, `label`, token names and values).                             |
-| Colour changes in one scheme only                | You defined `dark` but not `light` tokens (or the reverse).                                                                  |
-| Shortcut does nothing                            | Not `Ctrl+Alt+…` form, another plugin owns it, or the plugin is not running.                                                 |
+| What you see                                     | Cause and fix                                                                                                                                 |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| "no valid plugin.json, so nothing was installed" | The file is missing from the folder root, is not committed (for a Git repository), or a required field is wrong (see below).                  |
+| "already installed"                              | Same `id` as an installed plugin. Use **Update**, or uninstall first.                                                                         |
+| Stays off, "Requires Luna X or newer"            | Lower `minLunaVersion`, or update Luna.                                                                                                       |
+| "Git was not found in your PATH"                 | Install git and restart Luna.                                                                                                                 |
+| Status **Failed**                                | Your process exited (an uncaught error). Fix it, press **Update**, or switch it off and on.                                                   |
+| Theme missing in Appearance                      | The plugin is off, or the theme entry was dropped (check `id`, `label`, token names and values).                                              |
+| Colour changes in one scheme only                | You defined `dark` but not `light` tokens (or the reverse).                                                                                   |
+| Panel tab missing or blank                       | The plugin is off, or the entry was dropped (`html` must be a relative `.html` file inside the folder). A blank page: scripts must be inline. |
+| Shortcut does nothing                            | Not `Ctrl+Alt+…` form, another plugin owns it, or the plugin is not running.                                                                  |
 
 `plugin.json` required fields: `id` (lowercase letters and digits separated by `.` or `-`, up to 64), `name`, `version` (`1`, `1.2` or `1.2.3`), `apiVersion` (an integer, currently `1`), `minLunaVersion`. Optional: `description`, `main` (relative path inside the folder), `contributes`.
 
 ## What plugins cannot do (yet)
 
-- No side panels or tabs, no custom UI, no JavaScript injected into the interface. A plugin reaches the UI only through themes, status items and commands.
+- No JavaScript injected into the interface and no tabs in the editor area. A plugin reaches the UI through themes, status items, commands and its own isolated side panel pages.
 - No access to prompts, CLI output, tokens or credentials. Luna never gives them to plugins.
 - No API to read sessions or the project yet.
 - Subfolders of a repository or folder are not supported: `plugin.json` must be at the root.

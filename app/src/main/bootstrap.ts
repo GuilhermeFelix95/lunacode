@@ -68,6 +68,10 @@ export async function bootstrap(): Promise<void> {
       for (const win of BrowserWindow.getAllWindows())
         win.webContents.send(IpcEvent.PluginsChanged);
     },
+    (post) => {
+      for (const win of BrowserWindow.getAllWindows())
+        win.webContents.send(IpcEvent.PluginsPanelPost, post);
+    },
   );
   app.on('before-quit', () => pluginRuntime.stopAll());
   registerIpcHandlers(

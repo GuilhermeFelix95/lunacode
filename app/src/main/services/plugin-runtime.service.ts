@@ -1,5 +1,6 @@
 import {
   PLUGIN_API_VERSION,
+  PANEL_MESSAGE_MAX,
   PluginMethod,
   PluginNotification,
   PROJECT_BRANCH_MAX,
@@ -15,6 +16,7 @@ import {
   type PluginInfo,
   type PluginInitParams,
   type PluginListResult,
+  type PluginPanelPost,
   type PluginProject,
   type PluginStatusItem,
   type RpcRequest,
@@ -54,6 +56,7 @@ export class PluginRuntime {
     private readonly spawn: SpawnPlugin,
     private readonly lunaVersion: string,
     private readonly onChange: () => void,
+    private readonly onPanelPost: (post: PluginPanelPost) => void = () => undefined,
   ) {}
 
   /** Starts every enabled plugin; call once at launch. */
@@ -104,12 +107,22 @@ export class PluginRuntime {
     return result;
   }
 
+  /** Passes a message from one of the plugin's panels to its code, if it declared that panel. */
+  async panelMessage(pluginId: string, panelId: string, data: unknown): Promise<void> {
+    const run = this.running.get(pluginId);
+    if (!run || !isPanelData(data)) return;
+    const declared = (await this.plugins.contributions()).panels;
+    if (!declared.some((p) => p.pluginId === pluginId && p.id === panelId)) return;
+    run.process.postMessage(notification(PluginNotification.PanelMessage, { panelId, data }));
+  }
+
   /** Themes of every active plugin; commands only from plugins whose code is running. */
   async contributions(): Promise<PluginContributions> {
     const all = await this.plugins.contributions();
     return {
       themes: all.themes,
       commands: all.commands.filter((c) => this.running.has(c.pluginId)),
+      panels: all.panels,
     };
   }
 
@@ -213,7 +226,7 @@ export class PluginRuntime {
       if (error) this.reply(run, request.id, error.code, error.message);
       else run.process.postMessage({ jsonrpc: '2.0', id: request.id, result: null });
     }
-    if (!error) this.onChange();
+    if (!error && request.method !== PluginMethod.PanelPost) this.onChange();
   }
 
   private apply(
@@ -225,6 +238,11 @@ export class PluginRuntime {
     if (request.method === PluginMethod.StatusBarRemove) {
       if (!isId(params['id'])) return invalidParams();
       run.items.delete(params['id']);
+      return null;
+    }
+    if (request.method === PluginMethod.PanelPost) {
+      if (!isId(params['panelId']) || !isPanelData(params['data'])) return invalidParams();
+      this.onPanelPost({ pluginId, panelId: params['panelId'], data: params['data'] });
       return null;
     }
     if (request.method !== PluginMethod.StatusBarSet) {
@@ -291,4 +309,14 @@ function asRequest(message: unknown): RpcRequest | null {
   const params = m['params'];
   if (params !== undefined && (typeof params !== 'object' || params === null)) return null;
   return { jsonrpc: '2.0', id, method: m['method'], params };
+}
+
+/** Panel messages are JSON values of bounded size. */
+function isPanelData(data: unknown): boolean {
+  try {
+    const text = JSON.stringify(data);
+    return text !== undefined && text.length <= PANEL_MESSAGE_MAX;
+  } catch {
+    return false;
+  }
 }

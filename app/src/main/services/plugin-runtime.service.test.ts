@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { PluginInfo } from '@luna/shared';
+import type { PluginInfo, PluginPanelPost } from '@luna/shared';
 import { PluginRuntime, type PluginProcess } from './plugin-runtime.service';
 import type { PluginLaunch, PluginService } from './plugin.service';
 
@@ -63,10 +63,17 @@ function setup(launches: PluginLaunch[]) {
     uninstall: vi.fn(async () => ({ ok: true as const })),
     contributions: vi.fn(async () => ({
       themes: [],
+      panels: launches.map((l) => ({
+        pluginId: l.id,
+        id: 'main',
+        title: 'Main',
+        url: 'luna-plugin://' + l.id + '/p.html',
+      })),
       commands: launches.map((l) => ({ pluginId: l.id, id: 'hi', title: 'Hi', keybinding: null })),
     })),
   };
   const onChange = vi.fn();
+  const posts: PluginPanelPost[] = [];
   const runtime = new PluginRuntime(
     plugins as unknown as PluginService,
     () => {
@@ -76,8 +83,9 @@ function setup(launches: PluginLaunch[]) {
     },
     '1.2.3',
     onChange,
+    (post) => posts.push(post),
   );
-  return { runtime, procs, plugins, onChange };
+  return { runtime, procs, plugins, onChange, posts };
 }
 
 const set = (id: string, text: string, extra: object = {}) => ({
@@ -239,6 +247,34 @@ describe('PluginRuntime', () => {
     expect((await runtime.contributions()).commands).toHaveLength(1);
     procs[0]?.crash();
     expect((await runtime.contributions()).commands).toHaveLength(0);
+  });
+
+  it('relays panel messages only for a declared panel of a running plugin', async () => {
+    const { runtime, procs } = setup([launch('a')]);
+    await runtime.startAll();
+    await runtime.panelMessage('a', 'main', { n: 1 });
+    await runtime.panelMessage('a', 'other', { n: 2 });
+    await runtime.panelMessage('ghost', 'main', { n: 3 });
+    await runtime.panelMessage('a', 'main', 'x'.repeat(70 * 1024));
+    const got = procs[0]?.sent.filter((m) => m['method'] === 'panel.message');
+    expect(got).toEqual([
+      { jsonrpc: '2.0', method: 'panel.message', params: { panelId: 'main', data: { n: 1 } } },
+    ]);
+  });
+
+  it('forwards panel.post from the plugin and rejects bad or oversized ones', async () => {
+    const { runtime, procs, posts, onChange } = setup([launch('a')]);
+    await runtime.startAll();
+    onChange.mockClear();
+    const post = (params: object) =>
+      procs[0]?.fromPlugin({ jsonrpc: '2.0', id: 7, method: 'panel.post', params });
+    post({ panelId: 'main', data: { ok: true } });
+    post({ panelId: 'main', data: 'x'.repeat(70 * 1024) });
+    post({ data: 1 });
+    expect(posts).toEqual([{ pluginId: 'a', panelId: 'main', data: { ok: true } }]);
+    expect(onChange).not.toHaveBeenCalled();
+    const errors = procs[0]?.sent.filter((m) => 'error' in m);
+    expect(errors).toHaveLength(2);
   });
 
   it('marks the plugin failed when the process cannot be spawned', async () => {
