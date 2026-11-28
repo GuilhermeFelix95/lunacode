@@ -128,7 +128,8 @@
         "canceled": "Cancelado",
         "failed": "Permitido, mas falhou"
       }
-    }
+    },
+    "scrollToEnd": "Ir para o fim"
   },
   "layout": {
     "sidebar": "Minimizar ou expandir barra lateral",
