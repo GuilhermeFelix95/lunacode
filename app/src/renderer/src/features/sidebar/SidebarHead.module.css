@@ -1,0 +1,7 @@
+.root {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  margin-bottom: var(--space-2);
+  padding-left: var(--space-2);
+}

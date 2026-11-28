@@ -12,10 +12,9 @@ import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { ToolRow } from './ToolRow';
-import { PanelToggle } from '../layout/PanelToggle';
 import styles from './SessionView.module.css';
 
-/** `showToggles`: the workspace tab bar (which holds the sidebar toggles) is not shown. */
+/** `showToggles`: the workspace tab bar is not shown, so this header is the window top bar. */
 export function SessionView({
   session,
   showToggles = false,
@@ -35,15 +34,8 @@ export function SessionView({
   return (
     <section className={styles.root}>
       <header className={showToggles ? `${styles.header} ${styles.top}` : styles.header}>
-        {showToggles && <PanelToggle side="left" />}
         <AgentTabs cwd={session.cwd} />
         <NewAgentButton cwd={session.cwd} />
-        {showToggles && (
-          <>
-            <span className={styles.spacer} />
-            <PanelToggle side="right" />
-          </>
-        )}
       </header>
 
       <div className={styles.scrollArea}>
