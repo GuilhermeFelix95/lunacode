@@ -10,6 +10,7 @@ import { ConversationLayoutService } from './services/conversation-layout.servic
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
 import { PluginRuntime } from './services/plugin-runtime.service';
+import pluginDocs from '../../../docs/plugins.md?raw';
 import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
 import { WorkspaceService } from './services/workspace.service';
@@ -48,6 +49,7 @@ export async function bootstrap(): Promise<void> {
   });
   app.on('before-quit', () => sessions.closeAll());
   const plugins = new PluginService(app.getPath('userData'), app.getVersion());
+  void plugins.installDocs(pluginDocs);
   handlePluginScheme(plugins);
   const pluginRuntime = new PluginRuntime(
     plugins,

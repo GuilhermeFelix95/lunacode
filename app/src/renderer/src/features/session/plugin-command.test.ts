@@ -10,9 +10,14 @@ describe('plugin command', () => {
   });
 
   it('builds instructions with the request and the plugins folder', () => {
-    const prompt = pluginPrompt('/plugin tema azul escuro', 'C:/data/plugins');
+    const prompt = pluginPrompt(
+      '/plugin tema azul escuro',
+      'C:/data/plugins',
+      'C:/data/plugins/.docs/plugins.md',
+    );
     expect(prompt).toContain('Request: tema azul escuro');
     expect(prompt).toContain('C:/data/plugins/<id>');
     expect(prompt).toContain('NOT a plugin, mod');
+    expect(prompt).toContain('C:/data/plugins/.docs/plugins.md');
   });
 });
