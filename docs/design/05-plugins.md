@@ -73,22 +73,22 @@ Approved as **option A**: Settings opens as a tab beside the conversation, and P
 
 ## Message protocol (API version 1)
 
-JSON-RPC 2.0 objects sent with ; the plugin uses . Types and limits live in . A working example is in .
+JSON-RPC 2.0 objects sent with `postMessage`; the plugin uses `process.parentPort`. Types and limits live in `shared/src/plugin-protocol.ts`. A working example is in `examples/plugins/hello-status`.
 
-| Direction      | Message                          | Notes                                                               |
-| -------------- | -------------------------------- | ------------------------------------------------------------------- |
-| Luna to plugin | (notification)                   | , , ; sent once at start.                                           |
-| Plugin to Luna | {id, text, tooltip?, clickable?} | Text up to 80 chars, up to 8 items per plugin. Answers or an error. |
-| Plugin to Luna | {id}                             |                                                                     |
-| Luna to plugin | {id} (notification)              | Only for items with .                                               |
+| Direction      | Message                                          | Notes                                                                      |
+| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
+| Luna to plugin | `luna.init` (notification)                       | `apiVersion`, `lunaVersion`, `dataDir`; sent once at start.                |
+| Plugin to Luna | `statusBar.set` {id, text, tooltip?, clickable?} | Text up to 80 chars, up to 8 items per plugin. Answers `null` or an error. |
+| Plugin to Luna | `statusBar.remove` {id}                          |                                                                            |
+| Luna to plugin | `statusBar.click` {id} (notification)            | Only for items with `clickable: true`.                                     |
 
-Errors use (invalid request), (unknown method) and (invalid params). A plugin whose process ends without Luna stopping it is shown as failed; turning it off and on starts it again.
+Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (invalid params). A plugin whose process ends without Luna stopping it is shown as failed; turning it off and on starts it again.
 
 ## Open
 
-- The published API package name (for now the types are in ).
+- The published API package name (for now the types are in `@luna/shared`).
 - Status bar icons, themes and commands (next PR).
-- A theme-only plugin with no code already skips the Node process (no ).
+- A theme-only plugin with no code already skips the Node process (no `main`).
 
 ## Sources
 
