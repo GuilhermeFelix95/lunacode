@@ -2,10 +2,12 @@ import { useEffect, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
+import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
 import { EffortPicker } from './EffortPicker';
 import { ModePicker } from './ModePicker';
 import { ModelPicker } from './ModelPicker';
+import { isPluginCommand, pluginPrompt } from './plugin-command';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { useSessionModels } from './use-session-models';
 import styles from './Composer.module.css';
@@ -77,6 +79,12 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     if (!canSend) return;
     const value = text.trim();
     setDraftText(session.localId, '');
+    if (isPluginCommand(value)) {
+      void luna.plugins
+        .drafts()
+        .then((r) => send(session.localId, value, pluginPrompt(value, r.dir)));
+      return;
+    }
     void send(session.localId, value);
   };
 

@@ -314,7 +314,11 @@
       "update-failed": "Could not update. The installed version is unchanged.",
       "folder-unreadable": "Could not read the plugins folder. Check that Luna can open it, then try again."
     },
-    "failedHint": "The plugin stopped unexpectedly. Turn it off and on to try again."
+    "failedHint": "The plugin stopped unexpectedly. Turn it off and on to try again.",
+    "drafts": {
+      "title": "Detected plugins",
+      "hint": "Found in {{dir}}. Review and install to enable them."
+    }
   },
   "onboarding": {
     "progress": "Setup steps",

@@ -14,6 +14,7 @@ import type {
   GitStatusResult,
   GitWorktree,
   PluginActionResult,
+  PluginDraftsResult,
   PluginListResult,
   PluginContributions,
   PluginPanelPost,
@@ -61,6 +62,7 @@ export interface IpcContract {
     response: GitDiffResult;
   };
   [IpcChannel.PluginsList]: { request: void; response: PluginListResult };
+  [IpcChannel.PluginsDrafts]: { request: void; response: PluginDraftsResult };
   [IpcChannel.PluginsPrepare]: {
     request: { source: string; ref: string | null; opId: string };
     response: PluginPrepareResult;
@@ -166,6 +168,8 @@ export interface LunaApi {
   };
   plugins: {
     list(): Promise<PluginListResult>;
+    /** Plugin folders found in the plugins directory that are not installed yet. */
+    drafts(): Promise<PluginDraftsResult>;
     prepare(source: string, ref: string | null, opId: string): Promise<PluginPrepareResult>;
     confirm(stagingId: string): Promise<PluginActionResult>;
     cancel(target: { opId?: string; stagingId?: string }): Promise<void>;

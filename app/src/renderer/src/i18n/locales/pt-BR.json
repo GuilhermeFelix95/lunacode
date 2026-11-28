@@ -314,7 +314,11 @@
       "update-failed": "Não foi possível atualizar. A versão instalada continua a mesma.",
       "folder-unreadable": "Não foi possível ler a pasta de plugins. Confira se o Luna consegue abri-la e tente de novo."
     },
-    "failedHint": "O plugin parou de forma inesperada. Desligue e ligue de novo para tentar outra vez."
+    "failedHint": "O plugin parou de forma inesperada. Desligue e ligue de novo para tentar outra vez.",
+    "drafts": {
+      "title": "Plugins detectados",
+      "hint": "Encontrados em {{dir}}. Revise e instale para ativá-los."
+    }
   },
   "onboarding": {
     "progress": "Etapas de configuração",

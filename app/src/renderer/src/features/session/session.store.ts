@@ -46,7 +46,8 @@ interface SessionsStore {
   start(cliId: string, cwd: string, permissionMode?: string): Promise<void>;
   select(localId: string): void;
   handleEvent(envelope: SessionEnvelope): void;
-  send(localId: string, text: string): Promise<void>;
+  /** `text` is shown in the chat; `outgoing` (when given) is what the CLI receives instead. */
+  send(localId: string, text: string, outgoing?: string): Promise<void>;
   respond(localId: string, requestId: string, decision: PermissionDecision): Promise<void>;
   interrupt(localId: string): Promise<void>;
   setPermissionMode(localId: string, modeId: string): Promise<void>;
@@ -245,7 +246,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
       }));
     },
 
-    async send(localId, text) {
+    async send(localId, text, outgoing) {
       const session = get().sessions[localId];
       if (!session || session.restoring || session.restoreError) return;
       update(localId, (s) => ({ ...s, ...addUserMessage(s, text) }));
@@ -267,7 +268,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
           if (session.model) await luna.session.setModel(localId, session.model);
         }
         update(localId, (s) => ({ ...s, interrupted: true }));
-        await luna.session.send(localId, text);
+        await luna.session.send(localId, outgoing ?? text);
       } catch {
         update(localId, (s) => ({ ...s, busy: false, restoreError: 'start' }));
       }

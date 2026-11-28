@@ -227,5 +227,19 @@ export type PluginUpdatesResult =
   | { ok: true; statuses: Record<string, PluginUpdateStatus> }
   | { ok: false; code: PluginErrorCode; message: string };
 
+/** A plugin folder written straight into the plugins directory, not installed yet. */
+export interface PluginDraft {
+  id: string;
+  name: string;
+  version: string;
+  path: string;
+}
+
+export interface PluginDraftsResult {
+  /** Where Luna keeps plugins; the place an agent writes a new one. */
+  dir: string;
+  drafts: PluginDraft[];
+}
+
 export type PluginListResult =
   { ok: true; plugins: PluginInfo[] } | { ok: false; code: PluginErrorCode; message: string };
