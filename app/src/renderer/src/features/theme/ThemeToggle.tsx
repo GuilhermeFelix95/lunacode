@@ -12,8 +12,11 @@ export function ThemeToggle() {
 
   return (
     <label className={styles.root}>
-      <span>{t('theme.label')}</span>
-      <select value={mode} onChange={(e) => setMode(e.target.value as ThemeMode)}>
+      <select
+        value={mode}
+        aria-label={t('theme.label')}
+        onChange={(e) => setMode(e.target.value as ThemeMode)}
+      >
         {MODES.map((m) => (
           <option key={m} value={m}>
             {t(`theme.${m}`)}

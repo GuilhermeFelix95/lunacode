@@ -1,0 +1,29 @@
+.dot {
+  --dot-color: var(--color-text-muted);
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--dot-color);
+}
+
+.dot[data-status='working'] {
+  --dot-color: var(--color-accent);
+  animation: pulse 2s var(--ease) infinite;
+}
+.dot[data-status='needs-you'] {
+  --dot-color: var(--color-warn);
+}
+.dot[data-status='failed'] {
+  --dot-color: var(--color-danger);
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--dot-color) 55%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}

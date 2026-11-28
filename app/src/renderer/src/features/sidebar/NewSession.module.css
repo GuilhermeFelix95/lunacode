@@ -1,0 +1,41 @@
+.root {
+  position: relative;
+  margin-top: auto;
+}
+
+.popover {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 400 13px/18px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-quick) var(--ease);
+}
+
+.trigger kbd {
+  margin-left: auto;
+}
+
+.trigger:hover {
+  background: var(--color-tint-hover-soft);
+}
+.trigger:active {
+  background: var(--color-tint-pressed);
+}
+.trigger[aria-expanded='true'] {
+  background: var(--color-tint-selected);
+}

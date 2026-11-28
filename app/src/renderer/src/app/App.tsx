@@ -1,29 +1,30 @@
-import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/layout';
-import { AppInfoBadge } from '../features/app-info/AppInfoBadge';
-import { CliList } from '../features/cli/CliList';
+import { EmptyState } from '../features/session/EmptyState';
 import { SessionView } from '../features/session/SessionView';
+import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
 import { useSessionEvents } from '../features/session/use-session-events';
-import { ThemeToggle } from '../features/theme/ThemeToggle';
+import { NewSession } from '../features/sidebar/NewSession';
+import { SessionList } from '../features/sidebar/SessionList';
+import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
 
 export function App() {
-  const { t } = useTranslation();
   useApplyTheme();
   useSessionEvents();
+  useSessionShortcuts();
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
 
   return (
     <AppShell
       sidebar={
         <>
-          <CliList />
-          <ThemeToggle />
+          <SessionList />
+          <NewSession />
         </>
       }
-      statusBar={<AppInfoBadge />}
-      workspace={active ? <SessionView session={active} /> : <p>{t('workspace.empty')}</p>}
+      statusBar={<StatusInfo />}
+      workspace={active ? <SessionView key={active.localId} session={active} /> : <EmptyState />}
     />
   );
 }
