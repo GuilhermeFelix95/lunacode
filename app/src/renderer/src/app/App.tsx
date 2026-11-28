@@ -18,6 +18,7 @@ import { SessionList } from '../features/sidebar/SessionList';
 import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
 import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
+import { useTitleBarColors } from '../features/theme/use-title-bar-colors';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
 import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
 import { useLayoutStore } from '../features/layout/layout.store';
@@ -30,6 +31,7 @@ export function App() {
   const { t } = useTranslation();
   useApplyTheme();
   useApplyPluginTheme();
+  useTitleBarColors();
   useCommandShortcuts();
   useSessionEvents();
   useSessionShortcuts();
@@ -53,6 +55,7 @@ export function App() {
   const standalone = useSettingsStore((s) => s.standalone);
   const hideStandalone = useSettingsStore((s) => s.hideStandalone);
   const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
+  const panelOpen = useLayoutStore((s) => s.panelOpen);
 
   if (initializationError)
     return (
@@ -92,6 +95,7 @@ export function App() {
           </>
         }
         sidebarOpen={sidebarOpen}
+        panelOpen={panelOpen && !!active}
         panel={<SidePanel />}
         statusBar={<StatusInfo />}
         workspace={

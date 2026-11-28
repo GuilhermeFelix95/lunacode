@@ -34,7 +34,7 @@ export function SessionView({
 
   return (
     <section className={styles.root}>
-      <header className={styles.header}>
+      <header className={showToggles ? `${styles.header} ${styles.top}` : styles.header}>
         {showToggles && <PanelToggle side="left" />}
         <AgentTabs cwd={session.cwd} />
         <NewAgentButton cwd={session.cwd} />

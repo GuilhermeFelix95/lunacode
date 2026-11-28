@@ -1,6 +1,7 @@
 /** Single source of truth for every IPC channel name. */
 export const IpcChannel = {
   AppGetInfo: 'app:get-info',
+  AppSetTitleBar: 'app:set-title-bar',
   CliList: 'cli:list',
   DialogPickFolder: 'dialog:pick-folder',
   WorkspaceDefaultFolder: 'workspace:default-folder',

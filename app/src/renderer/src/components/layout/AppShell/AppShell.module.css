@@ -8,6 +8,11 @@
   height: 100%;
   background: var(--color-bg);
   color: var(--color-text);
+  /* Space the native window controls take at the top right (0 without them). */
+  --window-controls: calc(100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw));
+}
+.root[data-panel='open'] {
+  --window-controls: 0px;
 }
 .root[data-sidebar='closed'] {
   grid-template-columns: 44px 1fr auto;

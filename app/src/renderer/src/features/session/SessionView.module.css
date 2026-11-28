@@ -16,6 +16,16 @@
   font: 400 13px/18px var(--font-sans);
 }
 
+/* The header is the window top bar: draggable, clear of the window controls. */
+.top {
+  padding-right: calc(var(--space-4) + var(--window-controls, 0px));
+  -webkit-app-region: drag;
+}
+
+.top button {
+  -webkit-app-region: no-drag;
+}
+
 .spacer {
   flex: 1;
 }
