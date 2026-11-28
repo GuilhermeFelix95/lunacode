@@ -53,6 +53,15 @@ function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
           { name: 'plug:run', description: 'Plugin', argumentHint: '' },
         ]),
       ),
+      usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET: vi.fn(() =>
+        Promise.resolve({
+          rate_limits_available: true,
+          rate_limits: {
+            five_hour: { utilization: 42, resets_at: '2026-01-01T05:00:00Z' },
+            seven_day: { utilization: 10, resets_at: null },
+          },
+        }),
+      ),
       setModel: capture.setModel,
       close: vi.fn(),
     }) as unknown as Query;
@@ -272,6 +281,17 @@ describe('ClaudeCodeSession', () => {
     ]);
     await session.setModel('sonnet');
     expect(capture.setModel).toHaveBeenCalledWith('sonnet');
+  });
+
+  it('reads the plan usage windows', async () => {
+    const { adapter } = adapterWith(async function* () {});
+    const session = await adapter.startSession({ cwd: '.' });
+    await expect(session.getUsage()).resolves.toEqual({
+      windows: [
+        { id: 'five_hour', usedPercent: 42, resetsAt: Date.parse('2026-01-01T05:00:00Z') },
+        { id: 'weekly', usedPercent: 10, resetsAt: null },
+      ],
+    });
   });
 
   it('lists native commands and skills with their origin', async () => {

@@ -5,6 +5,7 @@ import { luna } from '../ipc/luna';
 import { useClis } from '../features/cli/use-clis';
 import { Onboarding } from '../features/onboarding/Onboarding';
 import { EmptyState } from '../features/session/EmptyState';
+import { UsagePanel } from '../features/usage/UsagePanel';
 import { SettingsButton } from '../features/settings/SettingsButton';
 import { SettingsModal } from '../features/settings/SettingsModal';
 import { SidePanel } from '../features/explorer/SidePanel';
@@ -83,6 +84,7 @@ export function App() {
             <SidebarHead />
             <NewSession />
             <SessionList />
+            <UsagePanel />
             <SettingsButton />
           </>
         }

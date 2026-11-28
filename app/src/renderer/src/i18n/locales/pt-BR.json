@@ -15,6 +15,13 @@
     "title": "Comandos e skills",
     "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin" }
   },
+  "usage": {
+    "title": "Uso do plano",
+    "loading": "Carregando uso",
+    "five_hour": "5 horas",
+    "weekly": "Semanal",
+    "resetsIn": "reseta em {{time}}"
+  },
   "context": {
     "label": "Contexto {{percent}}%",
     "tooltip": "Janela de contexto: {{used}} de {{max}} tokens ({{percent}}%)"

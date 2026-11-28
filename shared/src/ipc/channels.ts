@@ -43,6 +43,7 @@ export const IpcChannel = {
   SessionSetEffort: 'session:set-effort',
   SessionListCommands: 'session:list-commands',
   SessionListCommandsFor: 'session:list-commands-for',
+  SessionUsageFor: 'session:usage-for',
   SessionListModels: 'session:list-models',
   SessionListModelsFor: 'session:list-models-for',
   SessionSetModel: 'session:set-model',
