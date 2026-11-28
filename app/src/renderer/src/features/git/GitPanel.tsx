@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { GitActionResult } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
+import { useSessionStore } from '../session/session.store';
 import { relativeTime } from './relative-time';
 import { GitGate } from './GitStates';
 import { useGitBranches, useGitWorktrees, useRefreshGit } from './use-git';
@@ -30,6 +31,8 @@ function Body({
 }) {
   const { t, i18n } = useTranslation();
   const refresh = useRefreshGit();
+  const cliId = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId]?.cliId : undefined));
+  const startSession = useSessionStore((s) => s.start);
   const hasCommits = status.head !== null;
   const branches = useGitBranches(root, hasCommits);
   const worktrees = useGitWorktrees(root, hasCommits);
@@ -203,6 +206,15 @@ function Body({
                       : (w.branch ?? t('git.detachedShort')) +
                         (w.changed > 0 ? ` · ${t('git.changedCount', { count: w.changed })}` : '')}
                   </span>
+                  {!w.current && cliId && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => void guard(() => startSession(cliId, w.path))}
+                      aria-label={t('git.openSessionIn', { path: w.path })}
+                    >
+                      {t('git.openSession')}
+                    </Button>
+                  )}
                   {!w.current && (
                     <Button
                       variant="ghost"
