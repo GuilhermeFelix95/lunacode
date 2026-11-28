@@ -14,6 +14,7 @@ function show() {
     text: `Hello · ${clicks}`,
     tooltip: 'Click to count',
     clickable: true,
+    icon: 'rocket',
   });
 }
 

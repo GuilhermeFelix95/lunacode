@@ -1,6 +1,6 @@
 # 05 · Plugins
 
-Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Implemented: install, update, uninstall, the Plugins screen, the runtime, status bar items, themes and commands.
+Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Implemented: install, update, uninstall, the Plugins screen, the runtime, status bar items and icons, themes, commands and shortcuts.
 
 Luna is open source, so anyone can customise it. A plugin adds themes, backgrounds, status bar items and commands. Installing one affects only the user who installed it.
 
@@ -75,13 +75,13 @@ Approved as **option A**: Settings opens as a tab beside the conversation, and P
 
 JSON-RPC 2.0 objects sent with `postMessage`; the plugin uses `process.parentPort`. Types and limits live in `shared/src/plugin-protocol.ts`. A working example is in `examples/plugins/hello-status`.
 
-| Direction      | Message                                          | Notes                                                                      |
-| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| Luna to plugin | `luna.init` (notification)                       | `apiVersion`, `lunaVersion`, `dataDir`; sent once at start.                |
-| Plugin to Luna | `statusBar.set` {id, text, tooltip?, clickable?} | Text up to 80 chars, up to 8 items per plugin. Answers `null` or an error. |
-| Plugin to Luna | `statusBar.remove` {id}                          |                                                                            |
-| Luna to plugin | `statusBar.click` {id} (notification)            | Only for items with `clickable: true`.                                     |
-| Luna to plugin | `command.run` {id} (notification)                | Only for commands the manifest declares, and only while the plugin runs.   |
+| Direction      | Message                                                 | Notes                                                                      |
+| -------------- | ------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Luna to plugin | `luna.init` (notification)                              | `apiVersion`, `lunaVersion`, `dataDir`; sent once at start.                |
+| Plugin to Luna | `statusBar.set` {id, text, tooltip?, clickable?, icon?} | Text up to 80 chars, up to 8 items per plugin. Answers `null` or an error. |
+| Plugin to Luna | `statusBar.remove` {id}                                 |                                                                            |
+| Luna to plugin | `statusBar.click` {id} (notification)                   | Only for items with `clickable: true`.                                     |
+| Luna to plugin | `command.run` {id} (notification)                       | Only for commands the manifest declares, and only while the plugin runs.   |
 
 Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (invalid params). A plugin whose process ends without Luna stopping it is shown as failed; turning it off and on starts it again.
 
@@ -104,7 +104,8 @@ Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (i
 ```
 
 - **Themes** are picked in Settings > Appearance; the choice is stored locally. Token names must look like `--color-bg`; values are plain CSS values (no `url(`, `;`, braces or comments). Up to 5 `.css` files per theme. Images and fonts are referenced with a relative `url()` inside those CSS files. A theme without code needs no Node process.
-- **Commands** appear in the Ctrl+K palette while the plugin runs. Choosing one sends `command.run` to the plugin.
+- **Commands** appear in the Ctrl+K palette while the plugin runs. Choosing one sends `command.run` to the plugin. An optional `keybinding` (`Ctrl+Alt+R`, `Ctrl+Alt+Shift+7`, `Ctrl+Alt+F5`) runs it from anywhere; Ctrl+Alt is required so Luna's own keys stay free, and an invalid key is ignored. If two plugins claim a key, the first wins.
+- **Status bar icons:** `icon` in `statusBar.set` must be one of the names in `STATUS_ICONS` (`shared/src/plugin-protocol.ts`, lucide names such as `rocket`); anything else is an invalid-params error. Plugins cannot load their own images there.
 - Invalid entries are dropped, not fatal. At most 20 themes and 20 commands per plugin; labels up to 60 characters.
 - **Serving files:** the renderer loads plugin files through `luna-plugin://<plugin-id>/<path>`, handled by the main process. Only enabled plugins, only `.css`, images and fonts, and only inside the plugin folder (`..` and symlinks that leave it are refused). Plugin code, `plugin.json` and data are never served, and the renderer cannot `fetch` these URLs.
 - A theme CSS file can restyle the whole interface. This is covered by the trust warning: install only plugins you trust.
@@ -112,8 +113,7 @@ Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (i
 ## Open
 
 - The published API package name (for now the types are in `@luna/shared`).
-- Status bar icons.
-- Commands cannot yet be bound to keyboard shortcuts, and the palette lists only plugin commands.
+- The palette lists only plugin commands.
 
 ## Sources
 

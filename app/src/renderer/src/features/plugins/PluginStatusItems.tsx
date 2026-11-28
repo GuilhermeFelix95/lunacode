@@ -1,29 +1,37 @@
 import { luna } from '../../ipc/luna';
+import { StatusIcon } from './StatusIcon';
 import { usePluginStatusItems } from './use-plugin-status-items';
 import styles from './PluginStatusItems.module.css';
 
-/** Status bar items that running plugins added. Text only; a click is sent back to the plugin. */
+/** Status bar items that running plugins added. A click is sent back to the plugin. */
 export function PluginStatusItems() {
   const { data } = usePluginStatusItems();
   return (
     <>
-      {data?.map((item) =>
-        item.clickable ? (
+      {data?.map((item) => {
+        const content = (
+          <>
+            <StatusIcon name={item.icon} />
+            {item.text}
+          </>
+        );
+        const key = `${item.pluginId}:${item.id}`;
+        return item.clickable ? (
           <button
-            key={`${item.pluginId}:${item.id}`}
+            key={key}
             type="button"
             className={styles.item}
             title={item.tooltip ?? undefined}
             onClick={() => void luna.plugins.statusClick(item.pluginId, item.id)}
           >
-            {item.text}
+            {content}
           </button>
         ) : (
-          <span key={`${item.pluginId}:${item.id}`} title={item.tooltip ?? undefined}>
-            {item.text}
+          <span key={key} className={styles.label} title={item.tooltip ?? undefined}>
+            {content}
           </span>
-        ),
-      )}
+        );
+      })}
     </>
   );
 }

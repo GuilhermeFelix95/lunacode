@@ -1,4 +1,9 @@
-import { PLUGIN_ASSET_SCHEME, type PluginCommand, type PluginTheme } from '@luna/shared';
+import {
+  COMMAND_KEYBINDING,
+  PLUGIN_ASSET_SCHEME,
+  type PluginCommand,
+  type PluginTheme,
+} from '@luna/shared';
 
 const ID = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/i;
 const TOKEN_NAME = /^--[a-z][a-z0-9-]{0,63}$/;
@@ -83,10 +88,12 @@ export function parseCommands(
   const seen = new Set<string>();
   for (const raw of list.slice(0, MAX_ITEMS)) {
     if (!isObject(raw)) continue;
-    const { id, title } = raw;
+    const { id, title, keybinding } = raw;
     if (!isText(id, 64) || !ID.test(id) || seen.has(id) || !isText(title, MAX_LABEL)) continue;
     seen.add(id);
-    commands.push({ pluginId, id, title: title.trim() });
+    const key =
+      typeof keybinding === 'string' && COMMAND_KEYBINDING.test(keybinding) ? keybinding : null;
+    commands.push({ pluginId, id, title: title.trim(), keybinding: key });
   }
   return commands;
 }

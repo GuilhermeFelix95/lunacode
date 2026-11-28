@@ -63,7 +63,7 @@ function setup(launches: PluginLaunch[]) {
     uninstall: vi.fn(async () => ({ ok: true as const })),
     contributions: vi.fn(async () => ({
       themes: [],
-      commands: launches.map((l) => ({ pluginId: l.id, id: 'hi', title: 'Hi' })),
+      commands: launches.map((l) => ({ pluginId: l.id, id: 'hi', title: 'Hi', keybinding: null })),
     })),
   };
   const onChange = vi.fn();
@@ -103,7 +103,7 @@ describe('PluginRuntime', () => {
     await runtime.startAll();
     procs[0]?.fromPlugin(set('x', 'Hi', { tooltip: 'tip', clickable: true }));
     expect(runtime.statusItems()).toEqual([
-      { pluginId: 'a', id: 'x', text: 'Hi', tooltip: 'tip', clickable: true },
+      { pluginId: 'a', id: 'x', text: 'Hi', tooltip: 'tip', clickable: true, icon: null },
     ]);
     expect(procs[0]?.sent.at(-1)).toEqual({ jsonrpc: '2.0', id: 1, result: null });
     procs[0]?.fromPlugin({ jsonrpc: '2.0', method: 'statusBar.remove', params: { id: 'x' } });
@@ -120,6 +120,16 @@ describe('PluginRuntime', () => {
     procs[0]?.fromPlugin('hello');
     expect(procs[0]?.sent.at(-1)).toMatchObject({ id: null, error: { code: -32600 } });
     expect(runtime.statusItems()).toEqual([]);
+  });
+
+  it('accepts only icons from the fixed list', async () => {
+    const { runtime, procs } = setup([launch('a')]);
+    await runtime.startAll();
+    procs[0]?.fromPlugin(set('x', 'ok', { icon: 'rocket' }));
+    expect(runtime.statusItems()[0]?.icon).toBe('rocket');
+    procs[0]?.fromPlugin(set('y', 'bad', { icon: 'https://x/i.svg' }));
+    expect(procs[0]?.sent.at(-1)).toMatchObject({ error: { code: -32602 } });
+    expect(runtime.statusItems()).toHaveLength(1);
   });
 
   it('limits the number of items per plugin', async () => {
