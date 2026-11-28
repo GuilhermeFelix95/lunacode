@@ -11,9 +11,17 @@ import { NewAgentButton } from './NewAgentButton';
 import { projectName } from './session-state';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { ToolRow } from './ToolRow';
+import { PanelToggle } from '../layout/PanelToggle';
 import styles from './SessionView.module.css';
 
-export function SessionView({ session }: { session: SessionEntry }) {
+/** `showToggles`: the workspace tab bar (which holds the sidebar toggles) is not shown. */
+export function SessionView({
+  session,
+  showToggles = false,
+}: {
+  session: SessionEntry;
+  showToggles?: boolean;
+}) {
   const { t } = useTranslation();
   const retryRestore = useSessionStore((s) => s.retryRestore);
   const locateProject = useSessionStore((s) => s.locateProject);
@@ -25,8 +33,15 @@ export function SessionView({ session }: { session: SessionEntry }) {
   return (
     <section className={styles.root}>
       <header className={styles.header}>
+        {showToggles && <PanelToggle side="left" />}
         <AgentTabs cwd={session.cwd} />
         <NewAgentButton cwd={session.cwd} />
+        {showToggles && (
+          <>
+            <span className={styles.spacer} />
+            <PanelToggle side="right" />
+          </>
+        )}
       </header>
 
       <div className={styles.scroll}>
