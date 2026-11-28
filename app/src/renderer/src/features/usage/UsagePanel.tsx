@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { Gauge } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CliSummary, UsageWindow } from '@luna/shared';
@@ -23,6 +23,21 @@ export function UsagePanel() {
     (c) => c.detection.status === 'installed' && c.detection.auth !== 'logged-out',
   );
 
+  // Loaded in the background so the balloon opens already complete.
+  const usages = useQueries({
+    queries: shown.map((cli) => ({
+      queryKey: ['usage', cli.id],
+      queryFn: async () => luna.session.usageFor(cli.id, await luna.workspace.defaultFolder()),
+      staleTime: REFRESH_MS,
+      refetchInterval: REFRESH_MS,
+      retry: false,
+    })),
+  });
+  const loaded = shown.flatMap((cli, i) => {
+    const windows = usages[i]?.data?.windows ?? [];
+    return windows.length > 0 ? [{ cli, windows }] : [];
+  });
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent): void => {
@@ -39,7 +54,7 @@ export function UsagePanel() {
     };
   }, [open]);
 
-  if (shown.length === 0) return null;
+  if (loaded.length === 0) return null;
   return (
     <div className={styles.root} ref={ref}>
       <button
@@ -61,8 +76,8 @@ export function UsagePanel() {
           aria-label={t('usage.title')}
           data-collapsed={collapsed || undefined}
         >
-          {shown.map((cli) => (
-            <CliUsage key={cli.id} cli={cli} />
+          {loaded.map(({ cli, windows }) => (
+            <CliUsage key={cli.id} cli={cli} windows={windows} />
           ))}
         </div>
       )}
@@ -70,28 +85,16 @@ export function UsagePanel() {
   );
 }
 
-function CliUsage({ cli }: { cli: CliSummary }) {
-  const { t } = useTranslation();
-  const usage = useQuery({
-    queryKey: ['usage', cli.id],
-    queryFn: async () => luna.session.usageFor(cli.id, await luna.workspace.defaultFolder()),
-    staleTime: REFRESH_MS,
-    refetchInterval: REFRESH_MS,
-    retry: false,
-  });
-  const windows = usage.data?.windows ?? [];
-  if (!usage.isPending && windows.length === 0) return null;
+function CliUsage({ cli, windows }: { cli: CliSummary; windows: UsageWindow[] }) {
   return (
     <div className={styles.cli}>
       <div className={styles.name}>
         <AgentIcon cliId={cli.id} size={14} />
         <span>{cli.displayName}</span>
       </div>
-      {usage.isPending ? (
-        <div className={styles.skeleton} aria-busy="true" aria-label={t('usage.loading')} />
-      ) : (
-        windows.map((w) => <WindowRow key={w.id} window={w} />)
-      )}
+      {windows.map((w) => (
+        <WindowRow key={w.id} window={w} />
+      ))}
     </div>
   );
 }

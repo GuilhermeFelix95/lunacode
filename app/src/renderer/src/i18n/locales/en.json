@@ -17,7 +17,6 @@
   },
   "usage": {
     "title": "Plan usage",
-    "loading": "Loading usage",
     "five_hour": "5 hours",
     "weekly": "Weekly",
     "resetsIn": "resets in {{time}}"

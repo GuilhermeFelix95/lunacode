@@ -17,7 +17,6 @@
   },
   "usage": {
     "title": "Uso do plano",
-    "loading": "Carregando uso",
     "five_hour": "5 horas",
     "weekly": "Semanal",
     "resetsIn": "reseta em {{time}}"
