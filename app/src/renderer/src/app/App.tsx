@@ -14,11 +14,13 @@ import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
 import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
+import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
 import { CommandPalette } from '../features/commands/CommandPalette';
 
 export function App() {
   useApplyTheme();
   useApplyPluginTheme();
+  useCommandShortcuts();
   useSessionEvents();
   useSessionShortcuts();
   useAutoStart();

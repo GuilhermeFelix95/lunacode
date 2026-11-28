@@ -61,7 +61,22 @@ describe('parseCommands', () => {
       { id: 'long', title: 'x'.repeat(61) },
     ];
     expect(parseCommands('p', { commands: list })).toEqual([
-      { pluginId: 'p', id: 'hello', title: 'Say hello' },
+      { pluginId: 'p', id: 'hello', title: 'Say hello', keybinding: null },
     ]);
+  });
+
+  it('keeps only Ctrl+Alt keybindings', () => {
+    const keys = [
+      'Ctrl+Alt+R',
+      'Ctrl+Alt+Shift+7',
+      'Ctrl+Alt+F5',
+      'Ctrl+K',
+      'Alt+R',
+      'Ctrl+Alt+rr',
+      'Ctrl+Alt+F13',
+    ];
+    const list = keys.map((k, i) => ({ id: 'c' + i, title: 'T', keybinding: k }));
+    const got = parseCommands('p', { commands: list }).map((x) => x.keybinding);
+    expect(got).toEqual(['Ctrl+Alt+R', 'Ctrl+Alt+Shift+7', 'Ctrl+Alt+F5', null, null, null, null]);
   });
 });

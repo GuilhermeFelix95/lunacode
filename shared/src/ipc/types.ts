@@ -133,6 +133,8 @@ export interface PluginCommand {
   pluginId: string;
   id: string;
   title: string;
+  /** Validated shortcut such as `Ctrl+Alt+R`, or null. */
+  keybinding: string | null;
 }
 
 export interface PluginContributions {
@@ -147,6 +149,7 @@ export interface PluginStatusItem {
   text: string;
   tooltip: string | null;
   clickable: boolean;
+  icon: string | null;
 }
 
 export interface PluginInfo {

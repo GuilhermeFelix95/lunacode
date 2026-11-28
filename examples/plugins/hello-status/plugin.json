@@ -7,6 +7,6 @@
   "description": "Example plugin: a clickable status bar item and a command.",
   "main": "index.js",
   "contributes": {
-    "commands": [{ "id": "reset", "title": "Hello: reset counter" }]
+    "commands": [{ "id": "reset", "title": "Hello: reset counter", "keybinding": "Ctrl+Alt+R" }]
   }
 }

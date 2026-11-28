@@ -29,7 +29,34 @@ export interface StatusBarSetParams {
   tooltip?: string;
   /** When true, a click is sent back as `statusBar.click`. */
   clickable?: boolean;
+  /** One of `STATUS_ICONS`; shown before the text. */
+  icon?: string;
 }
+
+/** Icons a status bar item may use (lucide names). Fixed so plugins cannot load their own. */
+export const STATUS_ICONS = [
+  'activity',
+  'bell',
+  'check',
+  'clock',
+  'cloud',
+  'code',
+  'cpu',
+  'flame',
+  'git-branch',
+  'heart',
+  'info',
+  'list',
+  'play',
+  'rocket',
+  'star',
+  'terminal',
+  'triangle-alert',
+  'zap',
+] as const;
+
+/** `Ctrl+Alt+R`, `Ctrl+Alt+Shift+7`, `Ctrl+Alt+F5`. Ctrl+Alt is required so Luna's own keys stay free. */
+export const COMMAND_KEYBINDING = /^Ctrl\+Alt(?:\+Shift)?\+(?:[A-Z0-9]|F(?:[1-9]|1[0-2]))$/;
 
 export const RpcError = {
   InvalidRequest: -32600,
