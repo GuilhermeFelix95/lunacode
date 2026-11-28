@@ -6,8 +6,6 @@ import { PanelToggle } from '../layout/PanelToggle';
 import { DiffPane } from '../git/DiffPane';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { SessionView } from '../session/SessionView';
-import { SettingsView } from '../settings/SettingsView';
-import { isSettingsTab } from '../settings/settings.store';
 import { sessionTitle } from '../session/session-state';
 import type { SessionEntry } from '../session/session.store';
 import { baseName, emptyTabs, isDirty } from './workspace.logic';
@@ -64,7 +62,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
                   onAuxClick={(e) => e.button === 1 && requestClose(f.path)}
                 >
                   <span className={styles.label}>
-                    {isSettingsTab(f.path) ? t('settings.title') : baseName(f.path)}
+                    {baseName(f.path)}
                     {isDiffTab(f.path) ? ` · ${t('git.diffTab')}` : ''}
                   </span>
                   {f.saving && <span className={styles.spinner} aria-hidden="true" />}
@@ -96,9 +94,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
 
       {current && (
         <div className={styles.body}>
-          {isSettingsTab(current.path) ? (
-            <SettingsView />
-          ) : isDiffTab(current.path) ? (
+          {isDiffTab(current.path) ? (
             <DiffPane
               key={current.path}
               root={cwd}

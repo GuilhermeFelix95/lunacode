@@ -249,7 +249,22 @@
   },
   "settings": {
     "title": "Configurações",
-    "close": "Fechar configurações"
+    "close": "Fechar configurações",
+    "general": "Geral",
+    "appearance": "Aparência",
+    "agents": "Agentes",
+    "plugins": "Plugins",
+    "sections": "Seções",
+    "language": "Idioma",
+    "languageHint": "Idioma da interface do Luna.",
+    "version": "Versão",
+    "privacy": "Privacidade",
+    "privacyHint": "O Luna não envia telemetria e nunca lê suas credenciais. O login é feito em cada agente.",
+    "modeHint": "Claro, escuro ou o mesmo do sistema.",
+    "agentsHint": "Agentes encontrados no PATH. O Luna só mostra se estão disponíveis; o login é de cada agente.",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "detected": "Detectado"
   },
   "appearance": {
     "title": "Aparência",

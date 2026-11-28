@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { luna } from '../../ipc/luna';
 import { diffTabPath } from '../git/unified-diff';
-import { SETTINGS_TAB } from '../settings/settings.store';
 import {
   activeAfterClose,
   diskChange,
@@ -17,8 +16,6 @@ interface WorkspaceStore {
   open(localId: string, root: string, path: string, force?: boolean): Promise<void>;
   /** Opens the read-only diff of a changed file as a tab. */
   openDiff(localId: string, path: string): void;
-  /** Opens Settings as a tab of this session. */
-  openSettings(localId: string): void;
   activate(localId: string, path: string | null): void;
   edit(localId: string, path: string, content: string): void;
   save(localId: string, root: string, path: string): Promise<void>;
@@ -86,16 +83,6 @@ export const useWorkspaceStore = create<WorkspaceStore>()((set, get) => {
           ? cur.tabs
           : [...cur.tabs, { ...newFile(tab), status: 'ready' as const }];
         return { bySession: { ...s.bySession, [id]: { tabs, active: tab } } };
-      });
-    },
-
-    openSettings(id) {
-      set((s) => {
-        const cur = s.bySession[id] ?? emptyTabs;
-        const tabs = cur.tabs.some((t) => t.path === SETTINGS_TAB)
-          ? cur.tabs
-          : [...cur.tabs, { ...newFile(SETTINGS_TAB), status: 'ready' as const }];
-        return { bySession: { ...s.bySession, [id]: { tabs, active: SETTINGS_TAB } } };
       });
     },
 

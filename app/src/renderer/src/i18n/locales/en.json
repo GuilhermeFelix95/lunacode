@@ -249,7 +249,22 @@
   },
   "settings": {
     "title": "Settings",
-    "close": "Close settings"
+    "close": "Close settings",
+    "general": "General",
+    "appearance": "Appearance",
+    "agents": "Agents",
+    "plugins": "Plugins",
+    "sections": "Sections",
+    "language": "Language",
+    "languageHint": "Language of the Luna interface.",
+    "version": "Version",
+    "privacy": "Privacy",
+    "privacyHint": "Luna sends no telemetry and never reads your credentials. Login happens in each agent.",
+    "modeHint": "Light, dark or follow the system.",
+    "agentsHint": "Agents found on your PATH. Luna only shows whether they are available; login belongs to each agent.",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "detected": "Detected"
   },
   "appearance": {
     "title": "Appearance",
