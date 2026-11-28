@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { ChangesPanel } from '../git/ChangesPanel';
 import { GitPanel } from '../git/GitPanel';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
-import { useLayoutStore } from '../layout/layout.store';
 import { useSessionStore } from '../session/session.store';
 import { emptyTabs } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
 import { PluginPanelFrame } from '../plugins/PluginPanelFrame';
 import { usePluginContributions } from '../plugins/use-plugin-contributions';
+import { PanelToggle } from '../layout/PanelToggle';
 import { FileTree } from './FileTree';
 import styles from './SidePanel.module.css';
 
@@ -29,56 +29,60 @@ export function SidePanel() {
   );
   const open = useWorkspaceStore((s) => s.open);
   const openDiff = useWorkspaceStore((s) => s.openDiff);
-  const panelOpen = useLayoutStore((s) => s.panelOpen);
-  if (!session || !panelOpen) return null;
+  if (!session) return null;
 
   return (
-    <aside className={styles.root} aria-label={t('explorer.panel')}>
-      <div className={styles.seg} role="tablist" aria-label={t('explorer.panel')}>
-        {TABS.map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-          >
-            {t(`explorer.${id}`)}
-          </button>
-        ))}
-        {panels.map((p) => (
-          <button
-            key={panelKey(p)}
-            type="button"
-            role="tab"
-            aria-selected={tab === panelKey(p)}
-            onClick={() => setTab(panelKey(p))}
-          >
-            {p.title}
-          </button>
-        ))}
+    <>
+      <div className={styles.toggle}>
+        <PanelToggle side="right" />
       </div>
-      <div className={pluginPanel ? styles.panel : styles.tree}>
-        {tab === 'files' && (
-          <FileTree
-            key={session.localId}
-            root={session.cwd}
-            activePath={active}
-            onOpen={(path) => void open(session.localId, session.cwd, path)}
-          />
-        )}
-        {tab === 'changes' && (
-          <ChangesPanel
-            key={session.localId}
-            root={session.cwd}
-            activePath={active && isDiffTab(active) ? diffTarget(active) : null}
-            onOpenDiff={(path) => openDiff(session.localId, path)}
-            onGoToGit={() => setTab('git')}
-          />
-        )}
-        {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
-        {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
-      </div>
-    </aside>
+      <aside className={styles.root} aria-label={t('explorer.panel')}>
+        <div className={styles.seg} role="tablist" aria-label={t('explorer.panel')}>
+          {TABS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {t(`explorer.${id}`)}
+            </button>
+          ))}
+          {panels.map((p) => (
+            <button
+              key={panelKey(p)}
+              type="button"
+              role="tab"
+              aria-selected={tab === panelKey(p)}
+              onClick={() => setTab(panelKey(p))}
+            >
+              {p.title}
+            </button>
+          ))}
+        </div>
+        <div className={pluginPanel ? styles.panel : styles.tree}>
+          {tab === 'files' && (
+            <FileTree
+              key={session.localId}
+              root={session.cwd}
+              activePath={active}
+              onOpen={(path) => void open(session.localId, session.cwd, path)}
+            />
+          )}
+          {tab === 'changes' && (
+            <ChangesPanel
+              key={session.localId}
+              root={session.cwd}
+              activePath={active && isDiffTab(active) ? diffTarget(active) : null}
+              onOpenDiff={(path) => openDiff(session.localId, path)}
+              onGoToGit={() => setTab('git')}
+            />
+          )}
+          {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
+          {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
+        </div>
+      </aside>
+    </>
   );
 }

@@ -4,6 +4,9 @@ import { applyNavigationGuards } from '../security/navigation-guard';
 import type { TrustedOrigins } from '../security/trusted-origins';
 import { secureWebPreferences } from '../security/web-preferences';
 
+/** Height of the top bar the window controls are drawn over. */
+export const TITLE_BAR_HEIGHT = 40;
+
 export interface MainWindowOptions {
   trustedOrigins: TrustedOrigins;
 }
@@ -16,6 +19,9 @@ export function createMainWindow({ trustedOrigins }: MainWindowOptions): Browser
     minHeight: 600,
     show: false,
     title: 'Luna',
+    titleBarStyle: 'hidden',
+    // Colors are replaced by the renderer as soon as the theme is applied.
+    titleBarOverlay: { color: '#00000000', symbolColor: '#808080', height: TITLE_BAR_HEIGHT },
     webPreferences: secureWebPreferences(join(__dirname, '../preload/index.js')),
   });
 

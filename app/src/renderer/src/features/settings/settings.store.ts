@@ -1,18 +1,19 @@
 import { create } from 'zustand';
 
-/** Settings tab path inside a session's workspace tabs (like `diff:` tabs). */
-export const SETTINGS_TAB = 'settings:';
-export const isSettingsTab = (path: string): boolean => path === SETTINGS_TAB;
+export type SettingsSection = 'general' | 'appearance' | 'agents' | 'plugins';
 
 interface SettingsStore {
-  /** Only used when there is no session to hold the tab. */
-  standalone: boolean;
-  showStandalone(): void;
-  hideStandalone(): void;
+  open: boolean;
+  section: SettingsSection;
+  show(section?: SettingsSection): void;
+  hide(): void;
+  select(section: SettingsSection): void;
 }
 
 export const useSettingsStore = create<SettingsStore>()((set) => ({
-  standalone: false,
-  showStandalone: () => set({ standalone: true }),
-  hideStandalone: () => set({ standalone: false }),
+  open: false,
+  section: 'general',
+  show: (section) => set((s) => ({ open: true, section: section ?? s.section })),
+  hide: () => set({ open: false }),
+  select: (section) => set({ section }),
 }));

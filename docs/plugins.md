@@ -13,6 +13,25 @@ A plugin can add:
 
 A plugin is a folder (or Git repository) with a `plugin.json` at its root. Luna copies the folder, or clones the repository with your own `git`, shows a trust warning, and only then installs it.
 
+## Categories
+
+Add `categories` to `plugin.json` so Settings > Plugins can filter by it. Pick one or more from this fixed list:
+
+| Category       | For                                      |
+| -------------- | ---------------------------------------- |
+| `theme`        | colours, backgrounds and fonts           |
+| `productivity` | shortcuts, commands and workflow helpers |
+| `git`          | branches, diffs and repository tools     |
+| `editor`       | the file editor and explorer             |
+| `agents`       | chat agents and sessions                 |
+| `utilities`    | anything else that is useful             |
+
+```json
+"categories": ["theme"]
+```
+
+A theme should always list `theme`. Unknown names are ignored, and a plugin with no known category shows under **Other**.
+
 ## Before you start
 
 - `git` in your PATH, only if you install from a repository (a plain folder needs no git).

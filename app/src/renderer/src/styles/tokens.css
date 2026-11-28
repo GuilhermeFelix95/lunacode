@@ -23,6 +23,8 @@
   --motion-fast: 200ms;
   --motion-medium: 300ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* Gentle settle for panels and dialogs. */
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
 
   --color-bg: #0d0e11;
   --color-surface: #121317;

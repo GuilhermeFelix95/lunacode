@@ -2,12 +2,9 @@ import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
-import { PanelToggle } from '../layout/PanelToggle';
 import { DiffPane } from '../git/DiffPane';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { SessionView } from '../session/SessionView';
-import { SettingsView } from '../settings/SettingsView';
-import { isSettingsTab } from '../settings/settings.store';
 import { sessionTitle } from '../session/session-state';
 import type { SessionEntry } from '../session/session.store';
 import { baseName, emptyTabs, isDirty } from './workspace.logic';
@@ -40,7 +37,6 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
     <div className={styles.root}>
       {tabs.length > 0 && (
         <div className={styles.tabs} role="tablist" aria-label={t('workspace.tabs')}>
-          <PanelToggle side="left" />
           <button
             type="button"
             role="tab"
@@ -64,7 +60,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
                   onAuxClick={(e) => e.button === 1 && requestClose(f.path)}
                 >
                   <span className={styles.label}>
-                    {isSettingsTab(f.path) ? t('settings.title') : baseName(f.path)}
+                    {baseName(f.path)}
                     {isDiffTab(f.path) ? ` · ${t('git.diffTab')}` : ''}
                   </span>
                   {f.saving && <span className={styles.spinner} aria-hidden="true" />}
@@ -86,7 +82,6 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
               </div>
             );
           })}
-          <PanelToggle side="right" />
         </div>
       )}
 
@@ -96,9 +91,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
 
       {current && (
         <div className={styles.body}>
-          {isSettingsTab(current.path) ? (
-            <SettingsView />
-          ) : isDiffTab(current.path) ? (
+          {isDiffTab(current.path) ? (
             <DiffPane
               key={current.path}
               root={cwd}
