@@ -398,11 +398,7 @@
     "confirmProject": "Is {{folder}} the same project, moved to a new location?",
     "sameProject": "Yes, restore here",
     "newProject": "No, start a new conversation",
-    "interrupted": "The previous response was interrupted. No message was sent again.",
-    "restoreTitle": "Picking up where you left off",
-    "restoreBody": "Luna is restoring your conversations. No messages are sent again.",
-    "restoreReady": "Ready",
-    "restoreCount": "{{ready}} of {{total}} ready"
+    "interrupted": "The previous response was interrupted. No message was sent again."
   },
   "dialog": {
     "close": "Close",

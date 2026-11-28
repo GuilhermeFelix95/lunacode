@@ -398,11 +398,7 @@
     "confirmProject": "{{folder}} é o mesmo projeto, movido para outra pasta?",
     "sameProject": "Sim, restaurar aqui",
     "newProject": "Não, iniciar nova conversa",
-    "interrupted": "A resposta anterior foi interrompida. Nenhuma mensagem foi reenviada.",
-    "restoreTitle": "Retomando de onde você parou",
-    "restoreBody": "O Luna está restaurando suas conversas. Nenhuma mensagem é reenviada.",
-    "restoreReady": "Pronta",
-    "restoreCount": "{{ready}} de {{total}} prontas"
+    "interrupted": "A resposta anterior foi interrompida. Nenhuma mensagem foi reenviada."
   },
   "dialog": {
     "close": "Fechar",
