@@ -27,6 +27,10 @@ Job: run several agent sessions in parallel, see at a glance which needs attenti
 
 ## Behaviour
 
+- On first use, guide the user through a short introduction, detecting their existing CLIs, and choosing a project folder. Login remains in the CLI.
+- A new conversation inherits the active project's folder. Its header allows choosing an available CLI and another folder before the first message; the CLI stays fixed after sending.
+- On launch, restore open sessions and the active selection from local layout metadata and each CLI's native history. Do not resend messages. Show interrupted turns and retain unavailable sessions with retry and project-folder recovery.
+- A draft conversation retains its CLI and project choices after restart; unsent text is not stored.
 - Switching sessions is a click on a sidebar row or the keyboard (`Ctrl 1…9`, `Ctrl Tab`); every action is also reachable by mouse.
 - A session that needs the user shows `warn` in the sidebar and in the status bar count, even when it is not the active one.
 - The sidebar collapses to hide names; dots stay visible so state is never lost.
