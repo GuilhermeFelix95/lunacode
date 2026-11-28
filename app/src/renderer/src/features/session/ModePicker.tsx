@@ -8,31 +8,33 @@ import styles from './ModePicker.module.css';
 interface ModePickerProps {
   modes: readonly PermissionModeInfo[];
   value: string | null;
+  disabled?: boolean;
   onChange(modeId: string): void;
 }
 
 /** Permission mode button with a popup list. Modes that skip approval are marked in warning color. */
-export function ModePicker({ modes, value, onChange }: ModePickerProps) {
+export function ModePicker({ modes, value, disabled, onChange }: ModePickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const current = modes.find((m) => m.id === value) ?? modes[0];
-  if (!current) return null;
-  const Icon = current.skipsApproval ? ShieldAlert : Shield;
+  const current = modes.find((m) => m.id === value);
+  if (!modes.length) return null;
+  const Icon = current?.skipsApproval ? ShieldAlert : Shield;
 
   return (
     <div className={styles.wrap}>
       <button
         type="button"
         className={styles.trigger}
-        data-warn={current.skipsApproval || undefined}
+        disabled={disabled}
+        data-warn={current?.skipsApproval || undefined}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={current.description}
+        title={current?.description}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setOpen((o) => !o)}
       >
         <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
-        <span>{current.label}</span>
+        <span>{current?.label ?? t('session.configuredMode')}</span>
         <ChevronDown size={12} strokeWidth={2} aria-hidden="true" />
       </button>
       {open && (
@@ -45,7 +47,7 @@ export function ModePicker({ modes, value, onChange }: ModePickerProps) {
               label: m.label,
               ...(m.description && { description: m.description }),
               ...(m.skipsApproval && { hint: t('session.skipsApproval') }),
-              selected: m.id === current.id,
+              selected: m.id === current?.id,
               onSelect: () => onChange(m.id),
             }))}
           />

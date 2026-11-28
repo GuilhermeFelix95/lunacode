@@ -37,6 +37,7 @@
     "stop": "Parar",
     "closeSession": "Fechar sessão",
     "mode": "Modo",
+    "configuredMode": "Configuração da CLI",
     "skipsApproval": "sem aprovação",
     "state": {
       "working": "Trabalhando",

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, utilityProcess } from 'electron';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
+import { createCodexAdapter } from '@luna/adapter-codex';
 import { IpcEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
@@ -37,7 +38,7 @@ export async function bootstrap(): Promise<void> {
     version: app.getVersion(),
     platform: process.platform,
   });
-  const registry = new AdapterRegistry([createClaudeCodeAdapter()]);
+  const registry = new AdapterRegistry([createClaudeCodeAdapter(), createCodexAdapter()]);
   const sessions = new SessionManager(registry, (envelope) => {
     for (const win of BrowserWindow.getAllWindows()) {
       win.webContents.send(IpcEvent.SessionEvent, envelope);
