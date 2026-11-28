@@ -1,4 +1,3 @@
-import { delimiter, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findExecutable } from './find-executable';
 
@@ -16,10 +15,10 @@ describe('findExecutable', () => {
   it('finds the bare name on POSIX', () => {
     const found = findExecutable(['claude'], {
       platform: 'linux',
-      env: { PATH: ['/usr/bin', '/opt/bin'].join(delimiter) },
-      isFile: (p) => p === join('/opt/bin', 'claude'),
+      env: { PATH: '/usr/bin:/opt/bin' },
+      isFile: (p) => p === '/opt/bin/claude',
     });
-    expect(found).toBe(join('/opt/bin', 'claude'));
+    expect(found).toBe('/opt/bin/claude');
   });
 
   it('returns undefined when nothing matches', () => {

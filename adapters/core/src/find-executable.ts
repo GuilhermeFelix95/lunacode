@@ -1,5 +1,5 @@
 import { statSync } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { posix, win32 } from 'node:path';
 
 export interface FindExecutableOptions {
   env?: NodeJS.ProcessEnv;
@@ -27,7 +27,8 @@ export function findExecutable(
 ): string | undefined {
   const isWindows = platform === 'win32';
   const pathValue = env['PATH'] ?? env['Path'] ?? '';
-  const dirs = pathValue.split(isWindows ? ';' : delimiter).filter(Boolean);
+  const { join, delimiter } = isWindows ? win32 : posix;
+  const dirs = pathValue.split(delimiter).filter(Boolean);
   const exts = isWindows
     ? (env['PATHEXT'] ?? '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean)
     : [''];
