@@ -10,5 +10,5 @@
   color: var(--color-text);
 }
 .root[data-sidebar='closed'] {
-  grid-template-columns: 0 1fr auto;
+  grid-template-columns: 44px 1fr auto;
 }

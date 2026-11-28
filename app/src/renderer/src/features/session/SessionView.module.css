@@ -22,28 +22,6 @@
   color: var(--color-text-muted);
 }
 
-.draftControls {
-  display: flex;
-  margin-left: auto;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
-  color: var(--color-text-muted);
-}
-
-.pickerButton {
-  min-width: 0;
-  max-width: 190px;
-  padding: 5px var(--space-2);
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
-
-.folderName {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .draftIntro {
   padding: var(--space-12) 0 var(--space-6);
 }

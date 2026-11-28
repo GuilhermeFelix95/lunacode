@@ -80,7 +80,7 @@
     }
   },
   "layout": {
-    "sidebar": "Toggle sidebar",
+    "sidebar": "Minimize or expand sidebar",
     "panel": "Toggle side panel"
   },
   "explorer": {

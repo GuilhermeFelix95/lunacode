@@ -1,6 +1,6 @@
 .root {
   position: relative;
-  margin-top: auto;
+  margin-bottom: var(--space-2);
 }
 
 .popover {
@@ -24,6 +24,11 @@
   text-align: left;
   cursor: pointer;
   transition: background-color var(--motion-quick) var(--ease);
+}
+
+.trigger[data-collapsed] {
+  justify-content: center;
+  padding: 6px 0;
 }
 
 .trigger kbd {

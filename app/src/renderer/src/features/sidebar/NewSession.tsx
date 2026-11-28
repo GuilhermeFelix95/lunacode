@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FolderPlus } from 'lucide-react';
 import { Menu } from '../../components/Menu/Menu';
 import { luna } from '../../ipc/luna';
+import { useLayoutStore } from '../layout/layout.store';
 import { useSessionStore } from '../session/session.store';
 import { useAgentEntries } from './use-agent-entries';
 import styles from './NewSession.module.css';
@@ -12,6 +13,7 @@ export function NewSession() {
   const { t } = useTranslation();
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
   const start = useSessionStore((s) => s.start);
+  const collapsed = useLayoutStore((s) => !s.sidebarOpen);
   const [folder, setFolder] = useState<string | null>(null);
   const close = useCallback(() => setFolder(null), []);
   const entries = useAgentEntries((cli) => {
@@ -33,9 +35,16 @@ export function NewSession() {
 
   return (
     <div className={styles.root}>
-      <button type="button" className={styles.trigger} onClick={() => void addProject()}>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-label={t('cli.addProject')}
+        data-collapsed={collapsed || undefined}
+        title={collapsed ? t('cli.addProject') : undefined}
+        onClick={() => void addProject()}
+      >
         <FolderPlus size={15} strokeWidth={1.75} aria-hidden="true" />
-        <span>{t('cli.addProject')}</span>
+        {!collapsed && <span>{t('cli.addProject')}</span>}
       </button>
       {folder && (
         <div className={styles.backdrop}>
