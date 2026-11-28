@@ -1,0 +1,123 @@
+.md {
+  font: 400 14px/21px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.md > :first-child {
+  margin-top: 0;
+}
+.md > :last-child {
+  margin-bottom: 0;
+}
+
+.md p,
+.md ul,
+.md ol,
+.md blockquote,
+.md table {
+  margin: 0 0 var(--space-2);
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.md h1 {
+  font-size: 17px;
+}
+.md h2 {
+  font-size: 15.5px;
+}
+.md h3,
+.md h4 {
+  font-size: 14px;
+}
+
+.md ul,
+.md ol {
+  padding-left: 22px;
+}
+
+.md blockquote {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.md code {
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-2);
+  font:
+    400 12.5px/18px ui-monospace,
+    monospace;
+}
+
+.block {
+  position: relative;
+  margin: 0 0 var(--space-2);
+}
+.block pre {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-fill-1);
+  overflow-x: auto;
+}
+.block pre code {
+  padding: 0;
+  background: none;
+  white-space: pre;
+}
+
+.copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 400 11.5px/18px var(--font-sans);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--motion-quick) var(--ease);
+}
+.block:hover .copy,
+.copy:focus-visible {
+  opacity: 1;
+}
+
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+.md table {
+  display: block;
+  border-collapse: collapse;
+  overflow-x: auto;
+}
+.md th,
+.md td {
+  padding: 4px var(--space-3);
+  border: 1px solid var(--color-border);
+  text-align: left;
+}
+.md th {
+  background: var(--color-fill-1);
+  font-weight: 500;
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--color-divider);
+}
