@@ -11,6 +11,8 @@ import type { AdapterRegistry } from './adapter-registry.service';
 /** Owns the running CLI sessions and forwards their events, tagged with a local id. */
 export class SessionManager {
   private readonly sessions = new Map<string, CliSession>();
+  private readonly starting = new Set<string>();
+  private readonly cancelled = new Set<string>();
 
   constructor(
     private readonly registry: AdapterRegistry,
@@ -18,15 +20,28 @@ export class SessionManager {
   ) {}
 
   async start(request: StartSessionRequest): Promise<{ localId: string }> {
-    const adapter = this.registry.get(request.cliId);
-    const session = await adapter.startSession({
-      cwd: request.cwd,
-      ...(request.permissionMode !== undefined && { permissionMode: request.permissionMode }),
-    });
-    const localId = randomUUID();
-    this.sessions.set(localId, session);
-    void this.pump(localId, session);
-    return { localId };
+    const localId = request.localId ?? randomUUID();
+    if (this.sessions.has(localId) || this.starting.has(localId))
+      throw new Error('Session already exists');
+    this.starting.add(localId);
+    try {
+      const adapter = this.registry.get(request.cliId);
+      const session = await adapter.startSession({
+        cwd: request.cwd,
+        ...(request.permissionMode !== undefined && { permissionMode: request.permissionMode }),
+        ...(request.resumeSessionId !== undefined && { resumeSessionId: request.resumeSessionId }),
+      });
+      if (this.cancelled.has(localId)) {
+        session.close();
+        throw new Error('Session was closed while starting');
+      }
+      this.sessions.set(localId, session);
+      void this.pump(localId, session);
+      return { localId };
+    } finally {
+      this.starting.delete(localId);
+      this.cancelled.delete(localId);
+    }
   }
 
   send(localId: string, text: string): void {
@@ -58,6 +73,7 @@ export class SessionManager {
   }
 
   close(localId: string): void {
+    if (this.starting.has(localId)) this.cancelled.add(localId);
     const session = this.sessions.get(localId);
     if (!session) return;
     this.sessions.delete(localId);
@@ -65,6 +81,7 @@ export class SessionManager {
   }
 
   closeAll(): void {
+    for (const id of this.starting) this.cancelled.add(id);
     for (const id of [...this.sessions.keys()]) this.close(id);
   }
 
@@ -76,11 +93,14 @@ export class SessionManager {
 
   private async pump(localId: string, session: CliSession): Promise<void> {
     try {
-      for await (const event of session.events()) this.emit({ localId, event });
+      for await (const event of session.events()) {
+        if (this.sessions.get(localId) === session) this.emit({ localId, event });
+      }
     } catch {
-      this.emit({ localId, event: { type: 'error', message: 'Session stream failed.' } });
+      if (this.sessions.get(localId) === session)
+        this.emit({ localId, event: { type: 'error', message: 'Session stream failed.' } });
     } finally {
-      this.sessions.delete(localId);
+      if (this.sessions.get(localId) === session) this.sessions.delete(localId);
     }
   }
 }

@@ -21,7 +21,7 @@ export function ModelPicker({ session }: { session: SessionEntry }) {
     enabled: supported && open,
     staleTime: Infinity,
   });
-  if (!supported) return null;
+  if (!supported || session.draft || session.restoring || session.restoreError) return null;
   const current = models.data?.find((m) => m.id === session.model);
 
   return (

@@ -18,11 +18,32 @@ export interface SessionEntry extends SessionState {
   effort: string | null;
   /** Model chosen in this session; null while the CLI default applies. */
   model: string | null;
+  /** Unsent text stays in memory and is excluded from layout persistence. */
+  draftText: string;
+  draft: boolean;
+  connected: boolean;
+  restoring: boolean;
+  interrupted: boolean;
+  nativeSessionId?: string;
+  pendingFolder?: string;
+  restoreError?: string;
 }
 
 interface SessionsStore {
   sessions: Record<string, SessionEntry>;
   activeId: string | null;
+  initialized: boolean;
+  onboardingComplete: boolean;
+  initializationError: boolean;
+  persistenceError: boolean;
+  retryPersistence(): void;
+  initialize(): Promise<void>;
+  finishOnboarding(cliId: string, cwd: string): void;
+  changeDraftCli(localId: string, cliId: string): void;
+  changeDraftFolder(localId: string, cwd: string): void;
+  setDraftText(localId: string, text: string): void;
+  retryRestore(localId: string, folder?: string): Promise<void>;
+  locateProject(localId: string, cwd: string): Promise<void>;
   start(cliId: string, cwd: string, permissionMode?: string): Promise<void>;
   select(localId: string): void;
   handleEvent(envelope: SessionEnvelope): void;
@@ -35,7 +56,8 @@ interface SessionsStore {
   close(localId: string): Promise<void>;
 }
 
-export const useSessionStore = create<SessionsStore>()((set) => {
+const restoringIds = new Set<string>();
+export const useSessionStore = create<SessionsStore>()((set, get) => {
   const update = (localId: string, fn: (s: SessionEntry) => SessionEntry): void =>
     set((state) => {
       const current = state.sessions[localId];
@@ -45,13 +67,137 @@ export const useSessionStore = create<SessionsStore>()((set) => {
   return {
     sessions: {},
     activeId: null,
+    initialized: false,
+    onboardingComplete: false,
+    initializationError: false,
+    persistenceError: false,
+
+    retryPersistence() {
+      savedLayout = '';
+      set({ persistenceError: false });
+    },
+
+    async initialize() {
+      set({ initializationError: false });
+      try {
+        const layout = await luna.conversationLayout.load();
+        const sessions: Record<string, SessionEntry> = {};
+        for (const item of layout.sessions) {
+          sessions[item.localId] = {
+            ...initialSessionState(null),
+            localId: item.localId,
+            cliId: item.cliId,
+            cwd: item.folder,
+            effort: null,
+            model: null,
+            draftText: '',
+            draft: !item.nativeSessionId,
+            connected: false,
+            restoring: Boolean(item.nativeSessionId),
+            interrupted: item.interrupted,
+            ...(item.nativeSessionId && { nativeSessionId: item.nativeSessionId }),
+          };
+        }
+        set({
+          sessions,
+          activeId: layout.activeLocalId,
+          onboardingComplete: layout.onboardingComplete,
+          initialized: true,
+        });
+        await Promise.all(
+          layout.sessions
+            .filter((item) => item.nativeSessionId)
+            .map((item) => get().retryRestore(item.localId)),
+        );
+      } catch {
+        set({ initializationError: true });
+      }
+    },
+
+    finishOnboarding(cliId, cwd) {
+      const localId = crypto.randomUUID();
+      set((state) => ({
+        onboardingComplete: true,
+        activeId: localId,
+        sessions: {
+          ...state.sessions,
+          [localId]: {
+            ...initialSessionState(null),
+            localId,
+            cliId,
+            cwd,
+            effort: null,
+            model: null,
+            draftText: '',
+            draft: true,
+            connected: false,
+            restoring: false,
+            interrupted: false,
+          },
+        },
+      }));
+    },
+
+    changeDraftCli(localId, cliId) {
+      update(localId, (s) =>
+        s.draft && !s.busy ? { ...s, cliId, permissionMode: null, effort: null, model: null } : s,
+      );
+    },
+
+    changeDraftFolder(localId, cwd) {
+      update(localId, (s) => (s.draft && !s.busy ? { ...s, cwd } : s));
+    },
+
+    setDraftText(localId, text) {
+      update(localId, (s) => ({ ...s, draftText: text }));
+    },
+
+    async retryRestore(localId, folder) {
+      const session = get().sessions[localId];
+      if (!session || session.connected || restoringIds.has(localId)) return;
+      if (!session.nativeSessionId) {
+        update(localId, (s) => ({ ...s, ...(folder && { cwd: folder }), restoreError: undefined }));
+        return;
+      }
+      restoringIds.add(localId);
+      update(localId, (s) => ({
+        ...s,
+        restoring: true,
+        restoreError: undefined,
+        pendingFolder: folder,
+      }));
+      try {
+        await luna.session.close(localId);
+        if (!get().sessions[localId]) return;
+        await luna.session.start({
+          cliId: session.cliId,
+          cwd: folder ?? session.cwd,
+          localId,
+          resumeSessionId: session.nativeSessionId,
+        });
+        if (!get().sessions[localId]) {
+          await luna.session.close(localId);
+          return;
+        }
+        update(localId, (s) => (s.restoreError ? s : { ...s, connected: true }));
+      } catch {
+        update(localId, (s) => ({
+          ...s,
+          restoring: false,
+          pendingFolder: undefined,
+          restoreError: 'restore',
+        }));
+      } finally {
+        restoringIds.delete(localId);
+      }
+    },
+
+    async locateProject(localId, cwd) {
+      await get().retryRestore(localId, cwd);
+    },
 
     async start(cliId, cwd, permissionMode) {
-      const { localId } = await luna.session.start({
-        cliId,
-        cwd,
-        ...(permissionMode !== undefined && { permissionMode }),
-      });
+      const localId = crypto.randomUUID();
       const entry: SessionEntry = {
         ...initialSessionState(permissionMode ?? null),
         localId,
@@ -59,6 +205,11 @@ export const useSessionStore = create<SessionsStore>()((set) => {
         cwd,
         effort: null,
         model: null,
+        draftText: '',
+        draft: true,
+        connected: false,
+        restoring: false,
+        interrupted: false,
       };
       set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
     },
@@ -68,12 +219,58 @@ export const useSessionStore = create<SessionsStore>()((set) => {
     },
 
     handleEvent({ localId, event }) {
-      update(localId, (s) => ({ ...s, ...applySessionEvent(s, event) }));
+      update(localId, (s) => ({
+        ...s,
+        ...(event.type === 'error' &&
+        (s.restoring || (!s.nativeSessionId && s.busy) || (s.nativeSessionId && !s.busy))
+          ? {}
+          : applySessionEvent(s, event)),
+        ...(event.type === 'session_started' && {
+          nativeSessionId: event.sessionId,
+          restoring: s.nativeSessionId ? s.restoring : false,
+        }),
+        ...(event.type === 'history' && {
+          restoring: false,
+          cwd: s.pendingFolder ?? s.cwd,
+          pendingFolder: undefined,
+        }),
+        ...(event.type === 'turn_completed' && { interrupted: false }),
+        ...(event.type === 'error' &&
+          (s.restoring || (!s.nativeSessionId && s.busy) || (s.nativeSessionId && !s.busy)) && {
+            restoring: false,
+            connected: false,
+            busy: false,
+            pendingFolder: undefined,
+            restoreError: 'restore',
+          }),
+      }));
     },
 
     async send(localId, text) {
+      const session = get().sessions[localId];
+      if (!session || session.restoring || session.restoreError) return;
       update(localId, (s) => ({ ...s, ...addUserMessage(s, text) }));
-      await luna.session.send(localId, text);
+      try {
+        if (session.draft) {
+          await luna.session.start({
+            cliId: session.cliId,
+            cwd: session.cwd,
+            localId,
+            ...(session.permissionMode && { permissionMode: session.permissionMode }),
+          });
+          if (!get().sessions[localId]) {
+            await luna.session.close(localId);
+            return;
+          }
+          if (get().sessions[localId]?.restoreError) return;
+          update(localId, (s) => ({ ...s, draft: false, connected: true, interrupted: true }));
+          if (session.effort) await luna.session.setEffort(localId, session.effort);
+        }
+        update(localId, (s) => ({ ...s, interrupted: true }));
+        await luna.session.send(localId, text);
+      } catch {
+        update(localId, (s) => ({ ...s, busy: false, restoreError: 'start' }));
+      }
     },
 
     async respond(localId, requestId, decision) {
@@ -85,7 +282,7 @@ export const useSessionStore = create<SessionsStore>()((set) => {
     interrupt: (localId) => luna.session.interrupt(localId),
 
     async setPermissionMode(localId, modeId) {
-      await luna.session.setPermissionMode(localId, modeId);
+      if (!get().sessions[localId]?.draft) await luna.session.setPermissionMode(localId, modeId);
       update(localId, (s) => ({ ...s, permissionMode: modeId }));
     },
 
@@ -95,18 +292,40 @@ export const useSessionStore = create<SessionsStore>()((set) => {
     },
 
     async setEffort(localId, effortId) {
-      await luna.session.setEffort(localId, effortId);
+      if (!get().sessions[localId]?.draft) await luna.session.setEffort(localId, effortId);
       update(localId, (s) => ({ ...s, effort: effortId }));
     },
 
     async close(localId) {
-      await luna.session.close(localId);
       useWorkspaceStore.getState().forget(localId);
       set((state) => {
         const rest = { ...state.sessions };
         delete rest[localId];
         return { sessions: rest, activeId: state.activeId === localId ? null : state.activeId };
       });
+      await luna.session.close(localId);
     },
   };
+});
+
+let savedLayout = '';
+useSessionStore.subscribe((state) => {
+  if (!state.initialized) return;
+  const layout = {
+    sessions: Object.values(state.sessions).map((session) => ({
+      cliId: session.cliId,
+      folder: session.cwd,
+      localId: session.localId,
+      interrupted: session.interrupted,
+      ...(session.nativeSessionId && { nativeSessionId: session.nativeSessionId }),
+    })),
+    activeLocalId: state.activeId,
+    onboardingComplete: state.onboardingComplete,
+  };
+  const serialized = JSON.stringify(layout);
+  if (serialized === savedLayout) return;
+  savedLayout = serialized;
+  void luna.conversationLayout.save(layout).catch(() => {
+    useSessionStore.setState({ persistenceError: true });
+  });
 });

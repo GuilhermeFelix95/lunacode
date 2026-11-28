@@ -1,60 +1,48 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FolderOpen, Plus } from 'lucide-react';
 import { Kbd } from '../../components/Kbd/Kbd';
-import { Menu, type MenuEntry } from '../../components/Menu/Menu';
+import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
-import { cliHint, useStartSession } from './use-start-session';
+import { useSessionStore } from '../session/session.store';
 import styles from './NewSession.module.css';
 
 export function NewSession() {
   const { t } = useTranslation();
   const { data } = useClis();
-  const startWith = useStartSession();
-  const [open, setOpen] = useState(false);
-  const [pickProject, setPickProject] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
+  const start = useSessionStore((s) => s.start);
+  const available = data?.filter((cli) => cli.detection.status === 'installed') ?? [];
+  const cli = available.find((entry) => entry.id === active?.cliId) ?? available[0];
+  const create = useCallback(
+    async (pickProject: boolean) => {
+      if (!cli) return;
+      const cwd = pickProject
+        ? await luna.dialog.pickFolder()
+        : (active?.cwd ?? (await luna.workspace.defaultFolder()));
+      if (cwd) await start(cli.id, cwd);
+    },
+    [active?.cwd, cli, start],
+  );
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'n') {
-        e.preventDefault();
-        setPickProject(false);
-        setOpen((v) => !v);
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.ctrlKey && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'n') {
+        event.preventDefault();
+        void create(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const entries: MenuEntry[] = (data ?? []).map((cli) => ({
-    id: cli.id,
-    label: cli.displayName,
-    hint: cliHint(cli, t),
-    disabled: cli.detection.status === 'not-installed',
-    onSelect: () => void startWith(cli, pickProject),
-  }));
+  }, [create]);
 
   return (
     <div className={styles.root}>
-      {open && (
-        <div className={styles.popover}>
-          <Menu
-            entries={entries}
-            label={pickProject ? t('cli.openProject') : t('cli.newSession')}
-            onClose={close}
-          />
-        </div>
-      )}
       <button
         type="button"
         className={styles.trigger}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => {
-          setPickProject(false);
-          setOpen((v) => !v);
-        }}
+        disabled={!cli}
+        onClick={() => void create(false)}
       >
         <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
         <span>{t('cli.newSession')}</span>
@@ -63,11 +51,8 @@ export function NewSession() {
       <button
         type="button"
         className={styles.trigger}
-        aria-haspopup="menu"
-        onClick={() => {
-          setPickProject(true);
-          setOpen(true);
-        }}
+        disabled={!cli}
+        onClick={() => void create(true)}
       >
         <FolderOpen size={15} strokeWidth={1.75} aria-hidden="true" />
         <span>{t('cli.openProject')}</span>

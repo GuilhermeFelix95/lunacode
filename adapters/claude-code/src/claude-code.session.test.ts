@@ -2,7 +2,7 @@ import type { Options, PermissionResult, Query, SDKMessage } from '@anthropic-ai
 import { describe, expect, it, vi } from 'vitest';
 import type { SessionEvent } from '@luna/shared';
 import { createClaudeCodeAdapter } from './claude-code.adapter';
-import type { ClaudeQueryFn } from './claude-code.session';
+import type { ClaudeGetSessionMessagesFn, ClaudeQueryFn } from './claude-code.session';
 
 async function collect(events: AsyncIterable<SessionEvent>): Promise<SessionEvent[]> {
   const all: SessionEvent[] = [];
@@ -11,19 +11,28 @@ async function collect(events: AsyncIterable<SessionEvent>): Promise<SessionEven
 }
 
 function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
+  const getSessionMessages = vi.fn().mockResolvedValue([]) as unknown as ClaudeGetSessionMessagesFn;
   const capture: {
     options?: Options;
+    queryCalls: Parameters<ClaudeQueryFn>[0][];
+    getSessionMessages: ClaudeGetSessionMessagesFn;
+    initializationResult: ReturnType<typeof vi.fn>;
     applyFlagSettings: ReturnType<typeof vi.fn>;
     setModel: ReturnType<typeof vi.fn>;
   } = {
+    queryCalls: [],
+    getSessionMessages,
+    initializationResult: vi.fn(() => Promise.resolve({})),
     applyFlagSettings: vi.fn(() => Promise.resolve()),
     setModel: vi.fn(() => Promise.resolve()),
   };
   const query: ClaudeQueryFn = (params) => {
+    capture.queryCalls.push(params);
     capture.options = params.options ?? {};
     return Object.assign(script(capture.options), {
       interrupt: vi.fn(),
       setPermissionMode: vi.fn(),
+      initializationResult: capture.initializationResult,
       applyFlagSettings: capture.applyFlagSettings,
       supportedModels: vi.fn(() =>
         Promise.resolve([{ value: 'sonnet', displayName: 'Sonnet', description: 'Fast' }]),
@@ -32,7 +41,11 @@ function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
       close: vi.fn(),
     }) as unknown as Query;
   };
-  const adapter = createClaudeCodeAdapter({ query, findExecutable: () => 'C:\\bin\\claude.exe' });
+  const adapter = createClaudeCodeAdapter({
+    query,
+    getSessionMessages,
+    findExecutable: () => 'C:\\bin\\claude.exe',
+  });
   return { adapter, capture };
 }
 
@@ -52,6 +65,158 @@ describe('ClaudeCodeSession', () => {
       allowDangerouslySkipPermissions: true,
       resume: 'abc',
     });
+  });
+
+  it('emits native history on resume without submitting another prompt', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    vi.mocked(capture.getSessionMessages).mockResolvedValue([
+      {
+        type: 'user',
+        uuid: 'user-1',
+        session_id: 'abc',
+        message: { content: [{ type: 'text', text: 'Question' }] },
+        parent_tool_use_id: null,
+        parent_agent_id: null,
+      },
+      {
+        type: 'assistant',
+        uuid: 'assistant-1',
+        session_id: 'abc',
+        message: {
+          content: [
+            { type: 'text', text: "I'll check" },
+            { type: 'tool_use', id: 'tool-1', name: 'Bash', input: { command: 'pwd' } },
+          ],
+        },
+        parent_tool_use_id: null,
+        parent_agent_id: null,
+      },
+      {
+        type: 'user',
+        uuid: 'tool-result-1',
+        session_id: 'abc',
+        message: {
+          content: [
+            {
+              type: 'tool_result',
+              tool_use_id: 'tool-1',
+              content: [{ type: 'text', text: 'Permission denied' }],
+              is_error: true,
+            },
+            {
+              type: 'tool_result',
+              tool_use_id: 'missing-tool',
+              content: [{ type: 'text', text: 'Unmatched output' }],
+            },
+          ],
+        },
+        parent_tool_use_id: null,
+        parent_agent_id: null,
+      },
+      {
+        type: 'assistant',
+        uuid: 'assistant-2',
+        session_id: 'abc',
+        message: { content: [{ type: 'text', text: 'The command was denied.' }] },
+        parent_tool_use_id: null,
+        parent_agent_id: null,
+      },
+      {
+        type: 'assistant',
+        uuid: 'subagent-1',
+        session_id: 'abc',
+        message: { content: [{ type: 'text', text: 'Nested answer' }] },
+        parent_tool_use_id: 'tool-1',
+        parent_agent_id: null,
+      },
+    ]);
+    const session = await adapter.startSession({ cwd: 'C:\\p', resumeSessionId: 'abc' });
+
+    await expect(collect(session.events())).resolves.toEqual([
+      {
+        type: 'history',
+        messages: [
+          { id: 'user-1', role: 'user', text: 'Question' },
+          { id: 'assistant-1', role: 'assistant', text: "I'll check" },
+          {
+            id: 'tool-1',
+            role: 'tool',
+            name: 'Bash',
+            input: { command: 'pwd' },
+            output: 'Permission denied',
+            isError: true,
+          },
+          { id: 'assistant-2', role: 'assistant', text: 'The command was denied.' },
+        ],
+      },
+    ]);
+    expect(capture.getSessionMessages).toHaveBeenCalledWith('abc', { dir: 'C:\\p' });
+    expect(capture.initializationResult).toHaveBeenCalledOnce();
+    expect(capture.initializationResult.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(capture.getSessionMessages).mock.invocationCallOrder[0] ?? Infinity,
+    );
+    expect(capture.queryCalls).toHaveLength(1);
+    const prompt = capture.queryCalls[0]?.prompt;
+    expect(typeof prompt).toBe('object');
+    if (!prompt || typeof prompt === 'string') throw new Error('Expected streaming input.');
+    session.close();
+    await expect(prompt[Symbol.asyncIterator]().next()).resolves.toMatchObject({ done: true });
+  });
+
+  it('does not read history for a new session', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    const session = await adapter.startSession({ cwd: 'C:\\p' });
+    await collect(session.events());
+    expect(capture.getSessionMessages).not.toHaveBeenCalled();
+  });
+
+  it('reports history read failures without emitting history', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    vi.mocked(capture.getSessionMessages).mockRejectedValue(new Error('history unavailable'));
+    const session = await adapter.startSession({ cwd: 'C:\\p', resumeSessionId: 'abc' });
+
+    await expect(collect(session.events())).resolves.toEqual([
+      { type: 'error', message: 'history unavailable' },
+    ]);
+  });
+
+  it('uses the global session lookup when the resumed project directory moved', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    vi.mocked(capture.getSessionMessages)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        {
+          type: 'assistant',
+          uuid: 'assistant-1',
+          session_id: 'abc',
+          message: { content: [{ type: 'text', text: 'Recovered answer' }] },
+          parent_tool_use_id: null,
+          parent_agent_id: null,
+        },
+      ]);
+    const session = await adapter.startSession({ cwd: 'C:\\old-project', resumeSessionId: 'abc' });
+
+    await expect(collect(session.events())).resolves.toEqual([
+      {
+        type: 'history',
+        messages: [{ id: 'assistant-1', role: 'assistant', text: 'Recovered answer' }],
+      },
+    ]);
+    expect(capture.getSessionMessages).toHaveBeenNthCalledWith(1, 'abc', {
+      dir: 'C:\\old-project',
+    });
+    expect(capture.getSessionMessages).toHaveBeenNthCalledWith(2, 'abc');
+  });
+
+  it('does not emit history or query transcript when SDK initialization fails', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    vi.mocked(capture.initializationResult).mockRejectedValue(new Error('CLI startup failed'));
+    const session = await adapter.startSession({ cwd: 'C:\\p', resumeSessionId: 'abc' });
+
+    await expect(collect(session.events())).resolves.toEqual([
+      { type: 'error', message: 'CLI startup failed' },
+    ]);
+    expect(capture.getSessionMessages).not.toHaveBeenCalled();
   });
 
   it('applies a known effort level to the session and rejects unknown ones', async () => {
