@@ -163,6 +163,8 @@
     "branchName": "Nome da branch",
     "create": "Criar",
     "remove": "Remover",
+    "openSession": "Abrir sessão",
+    "openSessionIn": "Abrir uma sessão em {{path}}",
     "removeWorktree": "Remover worktree {{path}}",
     "removeDirty": "{{path}} tem arquivos não commitados. Removê-la os apaga.",
     "keep": "Manter",
