@@ -2,6 +2,8 @@ import {
   PLUGIN_API_VERSION,
   PluginMethod,
   PluginNotification,
+  PROJECT_BRANCH_MAX,
+  PROJECT_FOLDER_MAX,
   RpcError,
   STATUS_ICONS,
   STATUS_ITEMS_PER_PLUGIN_MAX,
@@ -13,6 +15,7 @@ import {
   type PluginInfo,
   type PluginInitParams,
   type PluginListResult,
+  type PluginProject,
   type PluginStatusItem,
   type RpcRequest,
   type RpcResponse,
@@ -44,6 +47,7 @@ interface Running {
 export class PluginRuntime {
   private readonly running = new Map<string, Running>();
   private readonly failed = new Set<string>();
+  private project: PluginProject = { folder: null, branch: null };
 
   constructor(
     private readonly plugins: PluginService,
@@ -129,6 +133,22 @@ export class PluginRuntime {
     run.process.postMessage(notification(PluginNotification.StatusBarClick, { id: itemId }));
   }
 
+  /** Remembers the folder and branch the user is looking at and tells every running plugin. */
+  setProject(folder: string | null, branch: string | null): void {
+    const clean = (v: unknown, max: number): string | null =>
+      typeof v === 'string' && v.length > 0 && v.length <= max ? v : null;
+    const next: PluginProject = {
+      folder: clean(folder, PROJECT_FOLDER_MAX),
+      branch: clean(branch, PROJECT_BRANCH_MAX),
+    };
+    if (next.folder === null) next.branch = null;
+    if (next.folder === this.project.folder && next.branch === this.project.branch) return;
+    this.project = next;
+    for (const run of this.running.values()) {
+      run.process.postMessage(notification(PluginNotification.Project, next));
+    }
+  }
+
   /** Stops every plugin; call when the app quits. */
   stopAll(): void {
     for (const id of [...this.running.keys()]) this.stop(id, false);
@@ -167,6 +187,7 @@ export class PluginRuntime {
       apiVersion: PLUGIN_API_VERSION,
       lunaVersion: this.lunaVersion,
       dataDir: launch.dataDir,
+      project: this.project,
     };
     process.postMessage(notification(PluginNotification.Init, init));
     this.onChange();

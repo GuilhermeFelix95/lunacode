@@ -8,6 +8,7 @@ export const PluginNotification = {
   Init: 'luna.init',
   StatusBarClick: 'statusBar.click',
   CommandRun: 'command.run',
+  Project: 'luna.project',
 } as const;
 
 /** Plugin -> host methods. */
@@ -16,11 +17,18 @@ export const PluginMethod = {
   StatusBarRemove: 'statusBar.remove',
 } as const;
 
+/** The folder and branch of the session the user is looking at; null when there is none. */
+export interface PluginProject {
+  folder: string | null;
+  branch: string | null;
+}
+
 export interface PluginInitParams {
   apiVersion: number;
   lunaVersion: string;
   /** Folder the plugin may use for its own saved data. */
   dataDir: string;
+  project: PluginProject;
 }
 
 export interface StatusBarSetParams {
@@ -80,6 +88,8 @@ export type RpcResponse =
 /** URL scheme that serves a plugin's own theme files (CSS, images, fonts) to the renderer. */
 export const PLUGIN_ASSET_SCHEME = 'luna-plugin';
 
+export const PROJECT_FOLDER_MAX = 1024;
+export const PROJECT_BRANCH_MAX = 256;
 export const STATUS_ITEM_ID_MAX = 64;
 export const STATUS_TEXT_MAX = 80;
 export const STATUS_TOOLTIP_MAX = 200;

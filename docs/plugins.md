@@ -96,7 +96,7 @@ const show = () =>
   send('statusBar.set', { id: 'count', text: `Runs · ${n}`, icon: 'rocket', clickable: true });
 
 process.parentPort.on('message', ({ data }) => {
-  if (data.method === 'luna.init') show(); // data.params: { apiVersion, lunaVersion, dataDir }
+  if (data.method === 'luna.init') show(); // data.params: { apiVersion, lunaVersion, dataDir, project }
   if (data.method === 'statusBar.click' && data.params.id === 'count') {
     n += 1;
     show();
@@ -109,6 +109,14 @@ Limits: `text` 1 to 80 characters, `tooltip` up to 200, item `id` up to 64, **8 
 Wait for `luna.init` before sending. `dataDir` is a folder that survives updates; keep your plugin's state there (`fs.writeFileSync(path.join(dataDir, 'state.json'), …)`), never inside the plugin folder, which Luna replaces on update.
 
 The complete example is [`examples/plugins/hello-status`](../examples/plugins/hello-status).
+
+### Knowing the project
+
+`luna.init` carries `project: { folder, branch }`: the folder and Git branch of the session the user is looking at (`null` when there is none, or no branch). When the user switches session or branch, Luna sends `{ method: 'luna.project', params: { folder, branch } }` (a notification) with the new values. That is all a plugin learns about the user's work: never prompts, CLI output or files.
+
+```js
+if (data.method === 'luna.project') show(data.params.branch ?? 'no branch');
+```
 
 ## 3. A command and a shortcut
 

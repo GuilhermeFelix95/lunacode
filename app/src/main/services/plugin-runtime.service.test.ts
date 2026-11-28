@@ -94,7 +94,36 @@ describe('PluginRuntime', () => {
     expect(procs).toHaveLength(1);
     expect(procs[0]?.sent[0]).toMatchObject({
       method: 'luna.init',
-      params: { apiVersion: 1, lunaVersion: '1.2.3', dataDir: '/d/a' },
+      params: {
+        apiVersion: 1,
+        lunaVersion: '1.2.3',
+        dataDir: '/d/a',
+        project: { folder: null, branch: null },
+      },
+    });
+  });
+
+  it('tells running plugins about the project, once per change', async () => {
+    const { runtime, procs } = setup([launch('a')]);
+    await runtime.startAll();
+    runtime.setProject('/work/app', 'main');
+    runtime.setProject('/work/app', 'main');
+    runtime.setProject('/work/app', 'dev');
+    runtime.setProject(null, 'ignored');
+    const sent = procs[0]?.sent.filter((m) => (m as { method: string }).method === 'luna.project');
+    expect(sent?.map((m) => (m as { params: unknown }).params)).toEqual([
+      { folder: '/work/app', branch: 'main' },
+      { folder: '/work/app', branch: 'dev' },
+      { folder: null, branch: null },
+    ]);
+  });
+
+  it('sends the current project in luna.init to a plugin that starts later', async () => {
+    const { runtime, procs } = setup([launch('a')]);
+    runtime.setProject('/work/app', 'main');
+    await runtime.startAll();
+    expect(procs[0]?.sent[0]).toMatchObject({
+      params: { project: { folder: '/work/app', branch: 'main' } },
     });
   });
 

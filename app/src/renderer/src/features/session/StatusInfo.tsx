@@ -1,4 +1,7 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { luna } from '../../ipc/luna';
+import { ProjectReporter } from '../plugins/ProjectReporter';
 import { PluginStatusItems } from '../plugins/PluginStatusItems';
 import { AppInfoBadge } from '../app-info/AppInfoBadge';
 import { useClis } from '../cli/use-clis';
@@ -14,6 +17,11 @@ export function StatusInfo() {
   const sessions = useSessionStore((s) => s.sessions);
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
 
+  const hasActive = active !== undefined;
+  useEffect(() => {
+    if (!hasActive) void luna.plugins.setProject(null, null);
+  }, [hasActive]);
+
   const all = Object.values(sessions);
   const needsYou = all.filter((s) => deriveSessionStatus(s) === 'needs-you').length;
   const cli = active ? data?.find((c) => c.id === active.cliId) : undefined;
@@ -21,6 +29,7 @@ export function StatusInfo() {
 
   return (
     <>
+      {active && <ProjectReporter cwd={active.cwd} />}
       {cli && <span>{cli.displayName}</span>}
       {mode && (
         <span>
