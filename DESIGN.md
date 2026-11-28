@@ -39,7 +39,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - One outline icon set (Lucide, assumed).
 - Minimal motion: short transitions only; respect `prefers-reduced-motion`.
 - Layout: sidebar of sessions grouped by project, each with its state; workspace with splittable panels.
-- Plugins: only extension points are reserved in the layout (sidebar panel, workspace tab, command palette entry, theme, status bar item). The plugin API is a separate design.
+- Plugins: only extension points are reserved in the layout (sidebar panel, workspace tab, command palette entry, theme, status bar item). The plugin API is specified in [docs/design/05-plugins.md](docs/design/05-plugins.md).
 - Colours, spacing and type come only from CSS tokens in `app/src/renderer/src/styles/tokens.css`; components use CSS Modules.
 
 ## Decisions log
@@ -64,3 +64,4 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - The approved tokens are not yet applied to `app/src/renderer/src/styles/tokens.css`.
 - Is Lucide the icon set? (assumed)
 - Minimum window size of 960 px is assumed.
+- 2026-11-28 — Plugin API specified: Git repo installed per user by URL through the user's `git`, `plugin.json`, Node code in an isolated process with full user power and a trust warning, visual customisation through CSS/tokens/contributions only (no JS injected into the renderer), manual updates — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
