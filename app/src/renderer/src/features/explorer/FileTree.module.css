@@ -1,0 +1,102 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding-block: 3px;
+  padding-right: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: 400 13px/18px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-quick) var(--ease);
+}
+.row:hover {
+  background: var(--color-tint-hover-soft);
+}
+.row:active {
+  background: var(--color-tint-pressed);
+}
+.row[aria-selected='true'] {
+  background: var(--color-tint-selected);
+}
+.row[data-muted] {
+  color: var(--color-text-placeholder);
+}
+.row svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+.row[aria-expanded='true'] .chevron {
+  transform: rotate(90deg);
+}
+.chevron {
+  transition: transform var(--motion-quick) var(--ease);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-2);
+}
+.skeleton span {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-2);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-6) var(--space-3);
+  color: var(--color-text-muted);
+  font: 400 12.5px/18px var(--font-sans);
+  text-align: center;
+}
+.empty b {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+  background: var(--color-danger-bg);
+  font: 400 12.5px/18px var(--font-sans);
+}
+.error b {
+  font-weight: 500;
+}
+
+.more {
+  margin: 0;
+  padding: 6px var(--space-3);
+  border-top: 1px solid var(--color-divider);
+  color: var(--color-text-muted);
+  font: 400 12px/18px var(--font-sans);
+}

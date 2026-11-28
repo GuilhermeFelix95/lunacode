@@ -1,10 +1,10 @@
 .root {
   display: grid;
-  grid-template-columns: 264px 1fr;
+  grid-template-columns: 264px 1fr auto;
   grid-template-rows: 1fr 24px;
   grid-template-areas:
-    'sidebar workspace'
-    'status status';
+    'sidebar workspace panel'
+    'status status status';
   height: 100%;
   background: var(--color-bg);
   color: var(--color-text);
