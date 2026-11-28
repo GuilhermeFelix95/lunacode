@@ -56,6 +56,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - 2026-11-28 — Screen 3 approved as option A (editor as a tab beside the conversation, file tree in a 300px side panel with Files | Changes | Git); built with file IPC and Monaco, deviations listed — see [docs/design/03-explorer-editor.md](docs/design/03-explorer-editor.md).
 - 2026-11-28 — Screen 4 approved as option A (Changes and Git tabs; the diff opens as a tab; a folder without git offers git init); built on the user's own git with no network or credentials — see [docs/design/04-git.md](docs/design/04-git.md).
 - 2026-11-28 — New sessions start in Luna's own empty folder (`Documents/Luna Workspace`, created on first use) so no dialog is needed; "Open project…" in the sidebar picks another folder. `Documents/Luna` was avoided because it can already hold a user project.
+- 2026-11-28 — Plugin API specified: Git repo installed per user by URL through the user's `git`, `plugin.json`, Node code in an isolated process with full user power and a trust warning, visual customisation through CSS/tokens/contributions only (no JS injected into the renderer), manual updates — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
 
 ## Open questions
 
@@ -64,4 +65,3 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - The approved tokens are not yet applied to `app/src/renderer/src/styles/tokens.css`.
 - Is Lucide the icon set? (assumed)
 - Minimum window size of 960 px is assumed.
-- 2026-11-28 — Plugin API specified: Git repo installed per user by URL through the user's `git`, `plugin.json`, Node code in an isolated process with full user power and a trust warning, visual customisation through CSS/tokens/contributions only (no JS injected into the renderer), manual updates — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
