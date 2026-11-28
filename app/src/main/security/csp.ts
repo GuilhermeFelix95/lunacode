@@ -19,6 +19,7 @@ export function buildCsp({ isDev }: { isDev: boolean }): string {
       ];
   return [
     ...directives,
+    `frame-src ${PLUGIN}`,
     "worker-src 'self' blob:",
     `font-src 'self' data: ${PLUGIN}`,
     `img-src 'self' data: ${PLUGIN}`,

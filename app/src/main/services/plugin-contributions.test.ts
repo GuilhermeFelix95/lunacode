@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { assetUrl, isRelativeInside, parseCommands, parseThemes } from './plugin-contributions';
+import {
+  assetUrl,
+  isRelativeInside,
+  panelFile,
+  parseCommands,
+  parsePanels,
+  parseThemes,
+} from './plugin-contributions';
 
 describe('isRelativeInside', () => {
   it('accepts relative paths and rejects escapes', () => {
@@ -78,5 +85,45 @@ describe('parseCommands', () => {
     const list = keys.map((k, i) => ({ id: 'c' + i, title: 'T', keybinding: k }));
     const got = parseCommands('p', { commands: list }).map((x) => x.keybinding);
     expect(got).toEqual(['Ctrl+Alt+R', 'Ctrl+Alt+Shift+7', 'Ctrl+Alt+F5', null, null, null, null]);
+  });
+});
+
+describe('parsePanels', () => {
+  const panel = (over: object = {}) => ({
+    id: 'main',
+    title: 'Main',
+    html: 'ui/panel.html',
+    ...over,
+  });
+  const parse = (panels: unknown) => parsePanels('p', { panels });
+
+  it('keeps a valid panel and builds its URL', () => {
+    expect(parse([panel()])).toEqual([
+      { pluginId: 'p', id: 'main', title: 'Main', url: 'luna-plugin://p/ui/panel.html' },
+    ]);
+  });
+
+  it('drops entries with bad ids, titles, duplicates or pages', () => {
+    const bad = [
+      panel({ id: 'a b' }),
+      panel({ title: ' ' }),
+      panel({ html: '../x.html' }),
+      panel({ html: '/abs/x.html' }),
+      panel({ html: 'x.js' }),
+      panel({ html: 5 }),
+      'text',
+    ];
+    expect(parse(bad)).toEqual([]);
+    expect(parse([panel(), panel({ html: 'other.html' })])).toHaveLength(1);
+    expect(parse('nope')).toEqual([]);
+  });
+});
+
+describe('panelFile', () => {
+  it('normalises separators and rejects non-HTML or escaping paths', () => {
+    expect(panelFile('a\\b.html')).toBe('a/b.html');
+    expect(panelFile('./p.htm')).toBe('p.htm');
+    expect(panelFile('p.css')).toBeNull();
+    expect(panelFile('../p.html')).toBeNull();
   });
 });

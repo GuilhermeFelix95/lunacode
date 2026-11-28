@@ -23,7 +23,7 @@ Luna is open source, so anyone can customise it. A plugin adds themes, backgroun
 | `minLunaVersion` | yes      | Luna refuses to enable it on an older app.             |
 | `description`    | no       |                                                        |
 | `main`           | no       | Node entry file; omit for a plugin of CSS and assets.  |
-| `contributes`    | no       | `themes`, `statusBarItems`, `commands` (see below).    |
+| `contributes`    | no       | `themes`, `commands`, `panels` (see below).            |
 
 ## What a plugin can contribute (v1)
 
@@ -31,7 +31,7 @@ Luna is open source, so anyone can customise it. A plugin adds themes, backgroun
 - **Status bar items** (right side): text, icon, optional click action.
 - **Commands** for the command palette: id, title, handler in the plugin's code.
 
-Side panels and workspace tabs stay reserved in the layout and are not part of v1.
+- **Side panel tabs.** A plugin ships an HTML page; Luna shows it as a tab next to Files, Changes and Git, in an isolated frame (see below). Workspace tabs are not part of v1.
 
 ## How plugin code runs
 
@@ -83,6 +83,9 @@ JSON-RPC 2.0 objects sent with `postMessage`; the plugin uses `process.parentPor
 | Luna to plugin | `statusBar.click` {id} (notification)                   | Only for items with `clickable: true`.                                     |
 | Luna to plugin | `command.run` {id} (notification)                       | Only for commands the manifest declares, and only while the plugin runs.   |
 
+| Luna to plugin | `panel.message` {panelId, data} (notification) | A panel sent a message. Only for panels the manifest declares. |
+| Plugin to Luna | `panel.post` {panelId, data} | Delivers `data` to the panel. JSON, up to 64 KB as text. |
+
 Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (invalid params). A plugin whose process ends without Luna stopping it is shown as failed; turning it off and on starts it again.
 
 ## Themes and commands (manifest `contributes`)
@@ -107,7 +110,8 @@ Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (i
 - **Commands** appear in the Ctrl+K palette while the plugin runs. Choosing one sends `command.run` to the plugin. An optional `keybinding` (`Ctrl+Alt+R`, `Ctrl+Alt+Shift+7`, `Ctrl+Alt+F5`) runs it from anywhere; Ctrl+Alt is required so Luna's own keys stay free, and an invalid key is ignored. If two plugins claim a key, the first wins.
 - **Status bar icons:** `icon` in `statusBar.set` must be one of the names in `STATUS_ICONS` (`shared/src/plugin-protocol.ts`, lucide names such as `rocket`); anything else is an invalid-params error. Plugins cannot load their own images there.
 - Invalid entries are dropped, not fatal. At most 20 themes and 20 commands per plugin; labels up to 60 characters.
-- **Serving files:** the renderer loads plugin files through `luna-plugin://<plugin-id>/<path>`, handled by the main process. Only enabled plugins, only `.css`, images and fonts, and only inside the plugin folder (`..` and symlinks that leave it are refused). Plugin code, `plugin.json` and data are never served, and the renderer cannot `fetch` these URLs.
+- **Serving files:** the renderer loads plugin files through `luna-plugin://<plugin-id>/<path>`, handled by the main process. Only enabled plugins, only `.css`, images and fonts (and the declared panel pages), and only inside the plugin folder (`..` and symlinks that leave it are refused). Plugin code, `plugin.json` and data are never served, and the renderer cannot `fetch` these URLs.
+- **Panels** (`contributes.panels`: `{ id, title, html }`): `html` is a relative `.html` file. Luna adds one tab per panel to the side panel and loads the page in an `<iframe sandbox="allow-scripts">` (no `allow-same-origin`), so the page has an opaque origin and cannot touch `window.luna`, the app DOM, cookies or storage. The page is served with a policy that allows only inline script and style plus the plugin's own CSS, images and fonts, with no network, forms or nested frames. Only the declared HTML file is served as a page; `.js` files are still never served, so scripts are inline. The page talks to its plugin with `parent.postMessage(data, '*')`; Luna relays it as `panel.message`, and the plugin answers with `panel.post`, which Luna delivers to the page's `message` event. Luna accepts messages only from that frame and only for declared panels. The tab shows for every active plugin, but messages flow only while the plugin runs.
 - A theme CSS file can restyle the whole interface. This is covered by the trust warning: install only plugins you trust.
 
 ## Open

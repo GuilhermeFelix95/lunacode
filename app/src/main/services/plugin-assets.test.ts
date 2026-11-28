@@ -31,6 +31,19 @@ describe('resolvePluginAsset', () => {
     expect(await resolvePluginAsset(root, 'not a url', active)).toBeNull();
   });
 
+  it('serves an HTML page only when it is a declared panel', async () => {
+    await writeFile(join(root, 'p', 'panel.html'), '<p>hi</p>');
+    await writeFile(join(root, 'p', 'other.html'), '<p>no</p>');
+    const isPanel = async (id: string, path: string) => id === 'p' && path === 'panel.html';
+    const url = 'luna-plugin://p/';
+    const ok = await resolvePluginAsset(root, url + 'panel.html', active, isPanel);
+    expect(ok).toMatchObject({ contentType: 'text/html', panel: true });
+    expect(await resolvePluginAsset(root, url + 'other.html', active, isPanel)).toBeNull();
+    expect(await resolvePluginAsset(root, url + 'panel.html', active)).toBeNull();
+    const css = await resolvePluginAsset(root, url + 'themes/a.css', active, isPanel);
+    expect(css?.panel).toBe(false);
+  });
+
   it('refuses path traversal', async () => {
     expect(await resolvePluginAsset(root, 'luna-plugin://p/%2e%2e/secret.css', active)).toBeNull();
     expect(

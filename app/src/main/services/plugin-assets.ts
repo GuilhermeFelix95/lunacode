@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import { extname, join, sep } from 'node:path';
 import { PLUGIN_ASSET_SCHEME } from '@luna/shared';
 
-/** Only what a theme needs. Code and data files are never served. */
+/** Only what a theme needs. Code and data files are never served; HTML only as a declared panel. */
 export const ASSET_TYPES: Record<string, string> = {
   '.css': 'text/css',
   '.png': 'image/png',
@@ -21,6 +21,8 @@ export const ASSET_TYPES: Record<string, string> = {
 export interface ResolvedAsset {
   file: string;
   contentType: string;
+  /** True for a declared panel page, which gets its own, stricter policy. */
+  panel: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ export async function resolvePluginAsset(
   pluginsDir: string,
   url: string,
   isActive: (id: string) => Promise<boolean>,
+  isPanelFile: (id: string, relativePath: string) => Promise<boolean> = async () => false,
 ): Promise<ResolvedAsset | null> {
   let parsed: URL;
   try {
@@ -40,7 +43,9 @@ export async function resolvePluginAsset(
   }
   if (parsed.protocol !== `${PLUGIN_ASSET_SCHEME}:`) return null;
   const id = parsed.hostname;
-  const contentType = ASSET_TYPES[extname(parsed.pathname).toLowerCase()];
+  const extension = extname(parsed.pathname).toLowerCase();
+  const isPage = extension === '.html' || extension === '.htm';
+  const contentType = isPage ? 'text/html' : ASSET_TYPES[extension];
   if (!id || !contentType || id.startsWith('.')) return null;
   let relative: string;
   try {
@@ -52,12 +57,13 @@ export async function resolvePluginAsset(
     return null;
   }
   if (!(await isActive(id))) return null;
+  if (isPage && !(await isPanelFile(id, relative))) return null;
   try {
     const base = await fs.realpath(join(pluginsDir, id));
     const file = await fs.realpath(join(base, relative));
     if (!file.startsWith(base + sep)) return null;
     if (!(await fs.stat(file)).isFile()) return null;
-    return { file, contentType };
+    return { file, contentType, panel: isPage };
   } catch {
     return null;
   }

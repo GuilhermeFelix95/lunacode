@@ -9,12 +9,14 @@ export const PluginNotification = {
   StatusBarClick: 'statusBar.click',
   CommandRun: 'command.run',
   Project: 'luna.project',
+  PanelMessage: 'panel.message',
 } as const;
 
 /** Plugin -> host methods. */
 export const PluginMethod = {
   StatusBarSet: 'statusBar.set',
   StatusBarRemove: 'statusBar.remove',
+  PanelPost: 'panel.post',
 } as const;
 
 /** The folder and branch of the session the user is looking at; null when there is none. */
@@ -88,6 +90,8 @@ export type RpcResponse =
 /** URL scheme that serves a plugin's own theme files (CSS, images, fonts) to the renderer. */
 export const PLUGIN_ASSET_SCHEME = 'luna-plugin';
 
+/** Largest message, as JSON text, between a plugin and its panel. */
+export const PANEL_MESSAGE_MAX = 64 * 1024;
 export const PROJECT_FOLDER_MAX = 1024;
 export const PROJECT_BRANCH_MAX = 256;
 export const STATUS_ITEM_ID_MAX = 64;

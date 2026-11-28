@@ -15,6 +15,7 @@
   padding: 2px;
   border-radius: var(--radius-md);
   background: var(--color-fill-2);
+  flex-wrap: wrap;
 }
 .seg button {
   flex: 1;
@@ -40,4 +41,9 @@
   min-height: 0;
   overflow: auto;
   padding: 0 var(--space-2) var(--space-2);
+}
+
+.panel {
+  flex: 1;
+  min-height: 0;
 }
