@@ -167,7 +167,7 @@ if (data.method === 'panel.message') {
 }
 ```
 
-Messages are JSON, up to 64 KB as text. `id` and `title` follow the same limits as commands (up to 20 panels). The page does not get Luna's colours: style it yourself (it sits on the side panel background). Complete example: [`examples/plugins/hello-panel`](../examples/plugins/hello-panel).
+Messages are JSON, up to 64 KB as text. `id` and `title` follow the same limits as commands (up to 20 panels). Luna also sends the page `{ type: 'luna.theme', scheme: 'light' | 'dark', tokens }` on load and each time the theme changes (including a plugin theme). `tokens` holds the current values of `--color-bg`, `--color-surface`, `--color-fill-1`, `--color-fill-2`, `--color-text`, `--color-text-muted`, `--color-border`, `--color-divider`, `--color-primary`, `--color-on-primary`, `--color-accent`, `--color-danger`, `--color-success`, `--color-warn`, `--radius-sm`, `--radius-md`, `--font-sans` and `--font-mono`. Set them on `document.documentElement.style` and use `var(--color-text)` in your CSS. Until the first message arrives, use your own defaults. Complete example: [`examples/plugins/hello-panel`](../examples/plugins/hello-panel).
 
 ## 5. Try it on your machine
 
