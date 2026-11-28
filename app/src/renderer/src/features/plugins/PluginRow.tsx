@@ -17,7 +17,7 @@ export function PluginRow({ plugin }: { plugin: PluginInfo }) {
   const [error, setError] = useState<PluginErrorCode | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [deleteData, setDeleteData] = useState(false);
-  const on = plugin.state === 'enabled';
+  const on = plugin.state === 'enabled' || plugin.state === 'failed';
 
   async function run(
     kind: Exclude<Busy, null>,
@@ -81,6 +81,7 @@ export function PluginRow({ plugin }: { plugin: PluginInfo }) {
           {t('plugins.needsNewer', { version: plugin.minLunaVersion })}
         </span>
       )}
+      {plugin.state === 'failed' && <span className={styles.hint}>{t('plugins.failedHint')}</span>}
       {error && (
         <p className={styles.error} role="alert">
           {t(`plugins.errors.${error}`)}

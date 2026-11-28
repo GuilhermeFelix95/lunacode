@@ -1,6 +1,6 @@
-# 05 · Plugins (spec, not built)
+# 05 · Plugins
 
-Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Nothing here is implemented yet.
+Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Implemented so far: install, update, uninstall, the Plugins screen and the runtime with status bar items. Themes and commands are next.
 
 Luna is open source, so anyone can customise it. A plugin adds themes, backgrounds, status bar items and commands. Installing one affects only the user who installed it.
 
@@ -71,11 +71,24 @@ Approved as **option A**: Settings opens as a tab beside the conversation, and P
 - Install errors: `git` not in the PATH, clone failed, invalid manifest, API too new, already installed.
 - Plugin: enabled, disabled, needs a newer Luna (stays off), failed (short reason; Luna and other plugins keep running), updating, update failed (installed version unchanged), uninstall confirmation, switch on and off.
 
+## Message protocol (API version 1)
+
+JSON-RPC 2.0 objects sent with `postMessage`; the plugin uses `process.parentPort`. Types and limits live in `shared/src/plugin-protocol.ts`. A working example is in `examples/plugins/hello-status`.
+
+| Direction      | Message                                          | Notes                                                                      |
+| -------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
+| Luna to plugin | `luna.init` (notification)                       | `apiVersion`, `lunaVersion`, `dataDir`; sent once at start.                |
+| Plugin to Luna | `statusBar.set` {id, text, tooltip?, clickable?} | Text up to 80 chars, up to 8 items per plugin. Answers `null` or an error. |
+| Plugin to Luna | `statusBar.remove` {id}                          |                                                                            |
+| Luna to plugin | `statusBar.click` {id} (notification)            | Only for items with `clickable: true`.                                     |
+
+Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (invalid params). A plugin whose process ends without Luna stopping it is shown as failed; turning it off and on starts it again.
+
 ## Open
 
-- The exact message protocol and the published API package name.
-- Where Settings opens from (no Settings screen exists yet).
-- A theme-only plugin with no code could skip the Node process entirely.
+- The published API package name (for now the types are in `@luna/shared`).
+- Status bar icons, themes and commands (next PR).
+- A theme-only plugin with no code already skips the Node process (no `main`).
 
 ## Sources
 

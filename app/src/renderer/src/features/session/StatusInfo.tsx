@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { PluginStatusItems } from '../plugins/PluginStatusItems';
 import { AppInfoBadge } from '../app-info/AppInfoBadge';
 import { useClis } from '../cli/use-clis';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -29,6 +30,7 @@ export function StatusInfo() {
       <span className={styles.right}>
         <span>{t('status.sessions', { count: all.length })}</span>
         {needsYou > 0 && <span>{t('status.needsYou', { count: needsYou })}</span>}
+        <PluginStatusItems />
         <AppInfoBadge />
         <ThemeToggle />
       </span>

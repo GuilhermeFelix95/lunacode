@@ -169,6 +169,11 @@
 .pill[data-state='enabled'] {
   color: var(--color-success);
 }
+.pill[data-state='failed'] {
+  border-color: transparent;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
 .pill[data-state='needs-newer-luna'] {
   border-color: transparent;
   background: var(--color-warn-bg);
