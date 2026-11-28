@@ -200,6 +200,11 @@
   "plugins": {
     "title": "Plugins",
     "sourceLabel": "Plugin repository or folder",
+    "checkUpdates": "Check for updates",
+    "updateAvailable": "Update available",
+    "updateUnknown": "Could not check this source.",
+    "updatesFound": "{{count}} update(s) available.",
+    "upToDate": "Everything is up to date.",
     "chooseFolder": "Choose folder",
     "sourcePlaceholder": "github.com/owner/repository, owner/repository or a folder path",
     "refLabel": "Tag or commit",

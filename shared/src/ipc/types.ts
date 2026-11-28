@@ -184,5 +184,12 @@ export type PluginPrepareResult =
 export type PluginActionResult =
   { ok: true } | { ok: false; code: PluginErrorCode; message: string };
 
+/** `unknown` means the source could not be reached or read; nothing is claimed about it. */
+export type PluginUpdateStatus = 'available' | 'current' | 'unknown';
+
+export type PluginUpdatesResult =
+  | { ok: true; statuses: Record<string, PluginUpdateStatus> }
+  | { ok: false; code: PluginErrorCode; message: string };
+
 export type PluginListResult =
   { ok: true; plugins: PluginInfo[] } | { ok: false; code: PluginErrorCode; message: string };

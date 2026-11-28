@@ -23,6 +23,7 @@ export const IpcChannel = {
   PluginsCancel: 'plugins:cancel',
   PluginsSetEnabled: 'plugins:set-enabled',
   PluginsUpdate: 'plugins:update',
+  PluginsCheckUpdates: 'plugins:check-updates',
   PluginsUninstall: 'plugins:uninstall',
   PluginsStatusItems: 'plugins:status-items',
   PluginsStatusClick: 'plugins:status-click',
