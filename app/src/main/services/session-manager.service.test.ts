@@ -13,6 +13,8 @@ function fakeAdapter(events: SessionEvent[]) {
     interrupt: vi.fn(() => Promise.resolve()),
     setPermissionMode: vi.fn(() => Promise.resolve()),
     setEffort: vi.fn(() => Promise.resolve()),
+    listModels: vi.fn(() => Promise.resolve([])),
+    setModel: vi.fn(() => Promise.resolve()),
     close: vi.fn(),
   };
   const adapter: CliAdapter = {
@@ -23,6 +25,7 @@ function fakeAdapter(events: SessionEvent[]) {
       interrupt: true,
       switchPermissionMode: true,
       switchEffort: true,
+      switchModel: true,
       alwaysAllow: false,
     },
     permissionModes: [],

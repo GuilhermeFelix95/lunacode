@@ -92,6 +92,10 @@ describe('CodexSession', () => {
     session.send('third');
     await tick();
     expect(sent.at(-1)).toMatchObject({ method: 'turn/start', params: { effort: 'high' } });
+    await session.setModel('gpt-x');
+    session.send('fourth');
+    await tick();
+    expect(sent.at(-1)).toMatchObject({ method: 'turn/start', params: { model: 'gpt-x' } });
     session.close();
     expect(child.kill).toHaveBeenCalled();
   });

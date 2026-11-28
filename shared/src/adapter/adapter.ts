@@ -11,6 +11,8 @@ export interface AdapterCapabilities {
   alwaysAllow: boolean;
   /** True when the effort level can be changed during a session. */
   switchEffort: boolean;
+  /** True when the CLI lists its models and the model can be changed during a session. */
+  switchModel: boolean;
 }
 
 export interface CliAdapter {

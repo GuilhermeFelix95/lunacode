@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   CliSession,
+  ModelInfo,
   PermissionDecision,
   SessionEnvelope,
   StartSessionRequest,
@@ -42,6 +43,14 @@ export class SessionManager {
 
   setPermissionMode(localId: string, modeId: string): Promise<void> {
     return this.require(localId).setPermissionMode(modeId);
+  }
+
+  listModels(localId: string): Promise<ModelInfo[]> {
+    return this.require(localId).listModels();
+  }
+
+  setModel(localId: string, modelId: string): Promise<void> {
+    return this.require(localId).setModel(modelId);
   }
 
   setEffort(localId: string, effortId: string): Promise<void> {

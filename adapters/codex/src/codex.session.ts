@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
 import type {
   CliSession,
+  ModelInfo,
   PermissionDecision,
   SessionEvent,
   StartSessionOptions,
@@ -35,6 +36,7 @@ export class CodexSession implements CliSession {
   private readonly ready: Promise<void>;
   private permissionMode: string | undefined;
   private effort: string | undefined;
+  private model: string | undefined;
 
   constructor(
     executablePath: string,
@@ -77,6 +79,7 @@ export class CodexSession implements CliSession {
           input: [{ type: 'text', text, text_elements: [] }],
           ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
           ...(this.effort && { effort: this.effort }),
+          ...(this.model && { model: this.model }),
         }),
       )
       .catch(() => {
@@ -103,6 +106,29 @@ export class CodexSession implements CliSession {
       throw new Error('Unknown Codex approval policy.');
     if (this.turnId) throw new Error('Cannot change approval policy during an active turn.');
     this.permissionMode = modeId;
+  }
+
+  async listModels(): Promise<ModelInfo[]> {
+    await this.ready;
+    const result = await this.request('model/list', {});
+    const list = Array.isArray(result.data) ? result.data : [];
+    return list.flatMap((raw) => {
+      const m = object(raw);
+      if (m.hidden === true || typeof m.model !== 'string') return [];
+      const label = typeof m.displayName === 'string' ? m.displayName : m.model;
+      return [
+        {
+          id: m.model,
+          label,
+          ...(typeof m.description === 'string' && { description: m.description }),
+        },
+      ];
+    });
+  }
+
+  setModel(modelId: string): Promise<void> {
+    this.model = modelId;
+    return Promise.resolve();
   }
 
   setEffort(effortId: string): Promise<void> {
