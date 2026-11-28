@@ -20,6 +20,7 @@ export const IpcChannel = {
   GitInit: 'git:init',
   GitDiff: 'git:diff',
   PluginsList: 'plugins:list',
+  PluginsDrafts: 'plugins:drafts',
   PluginsPrepare: 'plugins:prepare',
   PluginsConfirm: 'plugins:confirm',
   PluginsCancel: 'plugins:cancel',

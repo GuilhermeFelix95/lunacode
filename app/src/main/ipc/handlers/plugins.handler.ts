@@ -8,6 +8,7 @@ export function registerPluginsHandlers(
   trusted: TrustedOrigins,
 ): void {
   handle(IpcChannel.PluginsList, trusted, () => pluginRuntime.list());
+  handle(IpcChannel.PluginsDrafts, trusted, () => plugins.drafts());
   handle(IpcChannel.PluginsPrepare, trusted, (r) => plugins.prepare(r.source, r.ref, r.opId));
   handle(IpcChannel.PluginsConfirm, trusted, (r) => pluginRuntime.confirm(r.stagingId));
   handle(IpcChannel.PluginsCancel, trusted, (r) => plugins.cancel(r));

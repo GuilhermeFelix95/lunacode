@@ -45,6 +45,7 @@ const api: LunaApi = {
   },
   plugins: {
     list: () => ipcRenderer.invoke(IpcChannel.PluginsList),
+    drafts: () => ipcRenderer.invoke(IpcChannel.PluginsDrafts),
     prepare: (source, ref, opId) =>
       ipcRenderer.invoke(IpcChannel.PluginsPrepare, { source, ref, opId }),
     confirm: (stagingId) => ipcRenderer.invoke(IpcChannel.PluginsConfirm, { stagingId }),
