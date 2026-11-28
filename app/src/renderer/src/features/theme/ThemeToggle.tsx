@@ -1,0 +1,25 @@
+import { useTranslation } from 'react-i18next';
+import type { ThemeMode } from './resolve-theme';
+import { useThemeStore } from './theme.store';
+import styles from './ThemeToggle.module.css';
+
+const MODES: ThemeMode[] = ['system', 'light', 'dark'];
+
+export function ThemeToggle() {
+  const { t } = useTranslation();
+  const mode = useThemeStore((s) => s.mode);
+  const setMode = useThemeStore((s) => s.setMode);
+
+  return (
+    <label className={styles.root}>
+      <span>{t('theme.label')}</span>
+      <select value={mode} onChange={(e) => setMode(e.target.value as ThemeMode)}>
+        {MODES.map((m) => (
+          <option key={m} value={m}>
+            {t(`theme.${m}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

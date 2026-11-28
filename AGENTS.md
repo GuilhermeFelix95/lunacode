@@ -16,6 +16,9 @@ Luna is an open source (Apache-2.0) ADE (Agentic Development Environment): a GUI
 
 - Electron + TypeScript, pnpm monorepo: `app` (Electron main/renderer), `adapters/<cli>` (one isolated adapter per CLI, same interface), `shared`.
 - Terminal: node-pty + xterm.js. Editor: Monaco.
+- `app/src/main`: `bootstrap.ts` is the composition root; `services/` hold logic (no Electron imports, testable), `ipc/handlers/` are thin and one file per feature, `security/` and `window/` isolate hardening and window creation.
+- `app/src/renderer/src`: `features/<name>/` (UI + hooks + store per feature), `components/` (shared UI, one folder per component with its CSS Module), `ipc/luna.ts` is the only access to `window.luna`.
+- New IPC channel = add it to `shared/src/ipc` (`channels.ts`, `contract.ts`), a handler in `main/ipc/handlers`, and the call in `preload`.
 - Adding a CLI = adding an adapter; do not special-case CLIs in `app`.
 
 ## Security
