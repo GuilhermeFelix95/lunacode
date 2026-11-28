@@ -52,6 +52,9 @@ const api: LunaApi = {
     statusItems: () => ipcRenderer.invoke(IpcChannel.PluginsStatusItems),
     statusClick: (pluginId, itemId) =>
       ipcRenderer.invoke(IpcChannel.PluginsStatusClick, { pluginId, itemId }),
+    contributions: () => ipcRenderer.invoke(IpcChannel.PluginsContributions),
+    runCommand: (pluginId, commandId) =>
+      ipcRenderer.invoke(IpcChannel.PluginsRunCommand, { pluginId, commandId }),
     onChanged: (listener) => {
       const wrapped = (): void => listener();
       ipcRenderer.on(IpcEvent.PluginsChanged, wrapped);

@@ -119,6 +119,27 @@ export type PluginErrorCode =
 /** `needs-newer-luna` stays off until Luna is updated; `failed` means its process stopped unexpectedly. */
 export type PluginState = 'enabled' | 'disabled' | 'needs-newer-luna' | 'failed';
 
+/** A theme a plugin contributes. `css` holds ready-to-load `luna-plugin://` URLs. */
+export interface PluginTheme {
+  pluginId: string;
+  id: string;
+  label: string;
+  css: string[];
+  tokens: { light: Record<string, string>; dark: Record<string, string> };
+}
+
+/** A command a running plugin offers to the command palette. */
+export interface PluginCommand {
+  pluginId: string;
+  id: string;
+  title: string;
+}
+
+export interface PluginContributions {
+  themes: PluginTheme[];
+  commands: PluginCommand[];
+}
+
 /** A status bar item a running plugin put on the right side of the status bar. */
 export interface PluginStatusItem {
   pluginId: string;

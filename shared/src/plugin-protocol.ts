@@ -7,6 +7,7 @@
 export const PluginNotification = {
   Init: 'luna.init',
   StatusBarClick: 'statusBar.click',
+  CommandRun: 'command.run',
 } as const;
 
 /** Plugin -> host methods. */
@@ -48,6 +49,9 @@ export interface RpcRequest {
 export type RpcResponse =
   | { jsonrpc: '2.0'; id: RpcId; result: null }
   | { jsonrpc: '2.0'; id: RpcId | null; error: { code: number; message: string } };
+
+/** URL scheme that serves a plugin's own theme files (CSS, images, fonts) to the renderer. */
+export const PLUGIN_ASSET_SCHEME = 'luna-plugin';
 
 export const STATUS_ITEM_ID_MAX = 64;
 export const STATUS_TEXT_MAX = 80;

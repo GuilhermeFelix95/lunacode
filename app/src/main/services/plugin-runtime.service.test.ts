@@ -61,6 +61,10 @@ function setup(launches: PluginLaunch[]) {
     setEnabled: vi.fn(async () => ({ ok: true as const })),
     update: vi.fn(async () => ({ ok: true as const })),
     uninstall: vi.fn(async () => ({ ok: true as const })),
+    contributions: vi.fn(async () => ({
+      themes: [],
+      commands: launches.map((l) => ({ pluginId: l.id, id: 'hi', title: 'Hi' })),
+    })),
   };
   const onChange = vi.fn();
   const runtime = new PluginRuntime(
@@ -177,6 +181,25 @@ describe('PluginRuntime', () => {
     await runtime.uninstall('a', false);
     expect(procs[0]?.killed).toBe(true);
     expect(runtime.statusItems()).toEqual([]);
+  });
+
+  it('runs only declared commands of running plugins', async () => {
+    const { runtime, procs } = setup([launch('a')]);
+    await runtime.startAll();
+    const before = procs[0]?.sent.length ?? 0;
+    await runtime.runCommand('a', 'unknown');
+    await runtime.runCommand('zzz', 'hi');
+    expect(procs[0]?.sent).toHaveLength(before);
+    await runtime.runCommand('a', 'hi');
+    expect(procs[0]?.sent.at(-1)).toMatchObject({ method: 'command.run', params: { id: 'hi' } });
+  });
+
+  it('lists commands only for plugins whose code is running', async () => {
+    const { runtime, procs } = setup([launch('a')]);
+    await runtime.startAll();
+    expect((await runtime.contributions()).commands).toHaveLength(1);
+    procs[0]?.crash();
+    expect((await runtime.contributions()).commands).toHaveLength(0);
   });
 
   it('marks the plugin failed when the process cannot be spawned', async () => {

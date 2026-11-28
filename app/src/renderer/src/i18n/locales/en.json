@@ -186,6 +186,17 @@
     "title": "Settings",
     "close": "Close settings"
   },
+  "appearance": {
+    "title": "Appearance",
+    "default": "Luna (default)",
+    "none": "Plugins can add more themes. Install one below."
+  },
+  "commands": {
+    "title": "Command palette",
+    "placeholder": "Type a command…",
+    "none": "No commands yet. Plugins can add commands.",
+    "noMatch": "No command matches."
+  },
   "plugins": {
     "title": "Plugins",
     "sourceLabel": "Plugin repository",

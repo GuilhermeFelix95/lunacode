@@ -19,6 +19,10 @@ function show() {
 
 process.parentPort.on('message', ({ data }) => {
   if (data.method === 'luna.init') show();
+  if (data.method === 'command.run' && data.params.id === 'reset') {
+    clicks = 0;
+    show();
+  }
   if (data.method === 'statusBar.click' && data.params.id === 'hello') {
     clicks += 1;
     show();

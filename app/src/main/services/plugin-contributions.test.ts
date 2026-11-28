@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { assetUrl, isRelativeInside, parseCommands, parseThemes } from './plugin-contributions';
+
+describe('isRelativeInside', () => {
+  it('accepts relative paths and rejects escapes', () => {
+    expect(isRelativeInside('themes/a.css')).toBe(true);
+    expect(isRelativeInside('../a.css')).toBe(false);
+    expect(isRelativeInside('a/../../b.css')).toBe(false);
+    expect(isRelativeInside('/etc/a.css')).toBe(false);
+    expect(isRelativeInside('C:\\a.css')).toBe(false);
+  });
+});
+
+describe('assetUrl', () => {
+  it('builds an encoded luna-plugin URL', () => {
+    expect(assetUrl('p', 'themes\\my file.css')).toBe('luna-plugin://p/themes/my%20file.css');
+  });
+});
+
+describe('parseThemes', () => {
+  const theme = {
+    id: 'night',
+    label: 'Night',
+    css: ['t/night.css', '../x.css', 'script.js'],
+    tokens: {
+      dark: {
+        '--color-bg': '#101010',
+        color: 'red',
+        '--bad': 'url(http://x)',
+        '--bad2': 'red; background: blue',
+        '--bad3': '/* x */',
+      },
+      light: { '--color-bg': '#fff' },
+    },
+  };
+
+  it('keeps valid tokens and css files only', () => {
+    const [t] = parseThemes('p', { themes: [theme] });
+    expect(t).toEqual({
+      pluginId: 'p',
+      id: 'night',
+      label: 'Night',
+      css: ['luna-plugin://p/t/night.css'],
+      tokens: { dark: { '--color-bg': '#101010' }, light: { '--color-bg': '#fff' } },
+    });
+  });
+
+  it('drops invalid and duplicate themes', () => {
+    const list = [theme, theme, { id: 'x' }, 'str', { id: 'bad id', label: 'L' }];
+    expect(parseThemes('p', { themes: list })).toHaveLength(1);
+    expect(parseThemes('p', {})).toEqual([]);
+  });
+});
+
+describe('parseCommands', () => {
+  it('keeps valid commands and drops the rest', () => {
+    const list = [
+      { id: 'hello', title: 'Say hello' },
+      { id: 'hello', title: 'Duplicate' },
+      { id: 'no-title' },
+      { id: 'long', title: 'x'.repeat(61) },
+    ];
+    expect(parseCommands('p', { commands: list })).toEqual([
+      { pluginId: 'p', id: 'hello', title: 'Say hello' },
+    ]);
+  });
+});

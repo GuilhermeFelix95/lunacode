@@ -8,6 +8,7 @@ import {
   STATUS_TEXT_MAX,
   STATUS_TOOLTIP_MAX,
   type PluginActionResult,
+  type PluginContributions,
   type PluginInfo,
   type PluginInitParams,
   type PluginListResult,
@@ -68,6 +69,7 @@ export class PluginRuntime {
   async confirm(stagingId: string): Promise<PluginActionResult> {
     const result = await this.plugins.confirm(stagingId);
     if (result.ok) {
+      this.onChange();
       for (const launch of await this.plugins.launches()) {
         if (!this.running.has(launch.id)) this.start(launch);
       }
@@ -93,7 +95,26 @@ export class PluginRuntime {
     this.stop(id);
     const result = await this.plugins.uninstall(id, deleteData);
     if (!result.ok) await this.restart(id);
+    else this.onChange();
     return result;
+  }
+
+  /** Themes of every active plugin; commands only from plugins whose code is running. */
+  async contributions(): Promise<PluginContributions> {
+    const all = await this.plugins.contributions();
+    return {
+      themes: all.themes,
+      commands: all.commands.filter((c) => this.running.has(c.pluginId)),
+    };
+  }
+
+  /** Asks the plugin to run one of the commands it declared. */
+  async runCommand(pluginId: string, commandId: string): Promise<void> {
+    const run = this.running.get(pluginId);
+    if (!run) return;
+    const declared = (await this.plugins.contributions()).commands;
+    if (!declared.some((c) => c.pluginId === pluginId && c.id === commandId)) return;
+    run.process.postMessage(notification(PluginNotification.CommandRun, { id: commandId }));
   }
 
   statusItems(): PluginStatusItem[] {

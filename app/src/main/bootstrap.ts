@@ -11,6 +11,7 @@ import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
 import { WorkspaceService } from './services/workspace.service';
 import { applyCsp } from './security/csp';
+import { handlePluginScheme, registerPluginScheme } from './security/plugin-protocol';
 import { createTrustedOrigins } from './security/trusted-origins';
 import { createMainWindow } from './window/create-main-window';
 
@@ -21,6 +22,7 @@ export async function bootstrap(): Promise<void> {
     return;
   }
 
+  registerPluginScheme();
   await app.whenReady();
 
   const isDev = !app.isPackaged;
@@ -43,6 +45,7 @@ export async function bootstrap(): Promise<void> {
   });
   app.on('before-quit', () => sessions.closeAll());
   const plugins = new PluginService(app.getPath('userData'), app.getVersion());
+  handlePluginScheme(plugins);
   const pluginRuntime = new PluginRuntime(
     plugins,
     (launch) => {
