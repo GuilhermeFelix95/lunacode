@@ -21,6 +21,7 @@ export class AdapterRegistry {
         displayName: adapter.displayName,
         capabilities: adapter.capabilities,
         permissionModes: adapter.permissionModes,
+        effortLevels: adapter.effortLevels,
         detection: await adapter.detect(),
       })),
     );

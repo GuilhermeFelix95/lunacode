@@ -8,6 +8,14 @@ import type {
   StartSessionOptions,
 } from '@luna/shared';
 
+/** Reasoning effort levels accepted by `turn/start` in the Codex app-server. */
+export const CODEX_EFFORT_LEVELS = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' },
+  { id: 'xhigh', label: 'Extra high' },
+] as const;
+
 type JsonObject = Record<string, unknown>;
 const object = (value: unknown): JsonObject =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as JsonObject) : {};
@@ -26,6 +34,7 @@ export class CodexSession implements CliSession {
   private closed = false;
   private readonly ready: Promise<void>;
   private permissionMode: string | undefined;
+  private effort: string | undefined;
 
   constructor(
     executablePath: string,
@@ -67,6 +76,7 @@ export class CodexSession implements CliSession {
           threadId: this.threadId,
           input: [{ type: 'text', text, text_elements: [] }],
           ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
+          ...(this.effort && { effort: this.effort }),
         }),
       )
       .catch(() => {
@@ -93,6 +103,13 @@ export class CodexSession implements CliSession {
       throw new Error('Unknown Codex approval policy.');
     if (this.turnId) throw new Error('Cannot change approval policy during an active turn.');
     this.permissionMode = modeId;
+  }
+
+  setEffort(effortId: string): Promise<void> {
+    if (!CODEX_EFFORT_LEVELS.some((level) => level.id === effortId))
+      return Promise.reject(new Error('Unknown Codex effort level.'));
+    this.effort = effortId;
+    return Promise.resolve();
   }
 
   close(): void {

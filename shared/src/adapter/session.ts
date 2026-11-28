@@ -18,5 +18,7 @@ export interface CliSession {
   /** Stops the current turn, keeping the session open. */
   interrupt(): Promise<void>;
   setPermissionMode(modeId: string): Promise<void>;
+  /** One of the ids from `CliAdapter.effortLevels`; applies from the next turn. */
+  setEffort(effortId: string): Promise<void>;
   close(): void;
 }

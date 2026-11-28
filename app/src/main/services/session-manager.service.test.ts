@@ -12,6 +12,7 @@ function fakeAdapter(events: SessionEvent[]) {
     respondToPermission: vi.fn(),
     interrupt: vi.fn(() => Promise.resolve()),
     setPermissionMode: vi.fn(() => Promise.resolve()),
+    setEffort: vi.fn(() => Promise.resolve()),
     close: vi.fn(),
   };
   const adapter: CliAdapter = {
@@ -21,9 +22,11 @@ function fakeAdapter(events: SessionEvent[]) {
       resumeSession: false,
       interrupt: true,
       switchPermissionMode: true,
+      switchEffort: true,
       alwaysAllow: false,
     },
     permissionModes: [],
+    effortLevels: [],
     detect: () => Promise.resolve({ status: 'not-installed' }),
     startSession: vi.fn(() => Promise.resolve(session)),
   };

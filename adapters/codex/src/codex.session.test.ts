@@ -87,6 +87,11 @@ describe('CodexSession', () => {
       method: 'turn/start',
       params: { approvalPolicy: 'never' },
     });
+    await expect(session.setEffort('high')).resolves.toBeUndefined();
+    await expect(session.setEffort('turbo')).rejects.toThrow();
+    session.send('third');
+    await tick();
+    expect(sent.at(-1)).toMatchObject({ method: 'turn/start', params: { effort: 'high' } });
     session.close();
     expect(child.kill).toHaveBeenCalled();
   });

@@ -14,6 +14,7 @@ import type {
   StartSessionOptions,
 } from '@luna/shared';
 import { mapSdkMessage } from './map-sdk-message';
+import { isClaudeEffort } from './effort-levels';
 import { isClaudePermissionMode } from './permission-modes';
 
 export type ClaudeQueryFn = (params: Parameters<typeof query>[0]) => Query;
@@ -92,6 +93,11 @@ export class ClaudeCodeSession implements CliSession {
   async setPermissionMode(modeId: string): Promise<void> {
     const mode = toMode(modeId);
     if (mode) await this.claude.setPermissionMode(mode);
+  }
+
+  async setEffort(effortId: string): Promise<void> {
+    if (!isClaudeEffort(effortId)) throw new Error(`Unknown effort level: ${effortId}`);
+    await this.claude.applyFlagSettings({ effortLevel: effortId });
   }
 
   close(): void {
