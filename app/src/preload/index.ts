@@ -49,6 +49,16 @@ const api: LunaApi = {
     update: (id) => ipcRenderer.invoke(IpcChannel.PluginsUpdate, { id }),
     uninstall: (id, deleteData) =>
       ipcRenderer.invoke(IpcChannel.PluginsUninstall, { id, deleteData }),
+    statusItems: () => ipcRenderer.invoke(IpcChannel.PluginsStatusItems),
+    statusClick: (pluginId, itemId) =>
+      ipcRenderer.invoke(IpcChannel.PluginsStatusClick, { pluginId, itemId }),
+    onChanged: (listener) => {
+      const wrapped = (): void => listener();
+      ipcRenderer.on(IpcEvent.PluginsChanged, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.PluginsChanged, wrapped);
+      };
+    },
   },
   session: {
     start: (request) => ipcRenderer.invoke(IpcChannel.SessionStart, request),

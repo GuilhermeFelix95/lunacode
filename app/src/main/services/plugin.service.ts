@@ -27,6 +27,14 @@ interface Staged {
   manifest: PluginManifest;
 }
 
+export interface PluginLaunch {
+  id: string;
+  /** Absolute path of the plugin's Node entry file. */
+  entry: string;
+  cwd: string;
+  dataDir: string;
+}
+
 type Fail = { ok: false; code: PluginErrorCode; message: string };
 
 const fail = (code: PluginErrorCode, message: string): Fail => ({ ok: false, code, message });
@@ -144,6 +152,32 @@ export class PluginService {
   async cancel(target: { opId?: string; stagingId?: string }): Promise<void> {
     if (target.opId) this.clones.get(target.opId)?.abort();
     if (target.stagingId) await this.discard(target.stagingId);
+  }
+
+  /** What the runtime needs to start a plugin; null unless it is enabled, supported and has code. */
+  async launchOf(id: string): Promise<PluginLaunch | null> {
+    try {
+      const entry = (await this.readRegistry())[id];
+      const dir = join(this.plugins, id);
+      const manifest = entry?.enabled ? await this.readManifest(dir) : null;
+      if (!manifest || manifest.id !== id || !manifest.main || !this.supported(manifest)) {
+        return null;
+      }
+      return { id, entry: join(dir, manifest.main), cwd: dir, dataDir: join(this.data, id) };
+    } catch {
+      return null;
+    }
+  }
+
+  /** Launch info for every plugin that should be running now. */
+  async launches(): Promise<PluginLaunch[]> {
+    try {
+      const ids = Object.keys(await this.readRegistry());
+      const all = await Promise.all(ids.map((id) => this.launchOf(id)));
+      return all.filter((l): l is PluginLaunch => l !== null);
+    } catch {
+      return [];
+    }
   }
 
   setEnabled(id: string, enabled: boolean): Promise<PluginActionResult> {

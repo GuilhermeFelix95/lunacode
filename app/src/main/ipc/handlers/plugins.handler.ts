@@ -3,12 +3,19 @@ import type { TrustedOrigins } from '../../security/trusted-origins';
 import type { IpcServices } from '..';
 import { handle } from '../registry';
 
-export function registerPluginsHandlers({ plugins }: IpcServices, trusted: TrustedOrigins): void {
-  handle(IpcChannel.PluginsList, trusted, () => plugins.list());
+export function registerPluginsHandlers(
+  { plugins, pluginRuntime }: IpcServices,
+  trusted: TrustedOrigins,
+): void {
+  handle(IpcChannel.PluginsList, trusted, () => pluginRuntime.list());
   handle(IpcChannel.PluginsPrepare, trusted, (r) => plugins.prepare(r.source, r.ref, r.opId));
-  handle(IpcChannel.PluginsConfirm, trusted, (r) => plugins.confirm(r.stagingId));
+  handle(IpcChannel.PluginsConfirm, trusted, (r) => pluginRuntime.confirm(r.stagingId));
   handle(IpcChannel.PluginsCancel, trusted, (r) => plugins.cancel(r));
-  handle(IpcChannel.PluginsSetEnabled, trusted, (r) => plugins.setEnabled(r.id, r.enabled));
-  handle(IpcChannel.PluginsUpdate, trusted, (r) => plugins.update(r.id));
-  handle(IpcChannel.PluginsUninstall, trusted, (r) => plugins.uninstall(r.id, r.deleteData));
+  handle(IpcChannel.PluginsSetEnabled, trusted, (r) => pluginRuntime.setEnabled(r.id, r.enabled));
+  handle(IpcChannel.PluginsUpdate, trusted, (r) => pluginRuntime.update(r.id));
+  handle(IpcChannel.PluginsUninstall, trusted, (r) => pluginRuntime.uninstall(r.id, r.deleteData));
+  handle(IpcChannel.PluginsStatusItems, trusted, () => pluginRuntime.statusItems());
+  handle(IpcChannel.PluginsStatusClick, trusted, (r) =>
+    pluginRuntime.statusClick(r.pluginId, r.itemId),
+  );
 }

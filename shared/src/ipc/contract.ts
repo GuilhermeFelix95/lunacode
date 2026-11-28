@@ -15,6 +15,7 @@ import type {
   PluginActionResult,
   PluginListResult,
   PluginPrepareResult,
+  PluginStatusItem,
   SessionEnvelope,
   StartSessionRequest,
 } from './types';
@@ -73,6 +74,11 @@ export interface IpcContract {
     request: { id: string; deleteData: boolean };
     response: PluginActionResult;
   };
+  [IpcChannel.PluginsStatusItems]: { request: void; response: PluginStatusItem[] };
+  [IpcChannel.PluginsStatusClick]: {
+    request: { pluginId: string; itemId: string };
+    response: void;
+  };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
   [IpcChannel.SessionRespondPermission]: {
@@ -129,6 +135,10 @@ export interface LunaApi {
     setEnabled(id: string, enabled: boolean): Promise<PluginActionResult>;
     update(id: string): Promise<PluginActionResult>;
     uninstall(id: string, deleteData: boolean): Promise<PluginActionResult>;
+    statusItems(): Promise<PluginStatusItem[]>;
+    statusClick(pluginId: string, itemId: string): Promise<void>;
+    /** Fires when a plugin starts, stops, fails or changes its status bar items. */
+    onChanged(listener: () => void): () => void;
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;
