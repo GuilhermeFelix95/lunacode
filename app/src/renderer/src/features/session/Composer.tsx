@@ -58,6 +58,7 @@ function EffortSelect({ session }: { session: SessionEntry }) {
     <EffortPicker
       levels={allowed ? cli.effortLevels.filter((l) => allowed.includes(l.id)) : cli.effortLevels}
       value={fallback?.id ?? session.effort}
+      applied={session.appliedEffort}
       onChange={(id) => void setEffort(session.localId, id)}
     />
   );

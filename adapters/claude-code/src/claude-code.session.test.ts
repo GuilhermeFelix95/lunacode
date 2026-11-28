@@ -236,6 +236,26 @@ describe('ClaudeCodeSession', () => {
     await expect(session.setEffort('turbo')).rejects.toThrow();
   });
 
+  it('reports the effort the CLI says it used when a turn stops', async () => {
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const { adapter, capture } = adapterWith(async function* () {
+      await gate;
+      yield* [] as SDKMessage[];
+    });
+    const session = await adapter.startSession({ cwd: '.' });
+    const stop = capture.options?.hooks?.Stop?.[0]?.hooks[0];
+    const signal = new AbortController().signal;
+    await stop?.({ hook_event_name: 'Stop', effort: { level: 'high' } } as never, undefined, {
+      signal,
+    });
+    await stop?.({ hook_event_name: 'Stop' } as never, undefined, { signal });
+    release();
+    await expect(collect(session.events())).resolves.toEqual([
+      { type: 'effort_applied', level: 'high' },
+    ]);
+  });
+
   it('lists the models the SDK reports and switches the model', async () => {
     const { adapter, capture } = adapterWith(async function* () {});
     const session = await adapter.startSession({ cwd: '.' });

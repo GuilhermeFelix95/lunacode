@@ -10,13 +10,17 @@ interface EffortPickerProps {
   /** Null while the CLI's own default applies. */
   value: string | null;
   onChange(effortId: string): void;
+  /** Effort the CLI reported for the last turn; a mismatch with `value` shows a warning. */
+  applied?: string | null;
 }
 
 /** Reasoning effort button with a popup list; applies from the next message. */
-export function EffortPicker({ levels, value, onChange }: EffortPickerProps) {
+export function EffortPicker({ levels, value, onChange, applied }: EffortPickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const current = levels.find((l) => l.id === value);
+  const mismatch = Boolean(value && applied && applied !== value);
+  const label = (id: string): string => levels.find((l) => l.id === id)?.label ?? id;
 
   return (
     <div className={styles.wrap}>
@@ -25,6 +29,12 @@ export function EffortPicker({ levels, value, onChange }: EffortPickerProps) {
         className={styles.trigger}
         aria-haspopup="menu"
         aria-expanded={open}
+        data-warn={mismatch ? '' : undefined}
+        title={
+          mismatch && value && applied
+            ? t('session.effortApplied', { applied: label(applied), selected: label(value) })
+            : undefined
+        }
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setOpen((o) => !o)}
       >
