@@ -1,26 +1,96 @@
+/* Design tokens. Source of truth: docs/design/foundations.md. Dark is the default theme. */
 :root {
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --radius-1: 6px;
-  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-full: 999px;
+  --radius-1: var(--radius-md);
+
+  --font-sans: 'Geist Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Cascadia Mono', Consolas, monospace;
   --font-size-1: 12px;
   --font-size-2: 14px;
 
-  --color-bg: #ffffff;
-  --color-surface: #f4f4f6;
-  --color-border: #dcdce2;
-  --color-text: #1b1b1f;
-  --color-text-muted: #5f5f6a;
-  --color-accent: #6d4aff;
+  --motion-quick: 120ms;
+  --motion-fast: 200ms;
+  --motion-medium: 300ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --color-bg: #0d0e11;
+  --color-surface: #121317;
+  --color-fill-1: #181a1f;
+  --color-fill-2: #20232a;
+  --color-border: #ffffff1a;
+  --color-border-hover: #ffffff38;
+  --color-divider: #ffffff0f;
+  --color-text: #e7e8ec;
+  --color-text-muted: #a4a6b0;
+  --color-text-placeholder: #84868f;
+  --color-text-disabled: #5a5c65;
+  --color-tint-hover-soft: #ffffff0a;
+  --color-tint-hover: #ffffff12;
+  --color-tint-selected: #ffffff1a;
+  --color-tint-pressed: #ffffff24;
+  --color-primary: #e7e8ec;
+  --color-primary-hover: #ffffff;
+  --color-primary-pressed: #c9cad1;
+  --color-on-primary: #0d0e11;
+  --color-accent: #86a0ff;
+  --color-accent-bg: #86a0ff1f;
+  --color-focus: #86a0ff;
+  --color-overlay: #000000a6;
+  --color-shadow: #00000066;
+  --color-shadow-strong: #000000a6;
+  --color-success: #5fc08f;
+  --color-success-bg: #5fc08f1f;
+  --color-warn: #e0a84a;
+  --color-warn-bg: #e0a84a1f;
+  --color-danger: #ef6b66;
+  --color-danger-bg: #ef6b661f;
+
+  color-scheme: dark;
 }
 
-:root[data-theme='dark'] {
-  --color-bg: #15151a;
-  --color-surface: #1e1e25;
-  --color-border: #2f2f39;
-  --color-text: #ececf1;
-  --color-text-muted: #9a9aa8;
-  --color-accent: #8d73ff;
+:root[data-theme='light'] {
+  --color-bg: #f7f7f9;
+  --color-surface: #ffffff;
+  --color-fill-1: #f0f1f4;
+  --color-fill-2: #e7e8ec;
+  --color-border: #0d0e1a1f;
+  --color-border-hover: #0d0e1a47;
+  --color-divider: #0d0e1a14;
+  --color-text: #15161a;
+  --color-text-muted: #5b5d68;
+  --color-text-placeholder: #72747f;
+  --color-text-disabled: #a9abb4;
+  --color-tint-hover-soft: #0d0e1a0a;
+  --color-tint-hover: #0d0e1a12;
+  --color-tint-selected: #0d0e1a1a;
+  --color-tint-pressed: #0d0e1a24;
+  --color-primary: #15161a;
+  --color-primary-hover: #2a2c33;
+  --color-primary-pressed: #3c3e47;
+  --color-on-primary: #ffffff;
+  --color-accent: #3d58d6;
+  --color-accent-bg: #3d58d61a;
+  --color-focus: #3d58d6;
+  --color-overlay: #0d0e1a66;
+  --color-shadow: #0d0e1a1f;
+  --color-shadow-strong: #0d0e1a40;
+  --color-success: #1f8a56;
+  --color-success-bg: #1f8a561a;
+  --color-warn: #a8680a;
+  --color-warn-bg: #a8680a1a;
+  --color-danger: #c93b36;
+  --color-danger-bg: #c93b361a;
+
+  color-scheme: light;
 }

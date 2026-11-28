@@ -1,15 +1,18 @@
-.root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  font-size: var(--font-size-1);
+.root select {
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
 }
 
-.root select {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-1);
-  background: var(--color-bg);
+.root select:hover {
+  background: var(--color-tint-hover-soft);
+}
+
+.root select option {
+  background: var(--color-surface);
   color: var(--color-text);
 }
