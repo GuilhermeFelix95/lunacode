@@ -99,3 +99,56 @@ export type GitDiffResult =
   | { kind: 'empty' }
   | { kind: 'binary' }
   | { kind: 'large'; lines: number };
+
+/** Version of the plugin API this Luna build offers. A plugin with a newer `apiVersion` is refused. */
+export const PLUGIN_API_VERSION = 1;
+
+export type PluginErrorCode =
+  | 'git-missing'
+  | 'clone-failed'
+  | 'invalid-source'
+  | 'invalid-manifest'
+  | 'api-too-new'
+  | 'already-installed'
+  | 'cancelled'
+  | 'not-found'
+  | 'needs-newer-luna'
+  | 'update-failed'
+  | 'folder-unreadable';
+
+/** `needs-newer-luna` stays off until Luna is updated. */
+export type PluginState = 'enabled' | 'disabled' | 'needs-newer-luna';
+
+export interface PluginInfo {
+  id: string;
+  name: string;
+  version: string;
+  description: string | null;
+  /** The address it was installed from. */
+  repo: string;
+  ref: string | null;
+  /** Short commit hash. */
+  commit: string;
+  state: PluginState;
+  minLunaVersion: string;
+}
+
+/** What the trust step shows before a clone is kept. */
+export interface PluginPreview {
+  stagingId: string;
+  id: string;
+  name: string;
+  version: string;
+  apiVersion: number;
+  repo: string;
+  commit: string;
+}
+
+export type PluginPrepareResult =
+  { ok: true; preview: PluginPreview } | { ok: false; code: PluginErrorCode; message: string };
+
+export type PluginActionResult =
+  { ok: true } | { ok: false; code: PluginErrorCode; message: string };
+
+export type PluginListResult =
+  { ok: true; plugins: PluginInfo[] } | { ok: false; code: PluginErrorCode; message: string };

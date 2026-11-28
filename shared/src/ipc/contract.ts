@@ -12,6 +12,9 @@ import type {
   GitDiffResult,
   GitStatusResult,
   GitWorktree,
+  PluginActionResult,
+  PluginListResult,
+  PluginPrepareResult,
   SessionEnvelope,
   StartSessionRequest,
 } from './types';
@@ -49,6 +52,26 @@ export interface IpcContract {
   [IpcChannel.GitDiff]: {
     request: { root: string; path: string; force?: boolean };
     response: GitDiffResult;
+  };
+  [IpcChannel.PluginsList]: { request: void; response: PluginListResult };
+  [IpcChannel.PluginsPrepare]: {
+    request: { source: string; ref: string | null; opId: string };
+    response: PluginPrepareResult;
+  };
+  [IpcChannel.PluginsConfirm]: { request: { stagingId: string }; response: PluginActionResult };
+  /** Stops a running clone (by `opId`) or discards a kept staging copy (by `stagingId`). */
+  [IpcChannel.PluginsCancel]: {
+    request: { opId?: string; stagingId?: string };
+    response: void;
+  };
+  [IpcChannel.PluginsSetEnabled]: {
+    request: { id: string; enabled: boolean };
+    response: PluginActionResult;
+  };
+  [IpcChannel.PluginsUpdate]: { request: { id: string }; response: PluginActionResult };
+  [IpcChannel.PluginsUninstall]: {
+    request: { id: string; deleteData: boolean };
+    response: PluginActionResult;
   };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
@@ -97,6 +120,15 @@ export interface LunaApi {
     removeWorktree(root: string, path: string, force: boolean): Promise<GitActionResult>;
     init(root: string): Promise<GitActionResult>;
     diff(root: string, path: string, force?: boolean): Promise<GitDiffResult>;
+  };
+  plugins: {
+    list(): Promise<PluginListResult>;
+    prepare(source: string, ref: string | null, opId: string): Promise<PluginPrepareResult>;
+    confirm(stagingId: string): Promise<PluginActionResult>;
+    cancel(target: { opId?: string; stagingId?: string }): Promise<void>;
+    setEnabled(id: string, enabled: boolean): Promise<PluginActionResult>;
+    update(id: string): Promise<PluginActionResult>;
+    uninstall(id: string, deleteData: boolean): Promise<PluginActionResult>;
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;
