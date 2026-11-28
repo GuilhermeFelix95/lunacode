@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { luna } from '../../ipc/luna';
+import { diffTabPath } from '../git/unified-diff';
 import {
   activeAfterClose,
   diskChange,
@@ -13,6 +14,8 @@ import {
 interface WorkspaceStore {
   bySession: Record<string, SessionTabs>;
   open(localId: string, root: string, path: string, force?: boolean): Promise<void>;
+  /** Opens the read-only diff of a changed file as a tab. */
+  openDiff(localId: string, path: string): void;
   activate(localId: string, path: string | null): void;
   edit(localId: string, path: string, content: string): void;
   save(localId: string, root: string, path: string): Promise<void>;
@@ -70,6 +73,17 @@ export const useWorkspaceStore = create<WorkspaceStore>()((set, get) => {
         patch(id, path, (f) => ({ ...f, status: 'loading', error: null }));
       }
       await load(id, root, path, force);
+    },
+
+    openDiff(id, path) {
+      const tab = diffTabPath(path);
+      set((s) => {
+        const cur = s.bySession[id] ?? emptyTabs;
+        const tabs = cur.tabs.some((t) => t.path === tab)
+          ? cur.tabs
+          : [...cur.tabs, { ...newFile(tab), status: 'ready' as const }];
+        return { bySession: { ...s.bySession, [id]: { tabs, active: tab } } };
+      });
     },
 
     activate(id, path) {
