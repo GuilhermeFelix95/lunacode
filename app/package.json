@@ -11,6 +11,7 @@
     "typecheck": "tsc -p tsconfig.node.json && tsc -p tsconfig.web.json"
   },
   "devDependencies": {
+    "@luna/adapter-claude-code": "workspace:*",
     "@luna/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@types/node": "^26.6.11",

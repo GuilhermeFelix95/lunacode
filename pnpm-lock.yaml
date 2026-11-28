@@ -213,6 +213,9 @@ importers:
 
   app:
     devDependencies:
+      '@luna/adapter-claude-code':
+        specifier: workspace:*
+        version: link:../adapters/claude-code
       '@luna/shared':
         specifier: workspace:*
         version: link:../shared

@@ -1,6 +1,10 @@
 import { app, BrowserWindow } from 'electron';
+import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
+import { IpcEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
+import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
+import { SessionManager } from './services/session-manager.service';
 import { applyCsp } from './security/csp';
 import { createTrustedOrigins } from './security/trusted-origins';
 import { createMainWindow } from './window/create-main-window';
@@ -26,7 +30,14 @@ export async function bootstrap(): Promise<void> {
     version: app.getVersion(),
     platform: process.platform,
   });
-  registerIpcHandlers({ appInfo }, trustedOrigins);
+  const registry = new AdapterRegistry([createClaudeCodeAdapter()]);
+  const sessions = new SessionManager(registry, (envelope) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.webContents.send(IpcEvent.SessionEvent, envelope);
+    }
+  });
+  app.on('before-quit', () => sessions.closeAll());
+  registerIpcHandlers({ appInfo, registry, sessions }, trustedOrigins);
 
   const open = (): BrowserWindow => createMainWindow({ trustedOrigins });
   open();
