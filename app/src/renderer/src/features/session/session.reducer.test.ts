@@ -3,7 +3,7 @@ import {
   addUserMessage,
   applySessionEvent,
   initialSessionState,
-  removePermission,
+  resolvePermission,
 } from './session.reducer';
 
 describe('session reducer', () => {
@@ -35,9 +35,20 @@ describe('session reducer', () => {
     expect(s.busy).toBe(true);
     s = applySessionEvent(s, { type: 'permission_request', request });
     expect(s.permissions).toEqual([request]);
-    expect(removePermission(s, 'p1').permissions).toEqual([]);
+    const denied = resolvePermission(s, 'p1', 'denied');
+    expect(denied.permissions).toEqual([]);
+    expect(denied.items.at(-1)).toMatchObject({ kind: 'decision', outcome: 'denied' });
+    expect(resolvePermission(denied, 'p1', 'allowed')).toBe(denied);
     s = applySessionEvent(s, { type: 'turn_completed', isError: false });
     expect(s.busy).toBe(false);
+  });
+
+  it('folds still-pending requests as canceled when the turn ends', () => {
+    const request = { id: 'p1', toolName: 'Edit', input: {}, canAlwaysAllow: false };
+    let s = applySessionEvent(initialSessionState(null), { type: 'permission_request', request });
+    s = applySessionEvent(s, { type: 'turn_completed', isError: true });
+    expect(s.permissions).toEqual([]);
+    expect(s.items.at(-1)).toMatchObject({ kind: 'decision', outcome: 'canceled' });
   });
 
   it('records errors and the permission mode from session_started', () => {

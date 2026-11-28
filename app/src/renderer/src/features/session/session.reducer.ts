@@ -11,7 +11,11 @@ export type ChatItem =
       output?: string;
       isError?: boolean;
     }
-  | { kind: 'error'; id: string; message: string };
+  | { kind: 'error'; id: string; message: string }
+  | { kind: 'decision'; id: string; request: PermissionRequest; outcome: DecisionOutcome };
+
+/** How a permission request ended. `allowed` means Luna sent the allow; the CLI does the write. */
+export type DecisionOutcome = 'allowed' | 'denied' | 'canceled';
 
 export interface SessionState {
   items: ChatItem[];
@@ -73,7 +77,13 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
     case 'permission_request':
       return { ...state, permissions: [...state.permissions, event.request] };
     case 'turn_completed':
-      return { ...state, busy: false, streaming: '', permissions: [] };
+      return {
+        ...state,
+        busy: false,
+        streaming: '',
+        permissions: [],
+        items: [...state.items, ...state.permissions.map((r) => decisionItem(r, 'canceled'))],
+      };
     case 'error':
       return {
         ...state,
@@ -83,6 +93,24 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
   }
 }
 
-export function removePermission(state: SessionState, requestId: string): SessionState {
-  return { ...state, permissions: state.permissions.filter((p) => p.id !== requestId) };
+const decisionItem = (request: PermissionRequest, outcome: DecisionOutcome): ChatItem => ({
+  kind: 'decision',
+  id: `decision-${request.id}`,
+  request,
+  outcome,
+});
+
+/** Moves a pending request into the chat as a folded decision. No-op if it is no longer pending. */
+export function resolvePermission(
+  state: SessionState,
+  requestId: string,
+  outcome: DecisionOutcome,
+): SessionState {
+  const request = state.permissions.find((p) => p.id === requestId);
+  if (!request) return state;
+  return {
+    ...state,
+    permissions: state.permissions.filter((p) => p.id !== requestId),
+    items: [...state.items, decisionItem(request, outcome)],
+  };
 }
