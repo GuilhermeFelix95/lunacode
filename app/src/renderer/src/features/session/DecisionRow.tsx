@@ -14,7 +14,8 @@ type DecisionItem = Extract<ChatItem, { kind: 'decision' }>;
 export function DecisionRow({ item }: { item: DecisionItem }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { request, outcome } = item;
+  const { request, outcome, result } = item;
+  const failed = outcome === 'allowed' && result?.isError === true;
   const change = fileChangesFromRequest(request.toolName, request.input)?.[0] ?? null;
   const target = change?.path ?? toolTarget(request.input);
 
@@ -32,11 +33,18 @@ export function DecisionRow({ item }: { item: DecisionItem }) {
           <bdi>{target}</bdi>
         </span>
         {change && <Counts change={change} />}
-        <span className={styles.state} data-outcome={outcome}>
+        <span className={styles.state} data-outcome={failed ? 'failed' : outcome}>
           <span className={styles.dot} aria-hidden="true" />
-          {t(`session.permission.outcome.${outcome}`)}
+          {failed
+            ? t('session.permission.outcome.failed')
+            : t(`session.permission.outcome.${outcome}`)}
         </span>
       </button>
+      {open && failed && result && (
+        <p className={styles.error} role="alert">
+          {result.output}
+        </p>
+      )}
       {open && change && (
         <div className={styles.diff}>
           <Diff

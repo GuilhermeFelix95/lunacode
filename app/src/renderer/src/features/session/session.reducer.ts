@@ -12,7 +12,14 @@ export type ChatItem =
       isError?: boolean;
     }
   | { kind: 'error'; id: string; message: string }
-  | { kind: 'decision'; id: string; request: PermissionRequest; outcome: DecisionOutcome };
+  | {
+      kind: 'decision';
+      id: string;
+      request: PermissionRequest;
+      outcome: DecisionOutcome;
+      /** Result of the linked tool call, once the CLI reports it. */
+      result?: { output: string; isError: boolean };
+    };
 
 /** How a permission request ended. `allowed` means Luna sent the allow; the CLI does the write. */
 export type DecisionOutcome = 'allowed' | 'denied' | 'canceled';
@@ -68,11 +75,15 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
     case 'tool_result':
       return {
         ...state,
-        items: state.items.map((item) =>
-          item.kind === 'tool' && item.id === event.toolCallId
-            ? { ...item, output: event.output, isError: event.isError }
-            : item,
-        ),
+        items: state.items.map((item) => {
+          if (item.kind === 'tool' && item.id === event.toolCallId) {
+            return { ...item, output: event.output, isError: event.isError };
+          }
+          if (item.kind === 'decision' && item.request.toolCallId === event.toolCallId) {
+            return { ...item, result: { output: event.output, isError: event.isError } };
+          }
+          return item;
+        }),
       };
     case 'permission_request':
       return { ...state, permissions: [...state.permissions, event.request] };
@@ -82,7 +93,10 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
         busy: false,
         streaming: '',
         permissions: [],
-        items: [...state.items, ...state.permissions.map((r) => decisionItem(r, 'canceled'))],
+        items: withDecisions(
+          state.items,
+          state.permissions.map((r) => decisionItem(r, 'canceled')),
+        ),
       };
     case 'error':
       return {
@@ -100,6 +114,31 @@ const decisionItem = (request: PermissionRequest, outcome: DecisionOutcome): Cha
   outcome,
 });
 
+/**
+ * Adds decisions to the chat. A decision replaces the tool row it is about, so one action shows
+ * as one row; the tool's result, if already known, moves onto the decision.
+ */
+function withDecisions(items: ChatItem[], decisions: ChatItem[]): ChatItem[] {
+  let next = items;
+  const added: ChatItem[] = [];
+  for (const d of decisions) {
+    if (d.kind !== 'decision') continue;
+    const id = d.request.toolCallId;
+    const tool = id ? next.find((i) => i.kind === 'tool' && i.id === id) : undefined;
+    if (tool?.kind === 'tool') {
+      next = next.filter((i) => i !== tool);
+      added.push(
+        tool.output !== undefined
+          ? { ...d, result: { output: tool.output, isError: tool.isError ?? false } }
+          : d,
+      );
+    } else {
+      added.push(d);
+    }
+  }
+  return [...next, ...added];
+}
+
 /** Moves a pending request into the chat as a folded decision. No-op if it is no longer pending. */
 export function resolvePermission(
   state: SessionState,
@@ -111,6 +150,6 @@ export function resolvePermission(
   return {
     ...state,
     permissions: state.permissions.filter((p) => p.id !== requestId),
-    items: [...state.items, decisionItem(request, outcome)],
+    items: withDecisions(state.items, [decisionItem(request, outcome)]),
   };
 }
