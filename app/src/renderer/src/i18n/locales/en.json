@@ -163,6 +163,8 @@
     "branchName": "Branch name",
     "create": "Create",
     "remove": "Remove",
+    "openSession": "Open session",
+    "openSessionIn": "Open a session in {{path}}",
     "removeWorktree": "Remove worktree {{path}}",
     "removeDirty": "{{path}} has uncommitted files. Removing it deletes them.",
     "keep": "Keep",
