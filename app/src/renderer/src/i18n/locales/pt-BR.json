@@ -1,0 +1,5 @@
+{
+  "workspace": { "empty": "Abra um projeto para iniciar uma sessão." },
+  "theme": { "label": "Tema", "system": "Sistema", "light": "Claro", "dark": "Escuro" },
+  "status": { "loading": "Carregando…", "error": "Não foi possível carregar as informações do app" }
+}
