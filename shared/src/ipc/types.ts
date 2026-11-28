@@ -77,8 +77,8 @@ export type GitStatusResult =
 export interface GitBranch {
   name: string;
   current: boolean;
-  /** Relative date of the last commit, e.g. "3 days ago". */
-  when: string;
+  /** Unix time (seconds) of the last commit on the branch. */
+  when: number;
 }
 
 export interface GitWorktree {
