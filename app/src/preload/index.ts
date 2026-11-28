@@ -92,6 +92,9 @@ const api: LunaApi = {
       ipcRenderer.invoke(IpcChannel.SessionSetPermissionMode, { localId, modeId }),
     setEffort: (localId, effortId) =>
       ipcRenderer.invoke(IpcChannel.SessionSetEffort, { localId, effortId }),
+    listCommands: (localId) => ipcRenderer.invoke(IpcChannel.SessionListCommands, { localId }),
+    listCommandsFor: (cliId, cwd) =>
+      ipcRenderer.invoke(IpcChannel.SessionListCommandsFor, { cliId, cwd }),
     listModels: (localId) => ipcRenderer.invoke(IpcChannel.SessionListModels, { localId }),
     listModelsFor: (cliId, cwd) =>
       ipcRenderer.invoke(IpcChannel.SessionListModelsFor, { cliId, cwd }),

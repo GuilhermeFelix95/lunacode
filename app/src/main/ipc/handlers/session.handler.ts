@@ -20,6 +20,10 @@ export function registerSessionHandlers(
   handle(IpcChannel.SessionSetEffort, trusted, (req) =>
     sessions.setEffort(req.localId, req.effortId),
   );
+  handle(IpcChannel.SessionListCommands, trusted, (req) => sessions.listCommands(req.localId));
+  handle(IpcChannel.SessionListCommandsFor, trusted, (req) =>
+    sessions.listCommandsFor(req.cliId, req.cwd),
+  );
   handle(IpcChannel.SessionListModels, trusted, (req) => sessions.listModels(req.localId));
   handle(IpcChannel.SessionListModelsFor, trusted, (req) =>
     sessions.listModelsFor(req.cliId, req.cwd),

@@ -1,4 +1,5 @@
-import { useEffect, type KeyboardEvent } from 'react';
+import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
@@ -7,8 +8,10 @@ import { useClis } from '../cli/use-clis';
 import { EffortPicker } from './EffortPicker';
 import { ModePicker } from './ModePicker';
 import { ModelPicker } from './ModelPicker';
+import { SlashMenu } from './SlashMenu';
 import { isPluginCommand, pluginPrompt } from './plugin-command';
 import { useSessionStore, type SessionEntry } from './session.store';
+import { filterCommands, slashQuery } from './slash-menu';
 import { useSessionModels } from './use-session-models';
 import styles from './Composer.module.css';
 
@@ -72,6 +75,26 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   const interrupt = useSessionStore((s) => s.interrupt);
   const setDraftText = useSessionStore((s) => s.setDraftText);
   const text = session.draftText;
+  const [index, setIndex] = useState(0);
+  const [dismissed, setDismissed] = useState(false);
+  const query = slashQuery(text);
+  const listed = useQuery({
+    queryKey: session.draft
+      ? ['cli', session.cliId, session.cwd, 'commands']
+      : ['session', session.localId, 'commands'],
+    queryFn: () =>
+      session.draft
+        ? luna.session.listCommandsFor(session.cliId, session.cwd)
+        : luna.session.listCommands(session.localId),
+    enabled: query !== null && !session.restoring && !session.restoreError,
+    staleTime: 30_000,
+  });
+  const matches = query === null ? [] : filterCommands(listed.data ?? [], query);
+  const menuOpen = matches.length > 0 && !dismissed;
+  const pick = (insert: string): void => {
+    setDraftText(session.localId, insert);
+    setIndex(0);
+  };
   const canSend =
     text.trim().length > 0 && !session.busy && !session.restoring && !session.restoreError;
 
@@ -89,6 +112,26 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (menuOpen) {
+      const at = Math.min(index, matches.length - 1);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        setIndex((at + step + matches.length) % matches.length);
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.nativeEvent.isComposing) {
+        e.preventDefault();
+        const chosen = matches[at];
+        if (chosen) pick(chosen.insert);
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setDismissed(true);
+        return;
+      }
+    }
     if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
       submit();
@@ -98,12 +141,23 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   return (
     <div className={styles.wrap}>
       <div className={styles.box}>
+        {menuOpen && (
+          <SlashMenu
+            commands={matches}
+            index={Math.min(index, matches.length - 1)}
+            onPick={(c) => pick(c.insert)}
+          />
+        )}
         <textarea
           className={styles.input}
           disabled={session.restoring || Boolean(session.restoreError)}
           rows={1}
           value={text}
-          onChange={(e) => setDraftText(session.localId, e.target.value)}
+          onChange={(e) => {
+            setDraftText(session.localId, e.target.value);
+            setIndex(0);
+            setDismissed(false);
+          }}
           onKeyDown={onKeyDown}
           placeholder={t('session.placeholder', { cli: cliName })}
           aria-label={t('session.placeholder', { cli: cliName })}

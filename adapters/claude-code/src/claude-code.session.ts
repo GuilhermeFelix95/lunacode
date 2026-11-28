@@ -10,6 +10,7 @@ import type {
 import { AsyncQueue } from '@luna/adapter-core';
 import type {
   CliSession,
+  CommandInfo,
   ModelInfo,
   PermissionDecision,
   SessionEvent,
@@ -139,6 +140,17 @@ export class ClaudeCodeSession implements CliSession {
   async setEffort(effortId: string): Promise<void> {
     if (!isClaudeEffort(effortId)) throw new Error(`Unknown effort level: ${effortId}`);
     await this.claude.applyFlagSettings({ effortLevel: effortId });
+  }
+
+  async listCommands(): Promise<CommandInfo[]> {
+    const commands = await this.claude.supportedCommands();
+    return commands.map((c) => ({
+      name: c.name,
+      insert: `/${c.name} `,
+      description: c.description,
+      ...(c.argumentHint && { argumentHint: c.argumentHint }),
+      origin: c.builtin ? 'cli' : c.name.includes(':') ? 'plugin' : 'skill',
+    }));
   }
 
   async listModels(): Promise<ModelInfo[]> {

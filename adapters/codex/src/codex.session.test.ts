@@ -143,6 +143,38 @@ describe('CodexSession', () => {
     session.close();
   });
 
+  it('lists enabled skills, invoked with a dollar prefix', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    const listed = session.listCommands();
+    await tick();
+    expect(sent.at(-1)).toMatchObject({ method: 'skills/list' });
+    emit(child, {
+      id: sent.at(-1)?.id,
+      result: {
+        data: [
+          {
+            cwd: '.',
+            skills: [
+              { name: 'creator', description: 'Long', shortDescription: 'Short', enabled: true },
+              { name: 'off', description: 'x', enabled: false },
+              { name: 'plug', description: 'P', enabled: true, pluginId: 'p1' },
+            ],
+          },
+        ],
+      },
+    });
+    await expect(listed).resolves.toEqual([
+      { name: 'creator', insert: '$creator ', description: 'Short', origin: 'skill' },
+      { name: 'plug', insert: '$plug ', description: 'P', origin: 'plugin' },
+    ]);
+    session.close();
+  });
+
   it('restores paginated native history when resuming without starting a turn', async () => {
     const session = new CodexSession('codex', { cwd: '.', resumeSessionId: 'thread-1' });
     const events = session.events()[Symbol.asyncIterator]();
