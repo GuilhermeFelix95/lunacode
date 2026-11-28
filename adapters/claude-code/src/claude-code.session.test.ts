@@ -35,7 +35,16 @@ function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
       initializationResult: capture.initializationResult,
       applyFlagSettings: capture.applyFlagSettings,
       supportedModels: vi.fn(() =>
-        Promise.resolve([{ value: 'sonnet', displayName: 'Sonnet', description: 'Fast' }]),
+        Promise.resolve([
+          {
+            value: 'sonnet',
+            displayName: 'Sonnet',
+            description: 'Fast',
+            supportsEffort: true,
+            supportedEffortLevels: ['low', 'high'],
+          },
+          { value: 'old', displayName: 'Old', description: 'No effort' },
+        ]),
       ),
       setModel: capture.setModel,
       close: vi.fn(),
@@ -231,7 +240,8 @@ describe('ClaudeCodeSession', () => {
     const { adapter, capture } = adapterWith(async function* () {});
     const session = await adapter.startSession({ cwd: '.' });
     await expect(session.listModels()).resolves.toEqual([
-      { id: 'sonnet', label: 'Sonnet', description: 'Fast' },
+      { id: 'sonnet', label: 'Sonnet', description: 'Fast', supportedEfforts: ['low', 'high'] },
+      { id: 'old', label: 'Old', description: 'No effort', supportedEfforts: [] },
     ]);
     await session.setModel('sonnet');
     expect(capture.setModel).toHaveBeenCalledWith('sonnet');
