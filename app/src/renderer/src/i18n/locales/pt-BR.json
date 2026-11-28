@@ -38,6 +38,8 @@
     "closeSession": "Fechar sessão",
     "mode": "Modo",
     "configuredMode": "Configuração da CLI",
+    "effort": "Esforço",
+    "effortDefault": "padrão",
     "skipsApproval": "sem aprovação",
     "state": {
       "working": "Trabalhando",

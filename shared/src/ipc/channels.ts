@@ -36,6 +36,7 @@ export const IpcChannel = {
   SessionRespondPermission: 'session:respond-permission',
   SessionInterrupt: 'session:interrupt',
   SessionSetPermissionMode: 'session:set-permission-mode',
+  SessionSetEffort: 'session:set-effort',
   SessionClose: 'session:close',
 } as const;
 

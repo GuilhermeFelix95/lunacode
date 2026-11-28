@@ -1,6 +1,7 @@
 import type {
   AdapterCapabilities,
   CliDetection,
+  EffortInfo,
   PermissionModeInfo,
   SessionEvent,
 } from '../adapter';
@@ -17,6 +18,7 @@ export interface CliSummary {
   displayName: string;
   capabilities: AdapterCapabilities;
   permissionModes: readonly PermissionModeInfo[];
+  effortLevels: readonly EffortInfo[];
   detection: CliDetection;
 }
 
