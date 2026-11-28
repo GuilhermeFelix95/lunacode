@@ -1,5 +1,33 @@
+import type {
+  AdapterCapabilities,
+  CliDetection,
+  PermissionModeInfo,
+  SessionEvent,
+} from '../adapter';
+
 export interface AppInfo {
   name: string;
   version: string;
   platform: string;
+}
+
+/** A CLI adapter as shown to the UI: static info plus the current detection result. */
+export interface CliSummary {
+  id: string;
+  displayName: string;
+  capabilities: AdapterCapabilities;
+  permissionModes: readonly PermissionModeInfo[];
+  detection: CliDetection;
+}
+
+export interface StartSessionRequest {
+  cliId: string;
+  cwd: string;
+  permissionMode?: string;
+}
+
+/** A session event tagged with the Luna-side session id it belongs to. */
+export interface SessionEnvelope {
+  localId: string;
+  event: SessionEvent;
 }
