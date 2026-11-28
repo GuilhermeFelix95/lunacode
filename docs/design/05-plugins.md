@@ -1,6 +1,6 @@
 # 05 · Plugins
 
-Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Implemented so far: install, update, uninstall, the Plugins screen and the runtime with status bar items. Themes and commands are next.
+Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Implemented: install, update, uninstall, the Plugins screen, the runtime, status bar items, themes and commands.
 
 Luna is open source, so anyone can customise it. A plugin adds themes, backgrounds, status bar items and commands. Installing one affects only the user who installed it.
 
@@ -81,14 +81,39 @@ JSON-RPC 2.0 objects sent with `postMessage`; the plugin uses `process.parentPor
 | Plugin to Luna | `statusBar.set` {id, text, tooltip?, clickable?} | Text up to 80 chars, up to 8 items per plugin. Answers `null` or an error. |
 | Plugin to Luna | `statusBar.remove` {id}                          |                                                                            |
 | Luna to plugin | `statusBar.click` {id} (notification)            | Only for items with `clickable: true`.                                     |
+| Luna to plugin | `command.run` {id} (notification)                | Only for commands the manifest declares, and only while the plugin runs.   |
 
 Errors use `-32600` (invalid request), `-32601` (unknown method) and `-32602` (invalid params). A plugin whose process ends without Luna stopping it is shown as failed; turning it off and on starts it again.
+
+## Themes and commands (manifest `contributes`)
+
+```json
+{
+  "contributes": {
+    "themes": [
+      {
+        "id": "midnight",
+        "label": "Midnight",
+        "css": ["theme.css"],
+        "tokens": { "dark": { "--color-bg": "#0b1020" }, "light": { "--color-bg": "#eef2ff" } }
+      }
+    ],
+    "commands": [{ "id": "reset", "title": "Hello: reset counter" }]
+  }
+}
+```
+
+- **Themes** are picked in Settings > Appearance; the choice is stored locally. Token names must look like `--color-bg`; values are plain CSS values (no `url(`, `;`, braces or comments). Up to 5 `.css` files per theme. Images and fonts are referenced with a relative `url()` inside those CSS files. A theme without code needs no Node process.
+- **Commands** appear in the Ctrl+K palette while the plugin runs. Choosing one sends `command.run` to the plugin.
+- Invalid entries are dropped, not fatal. At most 20 themes and 20 commands per plugin; labels up to 60 characters.
+- **Serving files:** the renderer loads plugin files through `luna-plugin://<plugin-id>/<path>`, handled by the main process. Only enabled plugins, only `.css`, images and fonts, and only inside the plugin folder (`..` and symlinks that leave it are refused). Plugin code, `plugin.json` and data are never served, and the renderer cannot `fetch` these URLs.
+- A theme CSS file can restyle the whole interface. This is covered by the trust warning: install only plugins you trust.
 
 ## Open
 
 - The published API package name (for now the types are in `@luna/shared`).
-- Status bar icons, themes and commands (next PR).
-- A theme-only plugin with no code already skips the Node process (no `main`).
+- Status bar icons.
+- Commands cannot yet be bound to keyboard shortcuts, and the palette lists only plugin commands.
 
 ## Sources
 

@@ -15,6 +15,10 @@ export function registerPluginsHandlers(
   handle(IpcChannel.PluginsUpdate, trusted, (r) => pluginRuntime.update(r.id));
   handle(IpcChannel.PluginsUninstall, trusted, (r) => pluginRuntime.uninstall(r.id, r.deleteData));
   handle(IpcChannel.PluginsStatusItems, trusted, () => pluginRuntime.statusItems());
+  handle(IpcChannel.PluginsContributions, trusted, () => pluginRuntime.contributions());
+  handle(IpcChannel.PluginsRunCommand, trusted, (r) =>
+    pluginRuntime.runCommand(r.pluginId, r.commandId),
+  );
   handle(IpcChannel.PluginsStatusClick, trusted, (r) =>
     pluginRuntime.statusClick(r.pluginId, r.itemId),
   );

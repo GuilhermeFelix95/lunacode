@@ -14,6 +14,7 @@ import type {
   GitWorktree,
   PluginActionResult,
   PluginListResult,
+  PluginContributions,
   PluginPrepareResult,
   PluginStatusItem,
   SessionEnvelope,
@@ -79,6 +80,11 @@ export interface IpcContract {
     request: { pluginId: string; itemId: string };
     response: void;
   };
+  [IpcChannel.PluginsContributions]: { request: void; response: PluginContributions };
+  [IpcChannel.PluginsRunCommand]: {
+    request: { pluginId: string; commandId: string };
+    response: void;
+  };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
   [IpcChannel.SessionRespondPermission]: {
@@ -137,6 +143,8 @@ export interface LunaApi {
     uninstall(id: string, deleteData: boolean): Promise<PluginActionResult>;
     statusItems(): Promise<PluginStatusItem[]>;
     statusClick(pluginId: string, itemId: string): Promise<void>;
+    contributions(): Promise<PluginContributions>;
+    runCommand(pluginId: string, commandId: string): Promise<void>;
     /** Fires when a plugin starts, stops, fails or changes its status bar items. */
     onChanged(listener: () => void): () => void;
   };

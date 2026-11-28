@@ -12,6 +12,7 @@ export function usePluginStatusItems() {
       luna.plugins.onChanged(() => {
         void client.invalidateQueries({ queryKey: key });
         void client.invalidateQueries({ queryKey: ['plugins', 'list'] });
+        void client.invalidateQueries({ queryKey: ['plugins', 'contributions'] });
       }),
     [client],
   );
