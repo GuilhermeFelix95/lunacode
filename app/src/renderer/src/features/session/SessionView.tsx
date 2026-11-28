@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
-import { PanelToggle } from '../layout/PanelToggle';
 import { AgentTabs } from './AgentTabs';
 import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
@@ -26,13 +25,8 @@ export function SessionView({ session }: { session: SessionEntry }) {
   return (
     <section className={styles.root}>
       <header className={styles.header}>
-        <PanelToggle side="left" />
         <AgentTabs cwd={session.cwd} />
         <NewAgentButton cwd={session.cwd} />
-        <span className={styles.meta} title={session.cwd}>
-          {projectName(session.cwd)}
-        </span>
-        <PanelToggle side="right" />
       </header>
 
       <div className={styles.scroll}>
