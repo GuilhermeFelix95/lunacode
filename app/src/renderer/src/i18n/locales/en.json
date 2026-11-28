@@ -71,7 +71,10 @@
       "high": "High",
       "xhigh": "Extra high",
       "max": "Max"
-    }
+    },
+    "pickFolder": "Choose folder…",
+    "noFolder": "No folder",
+    "noFolderHint": "Uses Luna's default folder"
   },
   "session": {
     "untitled": "New session",
