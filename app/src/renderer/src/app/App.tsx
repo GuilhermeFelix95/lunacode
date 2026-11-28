@@ -7,8 +7,7 @@ import { Onboarding } from '../features/onboarding/Onboarding';
 import { RestoringView } from '../features/onboarding/RestoringView';
 import { EmptyState } from '../features/session/EmptyState';
 import { SettingsButton } from '../features/settings/SettingsButton';
-import { SettingsView } from '../features/settings/SettingsView';
-import { useSettingsStore } from '../features/settings/settings.store';
+import { SettingsModal } from '../features/settings/SettingsModal';
 import { SidePanel } from '../features/explorer/SidePanel';
 import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
@@ -52,8 +51,6 @@ export function App() {
     if (initialized && !restoring) setInitialRestoreVisible(false);
   }, [initialized, restoring]);
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
-  const standalone = useSettingsStore((s) => s.standalone);
-  const hideStandalone = useSettingsStore((s) => s.hideStandalone);
   const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
   const panelOpen = useLayoutStore((s) => s.panelOpen);
 
@@ -86,6 +83,7 @@ export function App() {
         </div>
       )}
       <CommandPalette />
+      <SettingsModal />
       <AppShell
         sidebar={
           <>
@@ -108,7 +106,7 @@ export function App() {
               <div style={{ padding: '6px var(--space-2)' }}>
                 <PanelToggle side="left" />
               </div>
-              {standalone ? <SettingsView onClose={hideStandalone} /> : <EmptyState />}
+              <EmptyState />
             </>
           )
         }
