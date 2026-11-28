@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PluginPanel } from '@luna/shared';
 import { useTranslation } from 'react-i18next';
 import { ChangesPanel } from '../git/ChangesPanel';
@@ -10,6 +10,7 @@ import { useWorkspaceStore } from '../workspace/workspace.store';
 import { PluginPanelFrame } from '../plugins/PluginPanelFrame';
 import { usePluginContributions } from '../plugins/use-plugin-contributions';
 import { PanelToggle } from '../layout/PanelToggle';
+import { useLayoutStore } from '../layout/layout.store';
 import { FileTree } from './FileTree';
 import styles from './SidePanel.module.css';
 
@@ -27,6 +28,10 @@ export function SidePanel() {
   const active = useWorkspaceStore((s) =>
     session ? (s.bySession[session.localId] ?? emptyTabs).active : null,
   );
+  const reveal = useLayoutStore((s) => s.reveal);
+  useEffect(() => {
+    if (reveal) setTab('files');
+  }, [reveal]);
   const open = useWorkspaceStore((s) => s.open);
   const openDiff = useWorkspaceStore((s) => s.openDiff);
   if (!session) return null;
@@ -67,6 +72,7 @@ export function SidePanel() {
               key={session.localId}
               root={session.cwd}
               activePath={active}
+              reveal={reveal}
               onOpen={(path) => void open(session.localId, session.cwd, path)}
             />
           )}

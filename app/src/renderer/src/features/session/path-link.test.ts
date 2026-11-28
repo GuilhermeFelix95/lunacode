@@ -14,6 +14,12 @@ describe('toProjectPath', () => {
     expect(toProjectPath(cwd, 'README.md')).toBe('README.md');
   });
 
+  it('accepts folders written with a slash', () => {
+    expect(toProjectPath(cwd, 'src/')).toBe('src');
+    expect(toProjectPath(cwd, 'src/components')).toBe('src/components');
+    expect(toProjectPath(cwd, 'C:\\Users\\me\\proj\\src\\')).toBe('src');
+  });
+
   it('rejects paths outside the project, urls, globs and plain words', () => {
     expect(toProjectPath(cwd, 'C:\\Users\\me\\other\\a.ts')).toBeNull();
     expect(toProjectPath(cwd, '../a.ts')).toBeNull();
