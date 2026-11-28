@@ -1,0 +1,395 @@
+<title>Luna Foundations</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: a quiet specification board. Page chrome is fixed dark; every swatch and demo
+   is rendered inside a themed frame (.t-dark / .t-light) so both Luna themes are judged side by side. */
+:root, .t-dark {
+  --color-bg: #0d0e11;
+  --color-surface: #121317;
+  --color-fill-1: #181a1f;
+  --color-fill-2: #20232a;
+  --color-border: #ffffff1a;
+  --color-border-hover: #ffffff38;
+  --color-divider: #ffffff0f;
+  --color-text: #e7e8ec;
+  --color-text-muted: #a4a6b0;
+  --color-text-placeholder: #84868f;
+  --color-text-disabled: #5a5c65;
+  --color-tint-hover-soft: #ffffff0a;
+  --color-tint-hover: #ffffff12;
+  --color-tint-selected: #ffffff1a;
+  --color-tint-pressed: #ffffff24;
+  --color-primary: #e7e8ec;
+  --color-primary-hover: #ffffff;
+  --color-primary-pressed: #c9cad1;
+  --color-on-primary: #0d0e11;
+  --color-accent: #86a0ff;
+  --color-accent-bg: #86a0ff1f;
+  --color-focus: #86a0ff;
+  --color-overlay: #000000a6;
+  --color-shadow: #00000066;
+  --color-shadow-strong: #000000a6;
+  --color-success: #5fc08f;
+  --color-success-bg: #5fc08f1f;
+  --color-warn: #e0a84a;
+  --color-warn-bg: #e0a84a1f;
+  --color-danger: #ef6b66;
+  --color-danger-bg: #ef6b661f;
+
+  --font-sans: 'Geist', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', 'Cascadia Mono', Consolas, monospace;
+  --radius-sm: 4px; --radius-md: 6px; --radius-lg: 10px; --radius-full: 999px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  color-scheme: dark;
+}
+.t-light {
+  --color-bg: #f7f7f9;
+  --color-surface: #ffffff;
+  --color-fill-1: #f0f1f4;
+  --color-fill-2: #e7e8ec;
+  --color-border: #0d0e1a1f;
+  --color-border-hover: #0d0e1a47;
+  --color-divider: #0d0e1a14;
+  --color-text: #15161a;
+  --color-text-muted: #5b5d68;
+  --color-text-placeholder: #72747f;
+  --color-text-disabled: #a9abb4;
+  --color-tint-hover-soft: #0d0e1a0a;
+  --color-tint-hover: #0d0e1a12;
+  --color-tint-selected: #0d0e1a1a;
+  --color-tint-pressed: #0d0e1a24;
+  --color-primary: #15161a;
+  --color-primary-hover: #2a2c33;
+  --color-primary-pressed: #3c3e47;
+  --color-on-primary: #ffffff;
+  --color-accent: #3d58d6;
+  --color-accent-bg: #3d58d61a;
+  --color-focus: #3d58d6;
+  --color-overlay: #0d0e1a66;
+  --color-shadow: #0d0e1a1f;
+  --color-shadow-strong: #0d0e1a40;
+  --color-success: #1f8a56;
+  --color-success-bg: #1f8a561a;
+  --color-warn: #a8680a;
+  --color-warn-bg: #a8680a1a;
+  --color-danger: #c93b36;
+  --color-danger-bg: #c93b361a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--color-bg); color: var(--color-text);
+  font: 400 14px/21px var(--font-sans);
+  padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
+h1 { font-size: 28px; line-height: 36px; letter-spacing: -0.01em; }
+h2 { font-size: 20px; line-height: 28px; }
+h3 { font-size: 13px; line-height: 18px; color: var(--color-text-muted); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
+p { margin: 0; max-width: 65ch; color: var(--color-text-muted); }
+code, .mono { font-family: var(--font-mono); font-size: 12.5px; }
+section { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.head { display: flex; flex-direction: column; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.frame { background: var(--color-bg); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.frame > h3 { color: var(--color-text-muted); }
+.scroll { overflow-x: auto; }
+
+/* colour roles */
+.roles { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.role { display: grid; grid-template-columns: 22px 1fr; gap: 12px; align-items: center; }
+.sw { width: 22px; height: 22px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--c); }
+.role span.n { font-family: var(--font-mono); font-size: 12px; }
+.role span.j { color: var(--color-text-muted); font-size: 12px; display: block; line-height: 16px; }
+.grounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ground { height: 56px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--c); padding: 8px; font: 12px/16px var(--font-mono); color: var(--color-text-muted); }
+
+/* type */
+.spec { display: grid; grid-template-columns: 96px 1fr; gap: 4px 20px; align-items: baseline; padding-block: 10px; border-top: 1px solid var(--color-divider); }
+.spec:first-of-type { border-top: 0; }
+.spec .meta { font: 12px/16px var(--font-mono); color: var(--color-text-muted); }
+.t-display { font: 500 28px/36px var(--font-sans); letter-spacing: -0.01em; }
+.t-heading { font: 500 20px/28px var(--font-sans); }
+.t-title { font: 500 16px/24px var(--font-sans); }
+.t-body { font: 400 14px/21px var(--font-sans); }
+.t-small { font: 400 13px/18px var(--font-sans); }
+.t-caption { font: 400 12px/16px var(--font-sans); }
+.t-code { font: 400 13px/20px var(--font-mono); }
+
+/* scales */
+.bars { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.bar { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font: 12px/16px var(--font-mono); color: var(--color-text-muted); }
+.bar i { display: block; background: var(--color-accent); height: 12px; width: var(--w); border-radius: 2px; opacity: .85; }
+.rad { width: 64px; height: 44px; border: 1px solid var(--color-border-hover); background: var(--color-fill-1); border-radius: var(--r); }
+.shadowbox { width: 160px; height: 64px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); display: grid; place-items: center; font: 12px var(--font-mono); color: var(--color-text-muted); }
+.floating-1 { box-shadow: 0 4px 16px var(--color-shadow); }
+.floating-2 { box-shadow: 0 12px 40px var(--color-shadow-strong); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-top: 1px solid var(--color-divider); vertical-align: top; }
+th { color: var(--color-text-muted); font-weight: 500; font-size: 12px; }
+td.mono { white-space: nowrap; }
+
+/* interaction demos */
+.demo { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
+.state { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; font: 11.5px/16px var(--font-mono); color: var(--color-text-muted); }
+.btn { font: 500 13px/18px var(--font-sans); padding: 7px 14px; border-radius: var(--radius-md); cursor: pointer; border: 1px solid transparent; transition: background-color .12s var(--ease), border-color .12s var(--ease); display: inline-flex; align-items: center; gap: 8px; min-width: 96px; justify-content: center; }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+.btn-primary.is-hover { background: var(--color-primary-hover); }
+.btn-primary.is-pressed { background: var(--color-primary-pressed); }
+.btn-secondary { background: var(--color-fill-1); color: var(--color-text); border-color: var(--color-border); }
+.btn-secondary.is-hover { border-color: var(--color-border-hover); }
+.btn-secondary.is-pressed { background: var(--color-fill-2); border-color: var(--color-border-hover); }
+.btn-ghost { background: transparent; color: var(--color-text); }
+.btn-ghost.is-hover { background: var(--color-tint-hover-soft); }
+.btn-ghost.is-pressed { background: var(--color-tint-pressed); }
+.btn-ghost.is-selected { background: var(--color-tint-selected); }
+.is-focus { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.is-disabled { color: var(--color-text-disabled); cursor: not-allowed; }
+.btn-primary.is-disabled { background: var(--color-fill-2); }
+.btn-secondary.is-disabled { background: var(--color-fill-1); }
+.spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* in-context sample */
+.ctx { display: grid; grid-template-columns: 220px 1fr; border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); min-height: 320px; }
+.side { background: var(--color-bg); border-right: 1px solid var(--color-divider); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+.grp { font: 500 11px/16px var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-muted); padding: 8px 8px 4px; }
+.sess { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-md); font-size: 13px; line-height: 18px; }
+.sess.sel { background: var(--color-tint-selected); }
+.sess.hov { background: var(--color-tint-hover-soft); }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
+.dot.pulse { box-shadow: 0 0 0 0 var(--c); animation: pulse 2s var(--ease) infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); } 70%,100% { box-shadow: 0 0 0 6px transparent; } }
+@media (prefers-reduced-motion: reduce) { .dot.pulse { animation: none; } }
+.sess em { margin-left: auto; font: normal 11.5px/16px var(--font-sans); color: var(--color-text-muted); }
+.chat { padding: 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.col { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 14px; }
+.msg-user { align-self: flex-end; background: var(--color-fill-2); padding: 8px 12px; border-radius: var(--radius-lg); max-width: 85%; }
+.msg-agent { color: var(--color-text); }
+.tool { display: flex; align-items: center; gap: 8px; padding: 4px 8px; margin-inline: -8px; border-radius: var(--radius-md); font: 12.5px/18px var(--font-mono); color: var(--color-text-muted); }
+.tool:hover { background: var(--color-tint-hover-soft); }
+.tool b { font-weight: 500; color: var(--color-text); }
+.ask { border: 1px solid var(--color-border-hover); border-radius: var(--radius-lg); padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--color-fill-1); }
+.ask pre { margin: 0; font: 12.5px/18px var(--font-mono); color: var(--color-text-muted); white-space: pre-wrap; }
+.ask .row { display: flex; gap: 8px; flex-wrap: wrap; }
+kbd { font: 11px/14px var(--font-mono); border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0 4px; color: var(--color-text-muted); }
+@media (max-width: 640px) { .ctx { grid-template-columns: 1fr; } .side { border-right: 0; border-bottom: 1px solid var(--color-divider); } .spec { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><defs><mask id="m"><rect width="28" height="28" fill="#fff"/><circle cx="19" cy="11" r="9" fill="#000"/></mask></defs><circle cx="13" cy="15" r="11" fill="var(--color-text)" mask="url(#m)"/></svg>
+      <h1>Luna foundations</h1>
+    </div>
+    <p>Proposal for approval: colour roles in dark and light, type, spacing, radius, shadows, layout, motion and the interaction rules every component will follow. Nothing here is built in the app yet.</p>
+  </header>
+
+  <section>
+    <h2>How it feels</h2>
+    <p>Neutrals carry about 95% of the interface. One cool blue accent marks what is live (focus, the working state, links). The primary action is the text colour itself, light on dark and dark on light, so no loud button competes with the agent's output. Prose is sans, only code and commands are mono. Shadows exist only on floating things.</p>
+  </section>
+
+  <section>
+    <h2>Colour roles</h2>
+    <p>Components ask for roles, never raw values. A plugin theme replaces these same roles and nothing else.</p>
+    <div class="pair">
+      <div class="frame t-dark">
+        <h3>Dark (default)</h3>
+        <div class="grounds">
+          <div class="ground" style="--c: var(--color-bg)">bg</div>
+          <div class="ground" style="--c: var(--color-surface)">surface</div>
+          <div class="ground" style="--c: var(--color-fill-1)">fill-1</div>
+        </div>
+        <div class="roles" data-roles></div>
+      </div>
+      <div class="frame t-light">
+        <h3>Light</h3>
+        <div class="grounds">
+          <div class="ground" style="--c: var(--color-bg)">bg</div>
+          <div class="ground" style="--c: var(--color-surface)">surface</div>
+          <div class="ground" style="--c: var(--color-fill-1)">fill-1</div>
+        </div>
+        <div class="roles" data-roles></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <p>Geist for interface and prose, Geist Mono for code, commands and paths. Both are open source (SIL OFL) and will be bundled with the app, because Luna makes no network calls of its own. Fallbacks: Segoe UI, Cascadia Mono.</p>
+    <div class="frame t-dark">
+      <div class="spec"><span class="meta">display<br>28 / 36 · 500</span><span class="t-display">Three sessions need you</span></div>
+      <div class="spec"><span class="meta">heading<br>20 / 28 · 500</span><span class="t-heading">Review changes before they land</span></div>
+      <div class="spec"><span class="meta">title<br>16 / 24 · 500</span><span class="t-title">Refactor the auth middleware</span></div>
+      <div class="spec"><span class="meta">body<br>14 / 21 · 400</span><span class="t-body">I read the three handlers and moved the token check into one place. The tests still pass, but one old route used the removed helper.</span></div>
+      <div class="spec"><span class="meta">small<br>13 / 18 · 400</span><span class="t-small">Claude Code · v2.1.211 · logged in</span></div>
+      <div class="spec"><span class="meta">caption<br>12 / 16 · 400</span><span class="t-caption">Updated 2 minutes ago · feat/session-store</span></div>
+      <div class="spec"><span class="meta">code<br>13 / 20 · 400 mono</span><span class="t-code">pnpm --filter @luna/app typecheck</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Spacing, radius, shadow, layout, motion</h2>
+    <div class="pair">
+      <div class="frame t-dark">
+        <h3>Spacing · 4 px base</h3>
+        <div class="bars">
+          <div class="bar"><i style="--w:4px"></i>4</div><div class="bar"><i style="--w:8px"></i>8</div><div class="bar"><i style="--w:12px"></i>12</div>
+          <div class="bar"><i style="--w:16px"></i>16</div><div class="bar"><i style="--w:24px"></i>24</div><div class="bar"><i style="--w:32px"></i>32</div><div class="bar"><i style="--w:48px"></i>48</div>
+        </div>
+        <h3>Radius</h3>
+        <div class="bars">
+          <div class="bar"><div class="rad" style="--r:4px"></div>sm 4 · tags, kbd</div>
+          <div class="bar"><div class="rad" style="--r:6px"></div>md 6 · buttons, rows</div>
+          <div class="bar"><div class="rad" style="--r:10px"></div>lg 10 · cards, popovers</div>
+          <div class="bar"><div class="rad" style="--r:999px"></div>full · dots, pills</div>
+        </div>
+      </div>
+      <div class="frame t-dark">
+        <h3>Shadow · floating things only</h3>
+        <div class="bars">
+          <div class="bar"><div class="shadowbox floating-1">menu, tooltip</div>shadow</div>
+          <div class="bar"><div class="shadowbox floating-2">dialog, palette</div>shadow-strong</div>
+        </div>
+        <h3>Motion</h3>
+        <table>
+          <tr><td class="mono">quick 120 ms</td><td>hover, press, tint changes</td></tr>
+          <tr><td class="mono">fast 200 ms</td><td>menus and tooltips closing</td></tr>
+          <tr><td class="mono">medium 300 ms</td><td>panels and dialogs opening (closing uses fast)</td></tr>
+          <tr><td class="mono">ease</td><td><code>cubic-bezier(0.2, 0, 0, 1)</code>; all motion off under reduced motion</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="frame t-dark scroll">
+      <h3>Layout</h3>
+      <table>
+        <tr><th>Piece</th><th>Size</th><th>Note</th></tr>
+        <tr><td>Window minimum</td><td class="mono">960 × 600</td><td>Assumed in DESIGN.md</td></tr>
+        <tr><td>Title bar</td><td class="mono">36 px</td><td>Drag area and window controls only</td></tr>
+        <tr><td>Sidebar</td><td class="mono">264 px (220 to 360)</td><td>Resizable, collapsible; sessions grouped by project</td></tr>
+        <tr><td>Conversation column</td><td class="mono">max 720 px, centred</td><td>About 80 characters per line</td></tr>
+        <tr><td>Side panel (diff, files, git)</td><td class="mono">360 px (280 to 60%)</td><td>Splittable; plugin panels dock here</td></tr>
+        <tr><td>Status bar</td><td class="mono">24 px</td><td>Plugin items appear on the right</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Interaction rules</h2>
+    <p>Written once. Every component follows them instead of inventing its own.</p>
+    <div class="pair">
+      <div class="frame t-dark" id="demo-dark"></div>
+      <div class="frame t-light" id="demo-light"></div>
+    </div>
+    <div class="frame t-dark scroll">
+      <table>
+        <tr><th>State</th><th>Bordered pieces (inputs, secondary buttons, cards)</th><th>Borderless pieces (rows, ghost buttons, tabs)</th><th>Primary action</th></tr>
+        <tr><td>Hover</td><td>Border darkens to <code>border-hover</code>; background unchanged</td><td><code>tint-hover-soft</code></td><td><code>primary-hover</code></td></tr>
+        <tr><td>Pressed</td><td><code>fill-2</code> plus <code>border-hover</code></td><td><code>tint-pressed</code></td><td><code>primary-pressed</code></td></tr>
+        <tr><td>Selected</td><td><code>tint-selected</code>, border unchanged</td><td><code>tint-selected</code>; weight never changes</td><td>Not applicable</td></tr>
+        <tr><td>Focus</td><td colspan="3">2 px <code>focus</code> ring, 2 px offset, keyboard only (<code>:focus-visible</code>)</td></tr>
+        <tr><td>Disabled</td><td colspan="3"><code>text-disabled</code> on the resting fill; no hover; <code>not-allowed</code> cursor</td></tr>
+        <tr><td>Loading</td><td colspan="3">Same size as resting; label stays, a 12 px spinner replaces the icon or sits left; pointer events off</td></tr>
+        <tr><td>Rule</td><td colspan="3">At most one primary action per screen. Hover is always subtler than selected. Rows in lists keep a 2 px gap.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Everything together</h2>
+    <p>A sample only to judge the foundations, not the shell design. The sidebar groups sessions by project; state is shown by a dot and a word, never by colour alone.</p>
+    <div class="pair">
+      <div class="frame t-dark" data-ctx></div>
+      <div class="frame t-light" data-ctx></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Status colours</h2>
+    <table>
+      <tr><th>Session state</th><th>Role</th><th>Shown as</th></tr>
+      <tr><td>Working</td><td class="mono">accent</td><td>Blue dot with a slow pulse (static under reduced motion), word "Working"</td></tr>
+      <tr><td>Needs you</td><td class="mono">warn</td><td>Amber dot, word "Needs you"; also the count in the sidebar group</td></tr>
+      <tr><td>Idle</td><td class="mono">text-muted</td><td>Grey dot, no word</td></tr>
+      <tr><td>Failed</td><td class="mono">danger</td><td>Red dot, word "Failed"</td></tr>
+      <tr><td>Done</td><td class="mono">success</td><td>Green dot, shown briefly after a turn completes</td></tr>
+    </table>
+  </section>
+</div>
+
+<script>
+const roles = [
+  ['text', 'Main text'], ['text-muted', 'Secondary text'], ['text-placeholder', 'Empty field hint, lighter than muted'], ['text-disabled', 'Unavailable'],
+  ['bg', 'App ground'], ['surface', 'Panels, content'], ['fill-1', 'Inputs, secondary buttons'], ['fill-2', 'Pressed fills, user bubble'],
+  ['border', 'One line weight'], ['border-hover', 'Quiet hover for bordered pieces'], ['divider', 'Between rows'],
+  ['tint-hover-soft', 'Hover on borderless'], ['tint-selected', 'Selected row or tab'], ['tint-pressed', 'Pressed borderless'],
+  ['primary', 'The one primary action'], ['accent', 'Live things: focus, working, links'], ['accent-bg', 'Tinted area for accent'],
+  ['success', 'Done'], ['warn', 'Needs you'], ['danger', 'Failed, destructive']
+];
+document.querySelectorAll('[data-roles]').forEach(box => {
+  roles.forEach(([n, j]) => {
+    const d = document.createElement('div');
+    d.className = 'role';
+    d.innerHTML = '<div class="sw" style="--c: var(--color-' + n + ')"></div><div><span class="n">--color-' + n + '</span><span class="j">' + j + '</span></div>';
+    box.appendChild(d);
+  });
+});
+const states = [
+  ['rest', ''], ['hover', 'is-hover'], ['pressed', 'is-pressed'], ['focus', 'is-focus'], ['disabled', 'is-disabled'], ['loading', 'is-loading'], ['selected', 'is-selected']
+];
+function demo(host, theme) {
+  const rows = [['Primary', 'btn-primary'], ['Secondary (bordered)', 'btn-secondary'], ['Ghost (borderless)', 'btn-ghost']];
+  host.innerHTML = '<h3>' + theme + ' · states matrix</h3>';
+  rows.forEach(([label, cls]) => {
+    const row = document.createElement('div');
+    row.className = 'demo';
+    states.forEach(([s, sc]) => {
+      if (cls === 'btn-primary' && s === 'selected') return;
+      const w = document.createElement('div');
+      w.className = 'state';
+      const loading = s === 'loading';
+      w.innerHTML = '<button type="button" class="btn ' + cls + ' ' + (loading ? '' : sc) + '"' + (s === 'disabled' ? ' disabled' : '') + '>' + (loading ? '<span class="spin"></span>' : '') + 'Approve</button>' + s;
+      row.appendChild(w);
+    });
+    const t = document.createElement('div');
+    t.className = 't-caption';
+    t.style.color = 'var(--color-text-muted)';
+    t.style.width = '100%';
+    t.textContent = label;
+    host.appendChild(t);
+    host.appendChild(row);
+  });
+}
+demo(document.getElementById('demo-dark'), 'Dark');
+demo(document.getElementById('demo-light'), 'Light');
+document.querySelectorAll('[data-ctx]').forEach(host => {
+  host.style.padding = '0';
+  host.innerHTML =
+    '<div class="ctx">' +
+      '<div class="side">' +
+        '<div class="grp">luna-app · 2</div>' +
+        '<div class="sess sel"><span class="dot pulse" style="--c: var(--color-accent)"></span>Session store<em>Working</em></div>' +
+        '<div class="sess hov"><span class="dot" style="--c: var(--color-warn)"></span>Permission UI<em>Needs you</em></div>' +
+        '<div class="grp">api-gateway · 1</div>' +
+        '<div class="sess"><span class="dot" style="--c: var(--color-text-muted)"></span>Rate limiter</div>' +
+        '<div class="sess"><span class="dot" style="--c: var(--color-danger)"></span>Fix flaky test<em>Failed</em></div>' +
+      '</div>' +
+      '<div class="chat"><div class="col">' +
+        '<div class="msg-user">Move the token check into one middleware.</div>' +
+        '<div class="msg-agent">I read the three handlers and found the same check in each. I will extract it and update the routes.</div>' +
+        '<div class="tool"><span>›</span><b>Read</b> src/auth/handlers.ts</div>' +
+        '<div class="tool"><span>›</span><b>Edit</b> src/auth/middleware.ts</div>' +
+        '<div class="ask"><strong class="t-small" style="font-weight:500">Run a command?</strong><pre>pnpm --filter @luna/app test</pre>' +
+          '<div class="row"><button type="button" class="btn btn-primary">Allow</button><button type="button" class="btn btn-secondary">Always allow</button><button type="button" class="btn btn-ghost">Deny</button></div></div>' +
+      '</div></div>' +
+    '</div>';
+});
+</script>

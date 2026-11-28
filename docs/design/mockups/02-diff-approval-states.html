@@ -1,0 +1,323 @@
+<title>Luna Edit Approval States</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Screen 2: three ways to review an edit diff inside the approval card. Same approved tokens and components as screens 1. */
+:root,.t-dark{
+  --color-bg:#0d0e11;--color-surface:#121317;--color-fill-1:#181a1f;--color-fill-2:#20232a;
+  --color-border:#ffffff1a;--color-border-hover:#ffffff38;--color-divider:#ffffff0f;
+  --color-text:#e7e8ec;--color-text-muted:#a4a6b0;--color-text-placeholder:#84868f;--color-text-disabled:#5a5c65;
+  --color-tint-hover-soft:#ffffff0a;--color-tint-selected:#ffffff1a;--color-tint-pressed:#ffffff24;
+  --color-primary:#e7e8ec;--color-on-primary:#0d0e11;--color-accent:#86a0ff;--color-accent-bg:#86a0ff1f;--color-focus:#86a0ff;
+  --color-shadow:#00000066;--color-success:#5fc08f;--color-warn:#e0a84a;--color-warn-bg:#e0a84a1f;--color-danger:#ef6b66;
+  --font-sans:'Geist','Segoe UI',system-ui,sans-serif;--font-mono:'Geist Mono','Cascadia Mono',Consolas,monospace;
+  --radius-sm:4px;--radius-md:6px;--radius-lg:10px;--ease:cubic-bezier(.2,0,0,1);color-scheme:dark}
+.t-light{
+  --color-bg:#f7f7f9;--color-surface:#fff;--color-fill-1:#f0f1f4;--color-fill-2:#e7e8ec;
+  --color-border:#0d0e1a1f;--color-border-hover:#0d0e1a47;--color-divider:#0d0e1a14;
+  --color-text:#15161a;--color-text-muted:#5b5d68;--color-text-placeholder:#72747f;--color-text-disabled:#a9abb4;
+  --color-tint-hover-soft:#0d0e1a0a;--color-tint-selected:#0d0e1a1a;--color-tint-pressed:#0d0e1a24;
+  --color-primary:#15161a;--color-on-primary:#fff;--color-accent:#3d58d6;--color-accent-bg:#3d58d61a;--color-focus:#3d58d6;
+  --color-shadow:#0d0e1a1f;--color-success:#1f8a56;--color-warn:#a8680a;--color-warn-bg:#a8680a1a;--color-danger:#c93b36;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 14px/21px var(--font-sans);padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font:500 28px/36px var(--font-sans)} h2{margin:0;font:500 18px/26px var(--font-sans)}
+p{margin:0;color:var(--color-text-muted);max-width:68ch}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 13px/18px var(--font-sans);padding:6px 12px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--color-tint-selected);border-color:var(--color-border-hover)}
+.chip:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.opt{display:flex;flex-direction:column;gap:12px}
+.pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pros div{border-top:1px solid var(--color-divider);padding-top:8px;color:var(--color-text-muted);font-size:13px;line-height:19px}
+.pros b{color:var(--color-text);font-weight:500}
+.scroller{overflow-x:auto;border-radius:12px}
+
+/* app mock (same as screen 1) */
+.app{min-width:900px;height:640px;display:grid;background:var(--color-bg);color:var(--color-text);border:1px solid var(--color-border);border-radius:12px;overflow:hidden;font:400 13px/18px var(--font-sans);grid-template-rows:1fr 24px}
+.body{display:grid;grid-template-columns:264px 1fr;min-height:0}
+.status{display:flex;align-items:center;gap:14px;padding:0 12px;border-top:1px solid var(--color-divider);color:var(--color-text-muted);font-size:11.5px}
+.status .sp{margin-left:auto;display:flex;gap:14px}
+.side{background:var(--color-bg);border-right:1px solid var(--color-divider);padding:10px 8px;display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
+.grp{display:flex;align-items:center;font:500 11px/16px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted);padding:10px 8px 4px}
+.grp span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:400}
+.row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;white-space:nowrap}
+.row.sel{background:var(--color-tint-selected)}
+.row .t{overflow:hidden;text-overflow:ellipsis}
+.row em{margin-left:auto;font:normal 11.5px/16px var(--font-sans);color:var(--color-text-muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.new{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;color:var(--color-text-muted);margin-top:auto}
+.new kbd{margin-left:auto}
+kbd{font:11px/14px var(--font-mono);border:1px solid var(--color-border);border-radius:4px;padding:0 4px;color:var(--color-text-muted)}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--color-surface)}
+.mhead{display:flex;align-items:center;gap:10px;padding:0 16px;height:40px;border-bottom:1px solid var(--color-divider);flex:none}
+.mhead b{font-weight:500}.mhead .mut{color:var(--color-text-muted)}
+.mhead .sp{margin-left:auto}
+.ico{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.convo{flex:1;overflow:hidden;padding:20px 16px 8px;display:flex;flex-direction:column;align-items:center;min-height:0}
+.col{width:100%;max-width:720px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.mu{align-self:flex-end;background:var(--color-fill-2);padding:8px 12px;border-radius:10px;max-width:80%}
+.ma{color:var(--color-text);line-height:21px;font-size:14px}
+.tool{display:flex;align-items:center;gap:8px;padding:3px 8px;margin-inline:-8px;border-radius:6px;font:12.5px/18px var(--font-mono);color:var(--color-text-muted)}
+.tool b{font-weight:500;color:var(--color-text)}
+.comp{flex:none;padding:8px 16px 14px;display:flex;justify-content:center}
+.cbox{width:100%;max-width:720px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-fill-1);padding:10px 10px 8px 12px;display:flex;flex-direction:column;gap:8px}
+.cbox .ph{color:var(--color-text-placeholder);font-size:14px}
+.cbar{display:flex;align-items:center;gap:8px;color:var(--color-text-muted);font-size:12px}
+.btn{font:500 13px/18px var(--font-sans);padding:6px 14px;border-radius:6px;border:1px solid transparent;color:var(--color-text);background:transparent;white-space:nowrap}
+.bp{background:var(--color-primary);color:var(--color-on-primary)}.bs{background:var(--color-fill-1);border-color:var(--color-border)}
+.acts{display:flex;gap:8px;align-items:center}
+.acts .hint{margin-left:auto;color:var(--color-text-muted);font-size:11.5px;display:flex;gap:6px;align-items:center}
+
+/* approval card + diff (new for screen 2) */
+.card{border:1px solid var(--color-border-hover);border-radius:10px;background:var(--color-fill-1);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card>.pad{padding:12px}
+.ctitle{font-weight:500;font-size:13px;display:flex;align-items:center;gap:8px}
+.frow{display:flex;align-items:center;gap:8px;padding:8px 12px;min-width:0}
+.frow .path{font:12.5px/18px var(--font-mono);color:var(--color-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;min-width:0}
+.frow .path bdi{direction:ltr;unicode-bidi:isolate}
+.frow .path b{color:var(--color-text);font-weight:500}
+.cnt{margin-left:auto;font:12px/16px var(--font-mono);display:flex;gap:8px;flex:none}
+.cnt .p{color:var(--color-success)}.cnt .m{color:var(--color-danger)}
+.tag{font:500 11px/16px var(--font-sans);padding:0 6px;border-radius:4px;background:var(--color-accent-bg);color:var(--color-accent);flex:none}
+.chev{transition:transform 120ms var(--ease)}.open .chev{transform:rotate(90deg)}
+.diff{font:12px/18px var(--font-mono);border-top:1px solid var(--color-divider);background:var(--color-surface);overflow:auto;min-height:0}
+.diff .ln{display:grid;grid-template-columns:var(--g,0) 1fr;min-width:max-content}
+.diff .ln i{font-style:normal;color:var(--color-text-disabled);text-align:right;padding:0 8px;user-select:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.diff .ln code{font:inherit;white-space:pre;padding:0 10px 0 8px;color:var(--color-text-muted)}
+.diff .ln.a{background:color-mix(in srgb,var(--color-success) 14%,transparent)}.diff .ln.a code{color:var(--color-text)}
+.diff .ln.d{background:color-mix(in srgb,var(--color-danger) 14%,transparent)}.diff .ln.d code{color:var(--color-text)}
+.diff .ln.h{background:var(--color-fill-1);color:var(--color-text-muted)}.diff .ln.h code{color:var(--color-text-muted)}
+.more{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid var(--color-divider);color:var(--color-text-muted);font:12px/16px var(--font-sans);background:var(--color-surface)}
+.foot{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--color-divider);background:var(--color-fill-1)}
+.link{color:var(--color-text);text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--color-border-hover)}
+.sep{border-top:1px solid var(--color-divider)}
+
+/* states sheet */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px;align-items:start}
+.cell{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cell .cap{display:flex;flex-direction:column;gap:2px}
+.cell .cap b{font-weight:500;font-size:14px}
+.cell .cap span{color:var(--color-text-muted);font-size:13px;line-height:19px}
+.stage{background:var(--color-surface);border:1px solid var(--color-border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0;font:400 13px/18px var(--font-sans)}
+.btn[disabled]{color:var(--color-text-disabled)}
+.bp[disabled]{background:var(--color-fill-2);color:var(--color-text-disabled)}
+.bs[disabled]{color:var(--color-text-disabled);background:var(--color-fill-1)}
+.btn.focus{outline:2px solid var(--color-focus);outline-offset:2px}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;margin-right:6px;animation:sp 700ms linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none;border-right-color:currentColor;opacity:.6}}
+.note{display:flex;gap:8px;align-items:flex-start;padding:8px 12px;border-top:1px solid var(--color-divider);font-size:12.5px;line-height:18px;color:var(--color-text);background:var(--color-warn-bg)}
+.note.err{background:color-mix(in srgb,var(--color-danger) 12%,transparent)}
+.note b{font-weight:500}
+.st{margin-left:auto;display:flex;align-items:center;gap:6px;font:12px/16px var(--font-sans);color:var(--color-text-muted)}
+.queue{color:var(--color-text-muted);font-size:12px;padding:0 2px;display:flex;gap:6px;align-items:center}
+.plain{color:var(--color-text-muted);font-size:12.5px;line-height:18px;padding:10px 12px;border-top:1px solid var(--color-divider);background:var(--color-surface)}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap;color:var(--color-text-muted);font-size:13px}
+</style>
+
+<div class="page">
+  <header style="display:flex;flex-direction:column;gap:10px">
+    <h1>Screen 2 · Edit approval, all states (option A)</h1>
+    <p>Option A: the card shows the first hunk and a summary, and expands to the full unified diff. Every state below keeps the card's width and the button row's size, so nothing jumps when the state changes. Each one says what you can do next.</p>
+    <div class="ctrl" role="group" aria-label="Theme">
+      <button class="chip" id="th-dark" aria-pressed="true">Dark</button>
+      <button class="chip" id="th-light" aria-pressed="false">Light</button>
+    </div>
+  </header>
+  <div id="sheet" style="display:flex;flex-direction:column;gap:44px"></div>
+</div>
+
+<script>
+const I = {
+  plus:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  chev:'<svg class="ico chev" style="width:12px;height:12px" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  file:'<svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+  send:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  x:'<svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+};
+const D = c => '<span class="dot" style="--c:var(--color-'+c+')"></span>';
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* realistic data: long path, a very long line, four hunks */
+const P1 = ['packages/auth-service/src/middleware/','verify-organization-scoped-token.ts'];
+const H1 = [
+ ['h','','','@@ -12,9 +12,14 @@ import { getOrganizationMembership } from "../membership";'],
+ ['c',12,12,'export async function verifyOrganizationScopedToken('],
+ ['c',13,13,'  request: AuthenticatedRequest,'],
+ ['d',14,'','  reply: FastifyReply'],
+ ['a','',14,'  reply: FastifyReply,'],
+ ['a','',15,'  options: { allowExpiredWithinSeconds?: number } = {}'],
+ ['c',15,16,') {'],
+ ['c',16,17,'  const token = extractBearerToken(request.headers.authorization);'],
+ ['d',17,'','  if (!token) return reply.code(401).send({ error: "Missing token" });'],
+ ['a','',18,'  if (!token) {'],
+ ['a','',19,'    return reply.code(401).send({ error: "Missing token", hint: "Send the token in the Authorization header as Bearer <token>, or sign in again to get a new one." });'],
+ ['a','',20,'  }'],
+ ['h','','','@@ -41,6 +46,11 @@ export async function verifyOrganizationScopedToken('],
+ ['c',41,46,'  const membership = await getOrganizationMembership(claims.sub, claims.org);'],
+ ['d',42,'','  if (!membership) return reply.code(403).send({ error: "Forbidden" });'],
+ ['a','',47,'  if (!membership || membership.status !== "active") {'],
+ ['a','',48,'    return reply.code(403).send({ error: "Forbidden" });'],
+ ['a','',49,'  }'],
+ ['c',43,50,'  request.auth = { userId: claims.sub, organizationId: claims.org };'],
+ ['h','','','@@ -58,4 +68,9 @@ export async function verifyOrganizationScopedToken('],
+ ['c',58,68,'  return;'],
+ ['a','',69,'}'],
+ ['a','',70,''],
+ ['a','',71,'export const TOKEN_GRACE_SECONDS = 30;'],
+ ['h','','','@@ -80,3 +95,3 @@ function extractBearerToken(header?: string) {'],
+ ['d',80,'','  return header?.slice(7) ?? null;'],
+ ['a','',95,'  return header?.startsWith("Bearer ") ? header.slice(7) : null;'],
+];
+const P2 = ['packages/auth-service/src/routes/','organizations.routes.ts'];
+const H2 = [
+ ['h','','','@@ -5,3 +5,4 @@'],
+ ['c',5,5,'import { verifyOrganizationScopedToken } from "../middleware/verify-organization-scoped-token";'],
+ ['a','',6,'import { TOKEN_GRACE_SECONDS } from "../middleware/verify-organization-scoped-token";'],
+];
+const P3 = ['packages/auth-service/test/','verify-token.test.ts'];
+
+const lineHtml = (r, gutter) => {
+  const [t,o,n,txt] = r; const cls = t==='a'?'a':t==='d'?'d':t==='h'?'h':'';
+  const sign = t==='a'?'+':t==='d'?'-':t==='h'?'':' ';
+  const g = gutter ? '<i><span>'+o+'</span><span>'+n+'</span></i>' : '<i style="display:none"></i>';
+  return '<div class="ln '+cls+'" style="--g:'+(gutter?'72px':'0')+'">'+g+'<code>'+(t==='h'?'':sign+' ')+esc(txt)+'</code></div>';
+};
+const diff = (rows, {gutter=false,max=0,more=''}={}) =>
+  '<div class="diff" style="'+(max?'max-height:'+max+'px':'')+'">'+rows.map(r=>lineHtml(r,gutter)).join('')+'</div>'+more;
+const path = (p) => '<span class="path"><bdi>'+p[0]+'<b>'+p[1]+'</b></bdi></span>';
+const frow = (p, plus, minus, {open=false,tag=''}={}) =>
+  '<div class="frow'+(open?' open':'')+'">'+I.chev+I.file+path(p)+(tag?'<span class="tag">'+tag+'</span>':'')+'<span class="cnt"><span class="p">+'+plus+'</span><span class="m">−'+minus+'</span></span></div>';
+const acts = (hint=true) => '<div class="acts"><button class="btn bp">Allow</button><button class="btn bs">Always allow</button><button class="btn">Deny</button>'+(hint?'<span class="hint"><kbd>Enter</kbd> allow <kbd>Esc</kbd> deny</span>':'')+'</div>';
+
+const sidebar = '<aside class="side">'+
+  '<div class="grp">luna-app<span>2</span></div>'+
+  '<div class="row sel">'+D('warn')+'<span class="t">Move token check into middleware</span><em>Needs you</em></div>'+
+  '<div class="row">'+D('accent')+'<span class="t">Permission UI</span><em>Working</em></div>'+
+  '<div class="grp">api-gateway<span>1</span></div>'+
+  '<div class="row">'+D('warn')+'<span class="t">Rate limiter</span><em>Needs you</em></div>'+
+  '<div class="new">'+I.plus+'<span>New session</span><kbd>Ctrl N</kbd></div></aside>';
+
+const frame = (cardHtml) => '<div class="scroller"><div class="app"><div class="body">'+sidebar+
+  '<section class="main"><div class="mhead"><b>Move token check into middleware</b><span class="mut">Claude Code · luna-app</span></div>'+
+  '<div class="convo"><div class="col">'+
+  '<div class="mu">Move the token check into one middleware and make the 403 case stricter.</div>'+
+  '<div class="ma">I read the three handlers and found the same check in each. I will extract it into the middleware and tighten the membership check.</div>'+
+  '<div class="tool">'+I.chev+'<b>Read</b> packages/auth-service/src/routes/organizations.routes.ts</div>'+
+  cardHtml+'</div></div>'+
+  '<div class="comp"><div class="cbox"><span class="ph">Message Claude Code…</span><div class="cbar"><span>Mode:</span><span>Default</span></div></div></div>'+
+  '</section></div>'+
+  '<div class="status"><span>Claude Code</span><span>Mode: Default</span><span class="sp"><span>3 sessions</span><span>2 need you</span></span></div></div></div>';
+
+
+/* ---------- states, option A ---------- */
+const preview = (rows, extra) => diff(rows) + extra;
+const moreBar = (txt, act) => '<div class="more">'+txt+(act?'<span class="link" style="margin-left:auto">'+act+'</span>':'')+'</div>';
+const head = (title) => '<div class="pad" style="padding-bottom:0"><div class="ctitle">'+title+'</div></div>';
+const btns = (o={}) => {
+  const d = o.disabled ? ' disabled' : '';
+  const allow = o.allowLabel || 'Allow';
+  return '<div class="acts"><button class="btn bp'+(o.focus?' focus':'')+'"'+d+'>'+(o.loading?'<span class="spin"></span>':'')+allow+'</button>'+
+    '<button class="btn bs"'+d+'>Always allow</button><button class="btn"'+d+'>Deny</button>'+
+    (o.hint===false?'':'<span class="hint"><kbd>Enter</kbd> allow <kbd>Esc</kbd> deny</span>')+'</div>';
+};
+const foot = (inner) => '<div class="foot">'+inner+'</div>';
+const resolved = (name, p, plus, minus, word, color, open) =>
+  '<div class="tool" style="justify-content:flex-start">'+I.chev+'<b>'+name+'</b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">'+p[0]+p[1]+'</span>'+
+  '<span class="cnt" style="margin-left:8px"><span class="p">+'+plus+'</span><span class="m">−'+minus+'</span></span>'+
+  '<span class="st">'+D(color)+word+'</span></div>';
+
+const cells = [];
+const cell = (title, desc, inner) => cells.push('<div class="cell"><div class="cap"><b>'+title+'</b><span>'+desc+'</span></div><div class="stage">'+inner+'</div></div>');
+
+/* 1 main */
+cell('1 · Waiting for you','Main state. First hunk, a summary of the rest, and the decision. The session shows "Needs you".',
+  '<div class="card">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+preview(H1.slice(0,9), moreBar('4 hunks · showing the first','Show full diff'))+foot(btns())+'</div>');
+
+/* 2 expanded */
+cell('2 · Full diff open','"Show full diff" opens every hunk with line numbers. The diff scrolls inside the card (long lines scroll sideways); the buttons stay visible.',
+  '<div class="card" style="max-height:380px">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+diff(H1,{gutter:true,max:230})+foot(btns())+'</div>');
+
+/* 3 keyboard focus */
+cell('3 · Keyboard focus','The focus ring shows only from the keyboard. Enter allows and Esc denies, but only while the card has focus.',
+  '<div class="card">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+preview(H1.slice(0,9), moreBar('4 hunks · showing the first','Show full diff'))+foot(btns({focus:true}))+'</div>');
+
+/* 4 applying */
+cell('4 · Applying','After Allow: same size, other buttons disabled, Allow shows a spinner and "Allowing…". The diff stays readable.',
+  '<div class="card">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+preview(H1.slice(0,9), moreBar('4 hunks · showing the first','Show full diff'))+foot(btns({loading:true,disabled:true,allowLabel:'Allowing…',hint:false}))+'</div>');
+
+/* 5 applied */
+cell('5 · Applied','The card folds into a one-line row with the result. Click the row to read the diff again.',
+  resolved('Edit',P1,24,6,'Applied','success')+
+  '<div style="color:var(--color-text-muted);font-size:12px">Next: Claude keeps working. Nothing for you to do.</div>');
+
+/* 6 denied */
+cell('6 · Denied','Same fold, muted. Claude is told you said no and asks what to do instead. You can type a new instruction.',
+  resolved('Edit',P1,24,6,'Denied','text-muted')+
+  '<div class="ma" style="font-size:13px">Understood. I did not change <span style="font-family:var(--font-mono);font-size:12px">verify-organization-scoped-token.ts</span>. Do you want me to try a smaller change?</div>');
+
+/* 7 failed to apply */
+cell('7 · Couldn\'t apply','Allowed, but the write failed. Worded as a failure, with the reason, and a way out: try again or deny.',
+  '<div class="card">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+preview(H1.slice(0,9), moreBar('4 hunks · showing the first','Show full diff'))+
+  '<div class="note err"><span><b>Couldn\'t write the file.</b> Windows denied access to the path. Close any program using it, then try again.</span></div>'+
+  foot('<div class="acts"><button class="btn bp">Try again</button><button class="btn">Deny</button></div>')+'</div>');
+
+/* 8 file changed on disk */
+cell('8 · File changed since the proposal','You (or another tool) edited the file after Claude proposed this. No primary action: the safe choice is not obvious. Allowing may overwrite your changes.',
+  '<div class="card">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+preview(H1.slice(0,9), moreBar('4 hunks · showing the first','Show full diff'))+
+  '<div class="note"><span><b>This file changed on disk.</b> It was modified 2 minutes after Claude read it. Allowing may overwrite your changes.</span></div>'+
+  foot('<div class="acts"><button class="btn bs">Allow anyway</button><button class="btn bs">Deny</button><span class="hint">Ask Claude to read it again</span></div>')+'</div>');
+
+/* 9 new file */
+const NEWROWS = [['h','','','@@ -0,0 +1,42 @@'],
+ ['a','',1,'import { describe, expect, it } from "vitest";'],
+ ['a','',2,'import { verifyOrganizationScopedToken } from "../src/middleware/verify-organization-scoped-token";'],
+ ['a','',3,''],
+ ['a','',4,'describe("verifyOrganizationScopedToken", () => {'],
+ ['a','',5,'  it("rejects a request without a bearer token", async () => {'],
+ ['a','',6,'    const reply = fakeReply();'],
+ ['a','',7,'    await verifyOrganizationScopedToken({ headers: {} } as never, reply);'],
+ ['a','',8,'    expect(reply.statusCode).toBe(401);']];
+cell('9 · New file','A Write that creates a file: a "new" tag, only additions. The title says what happens.',
+  '<div class="card">'+head('Allow Write?')+frow(P3,42,0,{open:true,tag:'new'})+preview(NEWROWS, moreBar('42 lines · showing the first 8','Show full file'))+foot(btns())+'</div>');
+
+/* 10 several files */
+cell('10 · Several files in one request','One decision for all. Rows with counts; the first row is open, the others collapsed. Totals in the title.',
+  '<div class="card">'+head('Allow 3 file changes?')+
+  '<div style="padding:0 12px 8px;color:var(--color-text-muted);font-size:12px">3 files · +31 −8</div>'+
+  '<div class="sep">'+frow(P1,24,6,{open:true})+preview(H1.slice(0,6), moreBar('Showing 1 of 4 hunks','Show all'))+'</div>'+
+  '<div class="sep">'+frow(P2,2,0)+'</div><div class="sep">'+frow(P3,5,2,{tag:'new'})+'</div>'+foot(btns())+'</div>');
+
+/* 11 too large / binary */
+cell('11 · No preview','Binary or very large files: a plain sentence instead of a diff, and the same decision. Large text can still be shown on request.',
+  '<div class="card">'+head('Allow Write?')+frow(['assets/branding/','luna-logo-dark.png'],0,0,{open:false,tag:'binary'})+
+  '<div class="plain">No preview for binary files. 48 KB will replace the existing file.</div>'+foot(btns())+'</div>'+
+  '<div class="card">'+head('Allow Edit?')+frow(['packages/auth-service/','generated/schema.snapshot.json'],9812,6204)+
+  '<div class="plain">This diff is too large to show here (16,016 changed lines). <span class="link">Show anyway</span></div>'+foot(btns())+'</div>');
+
+/* 12 canceled / expired */
+cell('12 · Canceled','The session was stopped, or the CLI exited, while the card was open. The card folds, the buttons go away, and the reason is said plainly.',
+  resolved('Edit',P1,24,6,'Canceled','text-muted')+
+  '<div style="color:var(--color-text-muted);font-size:12px">The session was stopped before this edit was decided. Send a message to continue.</div>');
+
+/* 13 more than one pending */
+cell('13 · More waiting','A second request is queued behind this one in the same session. Parallel sessions waiting show in the sidebar and the status bar.',
+  '<div class="card">'+head('Allow Edit?')+frow(P1,24,6,{open:true})+preview(H1.slice(0,6), moreBar('4 hunks · showing the first','Show full diff'))+foot(btns())+'</div>'+
+  '<div class="queue">'+D('warn')+'1 more request waiting: Bash · pnpm --filter @luna/app test</div>'+
+  '<div class="pickrow"><span>Status bar:</span><span>3 sessions</span><span>·</span><span>2 need you</span></div>');
+
+document.getElementById('sheet').innerHTML =
+  '<section class="opt"><h2>Edit approval states</h2><div class="grid">'+cells.join('')+'</div></section>';
+
+function setTheme(t){
+  document.body.className = t==='light'?'t-light':'t-dark';
+  document.getElementById('th-dark').setAttribute('aria-pressed', t==='dark');
+  document.getElementById('th-light').setAttribute('aria-pressed', t==='light');
+}
+document.getElementById('th-dark').onclick=()=>setTheme('dark');
+document.getElementById('th-light').onclick=()=>setTheme('light');
+</script>
