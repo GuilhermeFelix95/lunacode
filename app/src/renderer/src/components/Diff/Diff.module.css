@@ -1,0 +1,44 @@
+.diff {
+  overflow: auto;
+  background: var(--color-surface);
+  font: 400 12px/18px var(--font-mono);
+}
+.diff:focus-visible {
+  outline-offset: -2px;
+}
+
+.hunk {
+  padding: 2px var(--space-3);
+  background: var(--color-fill-1);
+  color: var(--color-text-muted);
+}
+
+.line {
+  display: flex;
+  min-width: max-content;
+  white-space: pre;
+}
+.line[data-type='add'] {
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+}
+.line[data-type='del'] {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+}
+
+.mark {
+  flex: none;
+  width: 24px;
+  text-align: center;
+  color: var(--color-text-muted);
+  user-select: none;
+}
+.line[data-type='add'] .mark {
+  color: var(--color-success);
+}
+.line[data-type='del'] .mark {
+  color: var(--color-danger);
+}
+
+.text {
+  padding-right: var(--space-3);
+}

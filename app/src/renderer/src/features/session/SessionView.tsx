@@ -4,6 +4,7 @@ import { Button } from '../../components/Button/Button';
 import { useClis } from '../cli/use-clis';
 import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
+import { DecisionRow } from './DecisionRow';
 import { projectName, sessionTitle } from './session-state';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { ToolRow } from './ToolRow';
@@ -53,6 +54,8 @@ export function SessionView({ session }: { session: SessionEntry }) {
                 );
               case 'tool':
                 return <ToolRow key={item.id} item={item} />;
+              case 'decision':
+                return <DecisionRow key={item.id} item={item} />;
               case 'error':
                 return (
                   <p key={item.id} className={styles.error} role="alert">

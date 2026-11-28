@@ -3,7 +3,12 @@
     "emptyTitle": "Nenhuma sessão aberta",
     "empty": "Escolha uma CLI para iniciar uma sessão."
   },
-  "theme": { "label": "Tema", "system": "Sistema", "light": "Claro", "dark": "Escuro" },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
+  },
   "status": {
     "loading": "Carregando…",
     "error": "Não foi possível carregar as informações do app",
@@ -16,7 +21,11 @@
     "notInstalled": "Não encontrada no PATH",
     "newSession": "Nova sessão",
     "error": "Não foi possível detectar as CLIs",
-    "auth": { "logged-in": "logada", "logged-out": "sem login", "unknown": "login desconhecido" }
+    "auth": {
+      "logged-in": "logada",
+      "logged-out": "sem login",
+      "unknown": "login desconhecido"
+    }
   },
   "session": {
     "untitled": "Nova sessão",
@@ -36,7 +45,25 @@
       "wants": "Permitir {{tool}}?",
       "allow": "Permitir",
       "alwaysAllow": "Sempre permitir",
-      "deny": "Negar"
+      "deny": "Negar",
+      "showFull": "Ver diff completo",
+      "hideFull": "Recolher diff",
+      "showAll": "Mostrar mesmo assim",
+      "hunksFirst_one": "{{count}} trecho · mostrando o primeiro",
+      "hunksFirst_other": "{{count}} trechos · mostrando o primeiro",
+      "hunk": "Trecho {{n}} de {{total}}",
+      "tooLarge": "Este diff é grande demais para mostrar aqui ({{count}} linhas alteradas).",
+      "applying": "Permitindo…",
+      "tryAgain": "Tentar de novo",
+      "failedTitle": "Não foi possível enviar sua resposta.",
+      "failedBody": "A CLI não recebeu. Tente de novo ou negue.",
+      "hint": "permitir",
+      "hintDeny": "negar",
+      "outcome": {
+        "allowed": "Permitido",
+        "denied": "Negado",
+        "canceled": "Cancelado"
+      }
     }
   }
 }
