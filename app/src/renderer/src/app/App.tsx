@@ -15,6 +15,7 @@ import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
 import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
+import { useLayoutStore } from '../features/layout/layout.store';
 import { CommandPalette } from '../features/commands/CommandPalette';
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
   const standalone = useSettingsStore((s) => s.standalone);
   const hideStandalone = useSettingsStore((s) => s.hideStandalone);
+  const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
 
   return (
     <>
@@ -39,6 +41,7 @@ export function App() {
             <SettingsButton />
           </>
         }
+        sidebarOpen={sidebarOpen}
         panel={<SidePanel />}
         statusBar={<StatusInfo />}
         workspace={

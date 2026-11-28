@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import styles from './Menu.module.css';
 
 export interface MenuEntry {
@@ -6,6 +7,10 @@ export interface MenuEntry {
   label: string;
   /** Muted text on the right (version, shortcut, reason). */
   hint?: ReactNode;
+  /** Second line under the label. */
+  description?: string;
+  /** Marks the current choice with a check. */
+  selected?: boolean;
   disabled?: boolean;
   onSelect(): void;
 }
@@ -42,7 +47,8 @@ export function Menu({ entries, label, onClose }: MenuProps) {
         <button
           key={entry.id}
           type="button"
-          role="menuitem"
+          role={entry.selected === undefined ? 'menuitem' : 'menuitemradio'}
+          aria-checked={entry.selected}
           className={styles.item}
           disabled={entry.disabled}
           onClick={() => {
@@ -50,8 +56,12 @@ export function Menu({ entries, label, onClose }: MenuProps) {
             onClose();
           }}
         >
-          <span className={styles.label}>{entry.label}</span>
+          <span className={styles.label}>
+            {entry.label}
+            {entry.description && <span className={styles.desc}>{entry.description}</span>}
+          </span>
           {entry.hint && <span className={styles.hint}>{entry.hint}</span>}
+          {entry.selected && <Check size={14} strokeWidth={2} aria-hidden="true" />}
         </button>
       ))}
     </div>

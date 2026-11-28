@@ -70,6 +70,10 @@
       }
     }
   },
+  "layout": {
+    "sidebar": "Mostrar/ocultar barra lateral",
+    "panel": "Mostrar/ocultar painel lateral"
+  },
   "explorer": {
     "panel": "Painel do projeto",
     "files": "Arquivos",

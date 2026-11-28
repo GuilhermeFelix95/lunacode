@@ -5,6 +5,7 @@ import { ProjectReporter } from '../plugins/ProjectReporter';
 import { PluginStatusItems } from '../plugins/PluginStatusItems';
 import { AppInfoBadge } from '../app-info/AppInfoBadge';
 import { useClis } from '../cli/use-clis';
+import { PanelToggle } from '../layout/PanelToggle';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { deriveSessionStatus } from './session-state';
 import { useSessionStore } from './session.store';
@@ -29,6 +30,7 @@ export function StatusInfo() {
 
   return (
     <>
+      <PanelToggle side="left" />
       {active && <ProjectReporter cwd={active.cwd} />}
       {cli && <span>{cli.displayName}</span>}
       {mode && (
@@ -42,6 +44,7 @@ export function StatusInfo() {
         <PluginStatusItems />
         <AppInfoBadge />
         <ThemeToggle />
+        {active && <PanelToggle side="right" />}
       </span>
     </>
   );
