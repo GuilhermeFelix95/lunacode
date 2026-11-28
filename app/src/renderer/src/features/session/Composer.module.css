@@ -53,22 +53,3 @@
 .spacer {
   flex: 1;
 }
-
-.mode {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.mode select {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  cursor: pointer;
-}
-.mode select option {
-  background: var(--color-surface);
-  color: var(--color-text);
-}

@@ -1,0 +1,20 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-quick) var(--ease);
+}
+.btn:hover {
+  background: var(--color-tint-hover-soft);
+}
+.btn[aria-pressed='true'] {
+  color: var(--color-text);
+}

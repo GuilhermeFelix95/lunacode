@@ -9,3 +9,6 @@
   background: var(--color-bg);
   color: var(--color-text);
 }
+.root[data-sidebar='closed'] {
+  grid-template-columns: 0 1fr auto;
+}

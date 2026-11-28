@@ -70,6 +70,10 @@
       }
     }
   },
+  "layout": {
+    "sidebar": "Toggle sidebar",
+    "panel": "Toggle side panel"
+  },
   "explorer": {
     "panel": "Project panel",
     "files": "Files",
