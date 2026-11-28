@@ -13,7 +13,13 @@ import {
   type PluginUpdatesResult,
   type PluginUpdateStatus,
 } from '@luna/shared';
-import { parseCommands, parseThemes } from './plugin-contributions';
+import {
+  assetUrl,
+  panelFile,
+  parseCommands,
+  parsePanels,
+  parseThemes,
+} from './plugin-contributions';
 import { copyPluginFolder, isLocalFolder, isPlainFolder } from './plugin-folder';
 import { compareVersions, parseManifest, type PluginManifest } from './plugin-manifest';
 
@@ -195,7 +201,7 @@ export class PluginService {
 
   /** Themes and commands declared by every active plugin, whether or not its code is running. */
   async contributions(): Promise<PluginContributions> {
-    const result: PluginContributions = { themes: [], commands: [] };
+    const result: PluginContributions = { themes: [], commands: [], panels: [] };
     try {
       for (const id of Object.keys(await this.readRegistry())) {
         if (!(await this.isActive(id))) continue;
@@ -203,11 +209,24 @@ export class PluginService {
         if (!manifest) continue;
         result.themes.push(...parseThemes(id, manifest.contributes));
         result.commands.push(...parseCommands(id, manifest.contributes));
+        result.panels.push(...parsePanels(id, manifest.contributes));
       }
     } catch {
-      return { themes: [], commands: [] };
+      return { themes: [], commands: [], panels: [] };
     }
     return result;
+  }
+
+  /** True when `relativePath` is an HTML page this active plugin declared as a panel. */
+  async isPanelFile(id: string, relativePath: string): Promise<boolean> {
+    if (!(await this.isActive(id))) return false;
+    const manifest = await this.readManifest(join(this.plugins, id));
+    if (!manifest) return false;
+    const wanted = panelFile(relativePath);
+    return (
+      wanted !== null &&
+      parsePanels(id, manifest.contributes).some((p) => p.url === assetUrl(id, wanted))
+    );
   }
 
   /** Launch info for every plugin that should be running now. */

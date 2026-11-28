@@ -30,6 +30,7 @@ export const IpcChannel = {
   PluginsContributions: 'plugins:contributions',
   PluginsRunCommand: 'plugins:run-command',
   PluginsSetProject: 'plugins:set-project',
+  PluginsPanelMessage: 'plugins:panel-message',
   SessionStart: 'session:start',
   SessionSend: 'session:send',
   SessionRespondPermission: 'session:respond-permission',
@@ -44,6 +45,7 @@ export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
 export const IpcEvent = {
   SessionEvent: 'session:event',
   PluginsChanged: 'plugins:changed',
+  PluginsPanelPost: 'plugins:panel-post',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */

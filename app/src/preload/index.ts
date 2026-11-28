@@ -58,6 +58,16 @@ const api: LunaApi = {
       ipcRenderer.invoke(IpcChannel.PluginsRunCommand, { pluginId, commandId }),
     setProject: (folder, branch) =>
       ipcRenderer.invoke(IpcChannel.PluginsSetProject, { folder, branch }),
+    panelMessage: (pluginId, panelId, data) =>
+      ipcRenderer.invoke(IpcChannel.PluginsPanelMessage, { pluginId, panelId, data }),
+    onPanelPost: (listener) => {
+      const wrapped = (_event: unknown, post: Parameters<typeof listener>[0]): void =>
+        listener(post);
+      ipcRenderer.on(IpcEvent.PluginsPanelPost, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.PluginsPanelPost, wrapped);
+      };
+    },
     onChanged: (listener) => {
       const wrapped = (): void => listener();
       ipcRenderer.on(IpcEvent.PluginsChanged, wrapped);

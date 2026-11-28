@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  body {
+    font:
+      13px system-ui,
+      sans-serif;
+    margin: 12px;
+    color: #888;
+  }
+  button {
+    font: inherit;
+    padding: 4px 10px;
+  }
+</style>
+<p id="out">Not clicked yet.</p>
+<button id="go">Ask the plugin</button>
+<script>
+  // The page cannot reach Luna or the network; it only talks to its plugin through the parent.
+  document.getElementById('go').onclick = () => parent.postMessage({ hello: true }, '*');
+  window.addEventListener('message', (e) => {
+    document.getElementById('out').textContent = 'Plugin answered: ' + e.data.count;
+  });
+</script>

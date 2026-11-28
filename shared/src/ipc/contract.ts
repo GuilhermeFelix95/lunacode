@@ -15,6 +15,7 @@ import type {
   PluginActionResult,
   PluginListResult,
   PluginContributions,
+  PluginPanelPost,
   PluginPrepareResult,
   PluginUpdatesResult,
   PluginStatusItem,
@@ -91,6 +92,10 @@ export interface IpcContract {
     request: { folder: string | null; branch: string | null };
     response: void;
   };
+  [IpcChannel.PluginsPanelMessage]: {
+    request: { pluginId: string; panelId: string; data: unknown };
+    response: void;
+  };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
   [IpcChannel.SessionRespondPermission]: {
@@ -157,6 +162,10 @@ export interface LunaApi {
     setProject(folder: string | null, branch: string | null): Promise<void>;
     /** Fires when a plugin starts, stops, fails or changes its status bar items. */
     onChanged(listener: () => void): () => void;
+    /** Sends a message from a panel to the plugin that owns it. */
+    panelMessage(pluginId: string, panelId: string, data: unknown): Promise<void>;
+    /** Fires when a plugin sends a message to one of its panels. */
+    onPanelPost(listener: (post: PluginPanelPost) => void): () => void;
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;

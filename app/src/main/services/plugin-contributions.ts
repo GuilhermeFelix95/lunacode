@@ -2,6 +2,7 @@ import {
   COMMAND_KEYBINDING,
   PLUGIN_ASSET_SCHEME,
   type PluginCommand,
+  type PluginPanel,
   type PluginTheme,
 } from '@luna/shared';
 
@@ -96,4 +97,30 @@ export function parseCommands(
     commands.push({ pluginId, id, title: title.trim(), keybinding: key });
   }
   return commands;
+}
+
+/** Normalised relative path of a panel page, or null when it is not a valid one. */
+export function panelFile(path: unknown): string | null {
+  if (typeof path !== 'string' || !isRelativeInside(path) || !/\.html?$/i.test(path)) return null;
+  const parts = path.split(/[\\/]/).filter((s) => s && s !== '.');
+  return parts.length > 0 ? parts.join('/') : null;
+}
+
+/** Keeps the valid entries of `contributes.panels`: a title and an HTML page inside the plugin. */
+export function parsePanels(pluginId: string, contributes: Record<string, unknown>): PluginPanel[] {
+  const list = contributes['panels'];
+  if (!Array.isArray(list)) return [];
+  const panels: PluginPanel[] = [];
+  const seen = new Set<string>();
+  for (const raw of list.slice(0, MAX_ITEMS)) {
+    if (!isObject(raw)) continue;
+    const { id, title, html } = raw;
+    const file = panelFile(html);
+    if (!isText(id, 64) || !ID.test(id) || seen.has(id) || !isText(title, MAX_LABEL) || !file) {
+      continue;
+    }
+    seen.add(id);
+    panels.push({ pluginId, id, title: title.trim(), url: assetUrl(pluginId, file) });
+  }
+  return panels;
 }

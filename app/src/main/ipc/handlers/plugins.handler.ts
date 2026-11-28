@@ -23,6 +23,9 @@ export function registerPluginsHandlers(
   handle(IpcChannel.PluginsSetProject, trusted, (r) =>
     pluginRuntime.setProject(r.folder, r.branch),
   );
+  handle(IpcChannel.PluginsPanelMessage, trusted, (r) =>
+    pluginRuntime.panelMessage(r.pluginId, r.panelId, r.data),
+  );
   handle(IpcChannel.PluginsStatusClick, trusted, (r) =>
     pluginRuntime.statusClick(r.pluginId, r.itemId),
   );

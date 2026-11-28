@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { PluginPanel } from '@luna/shared';
 import { useTranslation } from 'react-i18next';
 import { ChangesPanel } from '../git/ChangesPanel';
 import { GitPanel } from '../git/GitPanel';
@@ -6,16 +7,21 @@ import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { useSessionStore } from '../session/session.store';
 import { emptyTabs } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
+import { PluginPanelFrame } from '../plugins/PluginPanelFrame';
+import { usePluginContributions } from '../plugins/use-plugin-contributions';
 import { FileTree } from './FileTree';
 import styles from './SidePanel.module.css';
 
-type Tab = 'files' | 'changes' | 'git';
-const TABS: Tab[] = ['files', 'changes', 'git'];
+type Builtin = 'files' | 'changes' | 'git';
+const TABS: Builtin[] = ['files', 'changes', 'git'];
+const panelKey = (p: PluginPanel): string => `plugin:${p.pluginId}:${p.id}`;
 
 /** Right panel of the active session: files, changes and git (branches, worktrees). */
 export function SidePanel() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>('files');
+  const [tab, setTab] = useState<string>('files');
+  const panels = usePluginContributions().data?.panels ?? [];
+  const pluginPanel = panels.find((p) => panelKey(p) === tab);
   const session = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
   const active = useWorkspaceStore((s) =>
     session ? (s.bySession[session.localId] ?? emptyTabs).active : null,
@@ -38,8 +44,19 @@ export function SidePanel() {
             {t(`explorer.${id}`)}
           </button>
         ))}
+        {panels.map((p) => (
+          <button
+            key={panelKey(p)}
+            type="button"
+            role="tab"
+            aria-selected={tab === panelKey(p)}
+            onClick={() => setTab(panelKey(p))}
+          >
+            {p.title}
+          </button>
+        ))}
       </div>
-      <div className={styles.tree}>
+      <div className={pluginPanel ? styles.panel : styles.tree}>
         {tab === 'files' && (
           <FileTree
             key={session.localId}
@@ -57,6 +74,7 @@ export function SidePanel() {
             onGoToGit={() => setTab('git')}
           />
         )}
+        {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
         {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
       </div>
     </aside>
