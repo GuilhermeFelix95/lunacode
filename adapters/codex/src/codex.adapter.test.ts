@@ -12,9 +12,9 @@ describe('CodexAdapter.detect', () => {
     expect(runCommand).not.toHaveBeenCalled();
   });
 
-  it('gets the executable version from the PATH executable and leaves auth unknown', async () => {
+  it('gets the executable version from the PATH executable and reads the login from its exit code', async () => {
     const runCommand = vi.fn((_file: string, args: readonly string[]) =>
-      Promise.resolve(args[0] === '--version' ? result(0, 'codex-cli 0.42.0') : result(1)),
+      Promise.resolve(args[0] === '--version' ? result(0, 'codex-cli 0.42.0') : result(0)),
     );
     const adapter = createCodexAdapter({
       findExecutable: () => 'C:\\Users\\me\\bin\\codex.exe',
@@ -25,10 +25,10 @@ describe('CodexAdapter.detect', () => {
       status: 'installed',
       executablePath: 'C:\\Users\\me\\bin\\codex.exe',
       version: '0.42.0',
-      auth: 'unknown',
+      auth: 'logged-in',
     });
-    expect(runCommand).toHaveBeenCalledTimes(1);
     expect(runCommand).toHaveBeenCalledWith('C:\\Users\\me\\bin\\codex.exe', ['--version']);
+    expect(runCommand).toHaveBeenCalledWith('C:\\Users\\me\\bin\\codex.exe', ['login', 'status']);
   });
 
   it('returns a null version when the version output has no semantic version', async () => {
@@ -41,7 +41,21 @@ describe('CodexAdapter.detect', () => {
       status: 'installed',
       executablePath: 'C:\\bin\\codex.exe',
       version: null,
-      auth: 'unknown',
+      auth: 'logged-in',
     });
+  });
+
+  it.each([
+    [1, 'logged-out'],
+    [2, 'unknown'],
+    [null, 'unknown'],
+  ] as const)('maps login status exit code %s to %s', async (exitCode, auth) => {
+    const adapter = createCodexAdapter({
+      findExecutable: () => 'C:\\bin\\codex.exe',
+      runCommand: async (_file, args) =>
+        args[0] === '--version' ? result(0, 'codex-cli 0.42.0') : result(exitCode),
+    });
+
+    expect(await adapter.detect()).toMatchObject({ auth });
   });
 });
