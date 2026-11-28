@@ -5,6 +5,8 @@ import { join, relative, isAbsolute } from 'node:path';
 import {
   PLUGIN_API_VERSION,
   type PluginActionResult,
+  type PluginDraft,
+  type PluginDraftsResult,
   type PluginContributions,
   type PluginErrorCode,
   type PluginInfo,
@@ -101,14 +103,39 @@ export class PluginService {
     }
   }
 
+  /** Folders in the plugins directory that hold a valid manifest but are not installed yet. */
+  async drafts(): Promise<PluginDraftsResult> {
+    try {
+      await fs.mkdir(this.plugins, { recursive: true });
+      const registry = await this.readRegistry();
+      const drafts: PluginDraft[] = [];
+      for (const entry of await fs.readdir(this.plugins, { withFileTypes: true })) {
+        if (!entry.isDirectory() || entry.name.startsWith('.') || registry[entry.name]) continue;
+        const manifest = await this.readManifest(join(this.plugins, entry.name));
+        if (!manifest || manifest.id !== entry.name) continue;
+        drafts.push({
+          id: manifest.id,
+          name: manifest.name,
+          version: manifest.version,
+          path: join(this.plugins, entry.name),
+        });
+      }
+      drafts.sort((a, b) => a.name.localeCompare(b.name));
+      return { dir: this.plugins, drafts };
+    } catch {
+      return { dir: this.plugins, drafts: [] };
+    }
+  }
+
   /** Clones into a staging folder and reads the manifest, without installing anything yet. */
   async prepare(source: string, ref: string | null, opId: string): Promise<PluginPrepareResult> {
     const folder = source.trim();
+    const draft = (await this.drafts()).drafts.some((d) => d.path === folder);
     const input = (await isPlainFolder(folder))
       ? ({ ok: true, url: folder, ref: null } as const)
       : normalizeSource(source, ref);
     if (!input.ok) return input;
-    const result = await this.cloneToStaging(input.url, input.ref, opId);
+    const result = await this.cloneToStaging(input.url, input.ref, opId, draft);
     if (!result.ok) return result;
     const { stagingId, staged } = result;
     const { manifest } = staged;
@@ -147,6 +174,8 @@ export class PluginService {
       }
       try {
         await fs.rm(join(staged.dir, '.git'), { recursive: true, force: true });
+        // An unregistered folder with this id is the agent's draft: the verified copy replaces it.
+        await fs.rm(join(this.plugins, manifest.id), { recursive: true, force: true });
         await fs.rename(staged.dir, join(this.plugins, manifest.id));
       } catch {
         await this.discard(stagingId);
@@ -362,6 +391,7 @@ export class PluginService {
     url: string,
     ref: string | null,
     opId: string,
+    draft = false,
   ): Promise<{ ok: true; stagingId: string; staged: Staged } | Fail> {
     const stagingId = randomUUID();
     const dir = join(this.staging, stagingId);
@@ -370,7 +400,7 @@ export class PluginService {
     try {
       await fs.mkdir(this.staging, { recursive: true });
       const local = await isPlainFolder(url);
-      if (local && this.overlapsPlugins(url)) {
+      if (local && !draft && this.overlapsPlugins(url)) {
         return fail('invalid-source', 'Choose the plugin folder itself, not Luna data.');
       }
       const cloned = local

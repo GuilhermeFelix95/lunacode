@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PluginErrorCode, PluginPreview } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
-import { useRefreshPlugins } from './use-plugins';
+import { usePluginDrafts, useRefreshPlugins } from './use-plugins';
 import styles from './Plugins.module.css';
 
 type Phase =
@@ -15,6 +15,7 @@ type Phase =
 export function InstallBox() {
   const { t } = useTranslation();
   const refresh = useRefreshPlugins();
+  const drafts = usePluginDrafts().data;
   const [source, setSource] = useState('');
   const [ref, setRef] = useState('');
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
@@ -22,12 +23,15 @@ export function InstallBox() {
 
   async function submit(e: FormEvent): Promise<void> {
     e.preventDefault();
-    const text = source.trim();
+    await start(source.trim(), ref.trim() || null);
+  }
+
+  async function start(text: string, gitRef: string | null): Promise<void> {
     if (!text) return;
     const opId = crypto.randomUUID();
     setError(null);
     setPhase({ kind: 'cloning', opId, source: text });
-    const result = await luna.plugins.prepare(text, ref.trim() || null, opId);
+    const result = await luna.plugins.prepare(text, gitRef, opId);
     if (result.ok) {
       setPhase({ kind: 'trust', preview: result.preview, saving: false });
       return;
@@ -90,6 +94,31 @@ export function InstallBox() {
   const cloning = phase.kind === 'cloning';
   return (
     <div className={styles.install}>
+      {drafts && drafts.drafts.length > 0 && (
+        <div className={styles.drafts}>
+          <b>{t('plugins.drafts.title')}</b>
+          <span className={styles.hint}>{t('plugins.drafts.hint', { dir: drafts.dir })}</span>
+          <ul className={styles.list}>
+            {drafts.drafts.map((d) => (
+              <li key={d.id} className={styles.plugin}>
+                <span className={styles.text}>
+                  <b>{d.name}</b>
+                  <span className={styles.hint}>
+                    {d.id} · {d.version}
+                  </span>
+                </span>
+                <Button
+                  variant="primary"
+                  disabled={cloning}
+                  onClick={() => void start(d.path, null)}
+                >
+                  {t('plugins.install')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <form className={styles.installRow} onSubmit={(e) => void submit(e)}>
         <input
           className={styles.input}

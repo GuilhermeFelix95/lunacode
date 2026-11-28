@@ -234,4 +234,24 @@ describe('PluginService', () => {
     expect(await service.uninstall('branch-badge', true)).toEqual({ ok: true });
     expect(existsSync(data)).toBe(false);
   });
+
+  it('detects a plugin folder written into the plugins directory and installs it in place', async () => {
+    const draft = path.join(tmp, 'data', 'plugins', 'branch-badge');
+    mkdirSync(draft, { recursive: true });
+    writeFileSync(path.join(draft, 'plugin.json'), JSON.stringify(manifest));
+    mkdirSync(path.join(tmp, 'data', 'plugins', 'not-a-plugin'), { recursive: true });
+
+    const found = await service.drafts();
+    expect(found.drafts).toEqual([
+      { id: 'branch-badge', name: 'Branch badge', version: '0.3.0', path: draft },
+    ]);
+
+    const prepared = await service.prepare(draft, null, 'op-draft');
+    if (!prepared.ok) throw new Error('prepare failed');
+    expect(await service.confirm(prepared.preview.stagingId)).toEqual({ ok: true });
+    expect((await service.drafts()).drafts).toEqual([]);
+    const listed = await service.list();
+    if (!listed.ok) throw new Error('list failed');
+    expect(listed.plugins.map((p) => p.id)).toEqual(['branch-badge']);
+  });
 });
