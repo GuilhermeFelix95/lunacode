@@ -23,6 +23,19 @@ const api: LunaApi = {
     write: (root, path, content) => ipcRenderer.invoke(IpcChannel.FsWrite, { root, path, content }),
     stat: (root, path) => ipcRenderer.invoke(IpcChannel.FsStat, { root, path }),
   },
+  git: {
+    status: (root) => ipcRenderer.invoke(IpcChannel.GitStatus, { root }),
+    branches: (root) => ipcRenderer.invoke(IpcChannel.GitBranches, { root }),
+    switchBranch: (root, name) => ipcRenderer.invoke(IpcChannel.GitSwitch, { root, name }),
+    createBranch: (root, name) => ipcRenderer.invoke(IpcChannel.GitCreateBranch, { root, name }),
+    worktrees: (root) => ipcRenderer.invoke(IpcChannel.GitWorktrees, { root }),
+    addWorktree: (root, path, branch) =>
+      ipcRenderer.invoke(IpcChannel.GitWorktreeAdd, { root, path, branch }),
+    removeWorktree: (root, path, force) =>
+      ipcRenderer.invoke(IpcChannel.GitWorktreeRemove, { root, path, force }),
+    init: (root) => ipcRenderer.invoke(IpcChannel.GitInit, { root }),
+    diff: (root, path, force) => ipcRenderer.invoke(IpcChannel.GitDiff, { root, path, force }),
+  },
   session: {
     start: (request) => ipcRenderer.invoke(IpcChannel.SessionStart, request),
     send: (localId, text) => ipcRenderer.invoke(IpcChannel.SessionSend, { localId, text }),
