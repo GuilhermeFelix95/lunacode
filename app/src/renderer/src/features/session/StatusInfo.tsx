@@ -9,6 +9,7 @@ import { ThemeToggle } from '../theme/ThemeToggle';
 import { deriveSessionStatus, projectName } from './session-state';
 import { useSessionStore } from './session.store';
 import { modeLabel } from './cli-text';
+import { ContextMeter } from './ContextMeter';
 import styles from './StatusInfo.module.css';
 
 /** Status bar content: active CLI and mode on the left, session counts and app info on the right. */
@@ -38,6 +39,7 @@ export function StatusInfo() {
         </span>
       )}
       {active && <span title={active.cwd}>{projectName(active.cwd)}</span>}
+      {active?.context && <ContextMeter used={active.context.used} max={active.context.max} />}
       <span className={styles.right}>
         <span>{t('status.sessions', { count: all.length })}</span>
         {needsYou > 0 && <span>{t('status.needsYou', { count: needsYou })}</span>}

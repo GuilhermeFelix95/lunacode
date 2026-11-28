@@ -11,6 +11,10 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "context": {
+    "label": "Context {{percent}}%",
+    "tooltip": "Context window: {{used}} of {{max}} tokens ({{percent}}%)"
+  },
   "status": {
     "loading": "Loading…",
     "error": "Could not load app info",

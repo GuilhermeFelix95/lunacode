@@ -111,6 +111,15 @@ describe('session reducer', () => {
     expect(s.items.at(-1)).toMatchObject({ kind: 'decision', outcome: 'canceled' });
   });
 
+  it('keeps the context use the CLI reports', () => {
+    const s = applySessionEvent(initialSessionState(null), {
+      type: 'context_usage',
+      usedTokens: 50,
+      maxTokens: 200,
+    });
+    expect(s.context).toEqual({ used: 50, max: 200 });
+  });
+
   it('records errors and the permission mode from session_started', () => {
     let s = applySessionEvent(initialSessionState(null), {
       type: 'session_started',
