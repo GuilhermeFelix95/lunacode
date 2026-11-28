@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChangesPanel } from '../git/ChangesPanel';
 import { GitPanel } from '../git/GitPanel';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
+import { useLayoutStore } from '../layout/layout.store';
 import { useSessionStore } from '../session/session.store';
 import { emptyTabs } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
@@ -28,7 +29,8 @@ export function SidePanel() {
   );
   const open = useWorkspaceStore((s) => s.open);
   const openDiff = useWorkspaceStore((s) => s.openDiff);
-  if (!session) return null;
+  const panelOpen = useLayoutStore((s) => s.panelOpen);
+  if (!session || !panelOpen) return null;
 
   return (
     <aside className={styles.root} aria-label={t('explorer.panel')}>

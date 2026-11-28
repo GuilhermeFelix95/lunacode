@@ -3,31 +3,22 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
 import { useClis } from '../cli/use-clis';
+import { ModePicker } from './ModePicker';
 import { useSessionStore, type SessionEntry } from './session.store';
 import styles from './Composer.module.css';
 
 function ModeSelect({ session }: { session: SessionEntry }) {
-  const { t } = useTranslation();
   const { data } = useClis();
   const setMode = useSessionStore((s) => s.setPermissionMode);
   const cli = data?.find((c) => c.id === session.cliId);
   if (!cli?.capabilities.switchPermissionMode) return null;
 
   return (
-    <label className={styles.mode}>
-      <span>{t('session.mode')}:</span>
-      <select
-        value={session.permissionMode ?? ''}
-        onChange={(e) => void setMode(session.localId, e.target.value)}
-      >
-        {cli.permissionModes.map((mode) => (
-          <option key={mode.id} value={mode.id} title={mode.description}>
-            {mode.label}
-            {mode.skipsApproval ? ` (${t('session.skipsApproval')})` : ''}
-          </option>
-        ))}
-      </select>
-    </label>
+    <ModePicker
+      modes={cli.permissionModes}
+      value={session.permissionMode}
+      onChange={(id) => void setMode(session.localId, id)}
+    />
   );
 }
 
