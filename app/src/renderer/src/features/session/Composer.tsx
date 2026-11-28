@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useEffect, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
@@ -7,6 +7,7 @@ import { EffortPicker } from './EffortPicker';
 import { ModePicker } from './ModePicker';
 import { ModelPicker } from './ModelPicker';
 import { useSessionStore, type SessionEntry } from './session.store';
+import { useSessionModels } from './use-session-models';
 import styles from './Composer.module.css';
 
 function ModeSelect({ session }: { session: SessionEntry }) {
@@ -29,8 +30,24 @@ function EffortSelect({ session }: { session: SessionEntry }) {
   const { data } = useClis();
   const setEffort = useSessionStore((s) => s.setEffort);
   const cli = data?.find((c) => c.id === session.cliId);
+  const models = useSessionModels(session, Boolean(cli?.capabilities.switchModel));
+  const current = models.data?.find((m) => m.id === (session.model ?? 'default'));
+  const allowed = current?.supportedEfforts;
+  const levels = cli?.effortLevels ?? [];
+  const value = session.effort;
+  const unsupported = Boolean(value && allowed && !allowed.includes(value));
+  const fallback = unsupported
+    ? ([...levels]
+        .slice(0, levels.findIndex((l) => l.id === value) + 1)
+        .reverse()
+        .find((l) => allowed?.includes(l.id)) ?? levels.find((l) => allowed?.includes(l.id)))
+    : undefined;
+  useEffect(() => {
+    if (fallback) void setEffort(session.localId, fallback.id);
+  }, [fallback, session.localId, setEffort]);
   if (
     !cli?.capabilities.switchEffort ||
+    allowed?.length === 0 ||
     cli.effortLevels.length === 0 ||
     session.restoring ||
     session.restoreError
@@ -39,8 +56,8 @@ function EffortSelect({ session }: { session: SessionEntry }) {
 
   return (
     <EffortPicker
-      levels={cli.effortLevels}
-      value={session.effort}
+      levels={allowed ? cli.effortLevels.filter((l) => allowed.includes(l.id)) : cli.effortLevels}
+      value={fallback?.id ?? session.effort}
       onChange={(id) => void setEffort(session.localId, id)}
     />
   );

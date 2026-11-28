@@ -100,6 +100,37 @@ describe('CodexSession', () => {
     expect(child.kill).toHaveBeenCalled();
   });
 
+  it('lists models with the reasoning efforts each one supports', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    const listed = session.listModels();
+    await tick();
+    expect(sent.at(-1)).toMatchObject({ method: 'model/list' });
+    emit(child, {
+      id: sent.at(-1)?.id,
+      result: {
+        data: [
+          {
+            model: 'gpt-x',
+            displayName: 'GPT X',
+            supportedReasoningEfforts: [
+              { reasoningEffort: 'low', description: '' },
+              { reasoningEffort: 'high', description: '' },
+            ],
+          },
+        ],
+      },
+    });
+    await expect(listed).resolves.toEqual([
+      { id: 'gpt-x', label: 'GPT X', supportedEfforts: ['low', 'high'] },
+    ]);
+    session.close();
+  });
+
   it('restores paginated native history when resuming without starting a turn', async () => {
     const session = new CodexSession('codex', { cwd: '.', resumeSessionId: 'thread-1' });
     const events = session.events()[Symbol.asyncIterator]();

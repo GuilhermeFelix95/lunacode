@@ -128,7 +128,12 @@ export class ClaudeCodeSession implements CliSession {
 
   async listModels(): Promise<ModelInfo[]> {
     const models = await this.claude.supportedModels();
-    return models.map((m) => ({ id: m.value, label: m.displayName, description: m.description }));
+    return models.map((m) => ({
+      id: m.value,
+      label: m.displayName,
+      description: m.description,
+      supportedEfforts: m.supportedEffortLevels ?? (m.supportsEffort ? undefined : []),
+    }));
   }
 
   async setModel(modelId: string): Promise<void> {

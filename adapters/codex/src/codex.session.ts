@@ -122,6 +122,12 @@ export class CodexSession implements CliSession {
           id: m.model,
           label,
           ...(typeof m.description === 'string' && { description: m.description }),
+          ...(Array.isArray(m.supportedReasoningEfforts) && {
+            supportedEfforts: m.supportedReasoningEfforts.flatMap((option) => {
+              const effort = object(option).reasoningEffort;
+              return typeof effort === 'string' ? [effort] : [];
+            }),
+          }),
         },
       ];
     });

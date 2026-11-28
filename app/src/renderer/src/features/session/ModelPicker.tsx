@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Cpu } from 'lucide-react';
 import { Menu } from '../../components/Menu/Menu';
-import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
 import { useSessionStore, type SessionEntry } from './session.store';
+import { useSessionModels } from './use-session-models';
 import styles from './ModePicker.module.css';
 
 /** Model button with a popup; the list comes from the CLI itself when the menu opens. */
@@ -15,17 +14,7 @@ export function ModelPicker({ session }: { session: SessionEntry }) {
   const setModel = useSessionStore((s) => s.setModel);
   const [open, setOpen] = useState(false);
   const supported = data?.find((c) => c.id === session.cliId)?.capabilities.switchModel ?? false;
-  const models = useQuery({
-    queryKey: session.draft
-      ? ['cli', session.cliId, session.cwd, 'models']
-      : ['session', session.localId, 'models'],
-    queryFn: () =>
-      session.draft
-        ? luna.session.listModelsFor(session.cliId, session.cwd)
-        : luna.session.listModels(session.localId),
-    enabled: supported && open,
-    staleTime: Infinity,
-  });
+  const models = useSessionModels(session, supported && open);
   if (!supported || session.restoring || session.restoreError) return null;
   const current = models.data?.find((m) => m.id === session.model);
 
