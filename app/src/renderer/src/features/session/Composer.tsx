@@ -5,6 +5,7 @@ import { Button } from '../../components/Button/Button';
 import { useClis } from '../cli/use-clis';
 import { EffortPicker } from './EffortPicker';
 import { ModePicker } from './ModePicker';
+import { ModelPicker } from './ModelPicker';
 import { useSessionStore, type SessionEntry } from './session.store';
 import styles from './Composer.module.css';
 
@@ -74,6 +75,7 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
         />
         <div className={styles.bar}>
           <ModeSelect session={session} />
+          <ModelPicker session={session} />
           <EffortSelect session={session} />
           <span className={styles.spacer} />
           {session.busy ? (

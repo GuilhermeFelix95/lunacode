@@ -1,4 +1,4 @@
-import type { PermissionDecision } from '../adapter';
+import type { ModelInfo, PermissionDecision } from '../adapter';
 import type { IpcChannel } from './channels';
 import type {
   AppInfo,
@@ -111,6 +111,11 @@ export interface IpcContract {
     request: { localId: string; effortId: string };
     response: void;
   };
+  [IpcChannel.SessionListModels]: { request: { localId: string }; response: ModelInfo[] };
+  [IpcChannel.SessionSetModel]: {
+    request: { localId: string; modelId: string };
+    response: void;
+  };
   [IpcChannel.SessionClose]: { request: { localId: string }; response: void };
 }
 
@@ -182,6 +187,8 @@ export interface LunaApi {
     interrupt(localId: string): Promise<void>;
     setPermissionMode(localId: string, modeId: string): Promise<void>;
     setEffort(localId: string, effortId: string): Promise<void>;
+    listModels(localId: string): Promise<ModelInfo[]>;
+    setModel(localId: string, modelId: string): Promise<void>;
     close(localId: string): Promise<void>;
     /** Subscribes to session events; returns an unsubscribe function. */
     onEvent(listener: (envelope: SessionEnvelope) => void): () => void;

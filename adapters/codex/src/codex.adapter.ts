@@ -22,6 +22,7 @@ export function createCodexAdapter(deps: CodexAdapterDeps = {}): CliAdapter {
       switchPermissionMode: true,
       alwaysAllow: false,
       switchEffort: true,
+      switchModel: true,
     },
     permissionModes: [
       { id: 'untrusted', label: 'Untrusted', skipsApproval: false },

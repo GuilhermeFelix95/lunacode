@@ -1,4 +1,5 @@
 import type { SessionEvent } from './events';
+import type { ModelInfo } from './models';
 import type { PermissionDecision } from './permissions';
 
 export interface StartSessionOptions {
@@ -20,5 +21,9 @@ export interface CliSession {
   setPermissionMode(modeId: string): Promise<void>;
   /** One of the ids from `CliAdapter.effortLevels`; applies from the next turn. */
   setEffort(effortId: string): Promise<void>;
+  /** Models the CLI offers right now; empty when it does not list any. */
+  listModels(): Promise<ModelInfo[]>;
+  /** One of the ids from `listModels`; applies from the next turn. */
+  setModel(modelId: string): Promise<void>;
   close(): void;
 }
