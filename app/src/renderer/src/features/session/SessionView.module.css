@@ -26,10 +26,6 @@
   -webkit-app-region: no-drag;
 }
 
-.spacer {
-  flex: 1;
-}
-
 .draftIntro {
   padding: var(--space-12) 0 var(--space-6);
 }

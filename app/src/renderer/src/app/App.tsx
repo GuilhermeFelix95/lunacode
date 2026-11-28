@@ -21,7 +21,7 @@ import { useTitleBarColors } from '../features/theme/use-title-bar-colors';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
 import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
 import { useLayoutStore } from '../features/layout/layout.store';
-import { PanelToggle } from '../features/layout/PanelToggle';
+import { SidebarHead } from '../features/sidebar/SidebarHead';
 import { CommandPalette } from '../features/commands/CommandPalette';
 
 let initialization: Promise<void> | undefined;
@@ -87,6 +87,7 @@ export function App() {
       <AppShell
         sidebar={
           <>
+            <SidebarHead />
             <NewSession />
             <SessionList />
             <SettingsButton />
@@ -94,6 +95,7 @@ export function App() {
         }
         sidebarOpen={sidebarOpen}
         panelOpen={panelOpen && !!active}
+        hasPanel={!!active}
         panel={<SidePanel />}
         statusBar={<StatusInfo />}
         workspace={
@@ -102,12 +104,7 @@ export function App() {
           ) : active ? (
             <WorkspaceArea key={active.localId} session={active} />
           ) : (
-            <>
-              <div style={{ padding: '6px var(--space-2)' }}>
-                <PanelToggle side="left" />
-              </div>
-              <EmptyState />
-            </>
+            <EmptyState />
           )
         }
       />

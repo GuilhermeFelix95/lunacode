@@ -1,7 +1,6 @@
 .root {
   display: grid;
   grid-template-columns: 264px 1fr 300px;
-  transition: grid-template-columns var(--motion-medium) var(--spring);
   grid-template-rows: 1fr 24px;
   grid-template-areas:
     'sidebar workspace panel'
@@ -9,26 +8,50 @@
   height: 100%;
   background: var(--color-bg);
   color: var(--color-text);
+  transition: grid-template-columns var(--motion-medium) var(--spring);
   /* Space the native window controls take at the top right (0 without them). */
-  --window-controls: calc(100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw));
+  --controls-width: calc(100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw));
+  --window-controls: var(--controls-width);
 }
+/* The controls sit over the panel (or its 44px rail), not the workspace header. */
 .root[data-panel='open'] {
   --window-controls: 0px;
+}
+.root[data-panel='closed'] {
+  --window-controls: max(0px, calc(var(--controls-width) - 44px));
 }
 .root[data-sidebar='closed'] {
   grid-template-columns: 44px 1fr 300px;
 }
 .root[data-panel='closed'] {
+  grid-template-columns: 264px 1fr 44px;
+}
+.root[data-panel='none'] {
   grid-template-columns: 264px 1fr 0;
 }
 .root[data-sidebar='closed'][data-panel='closed'] {
+  grid-template-columns: 44px 1fr 44px;
+}
+.root[data-sidebar='closed'][data-panel='none'] {
   grid-template-columns: 44px 1fr 0;
 }
 
 .panel {
+  position: relative;
   grid-area: panel;
   display: flex;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  border-left: 1px solid var(--color-divider);
+  background: var(--color-fill-1);
+}
+.root[data-panel='none'] .panel {
+  visibility: hidden;
+  border-left: 0;
+}
+/* A collapsed panel keeps only its rail; its content is hidden once the animation ends. */
+.panel[data-open='false'] > aside {
+  visibility: hidden;
+  transition: visibility 0s var(--motion-medium);
 }

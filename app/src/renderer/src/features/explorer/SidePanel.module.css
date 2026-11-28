@@ -5,15 +5,22 @@
   flex-direction: column;
   width: 300px;
   min-height: 0;
-  border-left: 1px solid var(--color-divider);
   background: var(--color-fill-1);
+}
+
+/* Always visible: it is the whole panel when collapsed to its rail. */
+.toggle {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(titlebar-area-height, 0px) + var(--space-2));
+  left: 11px;
 }
 
 .seg {
   display: flex;
   flex: none;
   gap: 2px;
-  margin: var(--space-2);
+  margin: var(--space-2) var(--space-2) var(--space-2) 44px;
   padding: 2px;
   border-radius: var(--radius-md);
   background: var(--color-fill-2);
