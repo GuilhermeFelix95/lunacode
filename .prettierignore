@@ -3,3 +3,4 @@ dist
 pnpm-lock.yaml
 src-tauri
 out
+docs/design/mockups/*.html

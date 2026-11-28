@@ -1,0 +1,186 @@
+<title>Luna Explorer Editor States</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Screen 2: three ways to review an edit diff inside the approval card. Same approved tokens and components as screens 1. */
+:root,.t-dark{
+  --color-bg:#0d0e11;--color-surface:#121317;--color-fill-1:#181a1f;--color-fill-2:#20232a;
+  --color-border:#ffffff1a;--color-border-hover:#ffffff38;--color-divider:#ffffff0f;
+  --color-text:#e7e8ec;--color-text-muted:#a4a6b0;--color-text-placeholder:#84868f;--color-text-disabled:#5a5c65;
+  --color-tint-hover-soft:#ffffff0a;--color-tint-selected:#ffffff1a;--color-tint-pressed:#ffffff24;
+  --color-primary:#e7e8ec;--color-on-primary:#0d0e11;--color-accent:#86a0ff;--color-accent-bg:#86a0ff1f;--color-focus:#86a0ff;
+  --color-shadow:#00000066;--color-success:#5fc08f;--color-warn:#e0a84a;--color-warn-bg:#e0a84a1f;--color-danger:#ef6b66;
+  --font-sans:'Geist','Segoe UI',system-ui,sans-serif;--font-mono:'Geist Mono','Cascadia Mono',Consolas,monospace;
+  --radius-sm:4px;--radius-md:6px;--radius-lg:10px;--ease:cubic-bezier(.2,0,0,1);color-scheme:dark}
+.t-light{
+  --color-bg:#f7f7f9;--color-surface:#fff;--color-fill-1:#f0f1f4;--color-fill-2:#e7e8ec;
+  --color-border:#0d0e1a1f;--color-border-hover:#0d0e1a47;--color-divider:#0d0e1a14;
+  --color-text:#15161a;--color-text-muted:#5b5d68;--color-text-placeholder:#72747f;--color-text-disabled:#a9abb4;
+  --color-tint-hover-soft:#0d0e1a0a;--color-tint-selected:#0d0e1a1a;--color-tint-pressed:#0d0e1a24;
+  --color-primary:#15161a;--color-on-primary:#fff;--color-accent:#3d58d6;--color-accent-bg:#3d58d61a;--color-focus:#3d58d6;
+  --color-shadow:#0d0e1a1f;--color-success:#1f8a56;--color-warn:#a8680a;--color-warn-bg:#a8680a1a;--color-danger:#c93b36;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 14px/21px var(--font-sans);padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font:500 28px/36px var(--font-sans)} h2{margin:0;font:500 18px/26px var(--font-sans)}
+
+p{margin:0;color:var(--color-text-muted);max-width:68ch}
+.scroller{overflow-x:auto;border-radius:12px}
+.pros{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pros div{border-top:1px solid var(--color-divider);padding-top:8px;color:var(--color-text-muted);font-size:13px;line-height:19px}
+.pros b{color:var(--color-text);font-weight:500}
+.opt{display:flex;flex-direction:column;gap:12px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 13px/18px var(--font-sans);padding:6px 12px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-fill-1);color:var(--color-text);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--color-tint-selected);border-color:var(--color-border-hover)}
+.chip:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+.win{min-width:960px;height:560px;display:grid;grid-template-rows:1fr 24px;background:var(--color-bg);border:1px solid var(--color-border);border-radius:12px;overflow:hidden;font:400 13px/18px var(--font-sans)}
+.cols{display:grid;min-height:0}
+.col{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--color-divider)}
+.col:last-child{border-right:0}
+.sb{background:var(--color-fill-1)}
+.hd{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-bottom:1px solid var(--color-divider);flex:none;color:var(--color-text-muted);font-size:12px;white-space:nowrap;overflow:hidden}
+.hd b{color:var(--color-text);font-weight:500}
+.tabs{display:flex;gap:2px;padding:4px 8px 0;border-bottom:1px solid var(--color-divider);flex:none;background:var(--color-fill-1);overflow:hidden}
+.tab{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px 6px 0 0;color:var(--color-text-muted);font-size:12.5px;white-space:nowrap}
+.tab.on{background:var(--color-surface);color:var(--color-text)}
+.tab i{font-style:normal;color:var(--color-warn)}
+.tab .x{color:var(--color-text-disabled)}
+.tree{padding:6px;display:flex;flex-direction:column;gap:1px;overflow:hidden;font-size:12.5px}
+.tr{display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;color:var(--color-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.sel{background:var(--color-tint-selected);color:var(--color-text)}
+.tr .m{margin-left:auto;font-size:11px}
+.tr .m.mod{color:var(--color-warn)}
+.tr .m.add{color:var(--color-success)}
+.tr.ign{color:var(--color-text-disabled)}
+.ch{width:10px;color:var(--color-text-disabled);flex:none}
+.code{flex:1;min-height:0;overflow:hidden;background:var(--color-surface);font:400 12px/19px var(--font-mono);padding:8px 0;display:flex}
+.gut{width:44px;text-align:right;padding-right:12px;color:var(--color-text-disabled);flex:none;white-space:pre}
+.src{white-space:pre;color:var(--color-text);overflow:hidden;flex:1}
+.src .k{color:var(--color-accent)}
+.src .s{color:var(--color-success)}
+.src .c{color:var(--color-text-placeholder)}
+.src .chg{background:color-mix(in srgb,var(--color-warn) 14%,transparent);display:inline-block;width:100%}
+.crumb{display:flex;gap:6px;align-items:center;height:28px;padding:0 12px;border-bottom:1px solid var(--color-divider);color:var(--color-text-muted);font:400 12px/16px var(--font-mono);flex:none;background:var(--color-surface);white-space:nowrap;overflow:hidden}
+.msg{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden;flex:1;min-height:0}
+.me{align-self:flex-end;background:var(--color-fill-2);border-radius:10px;padding:6px 10px;max-width:90%}
+.ma{color:var(--color-text)}
+.tl{color:var(--color-text-muted);font:400 12px/18px var(--font-mono)}
+.tl b{color:var(--color-text);font-weight:500}
+.cmp{margin:8px 12px 12px;border:1px solid var(--color-border);border-radius:10px;padding:8px 10px;color:var(--color-text-placeholder);flex:none}
+.sbar{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--color-divider);background:var(--color-fill-1);color:var(--color-text-muted);font-size:12px}
+.sbar .r{margin-left:auto}
+.sec{padding:8px 12px 4px;color:var(--color-text-muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.srow{display:flex;gap:8px;align-items:center;margin:0 6px;padding:4px 8px;border-radius:6px;white-space:nowrap;overflow:hidden}
+.srow.on{background:var(--color-tint-selected)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--color-text-muted);flex:none}
+.dot.w{background:var(--color-warn)}
+.cap2{display:flex;flex-direction:column;gap:2px}
+.cap2 b{font-weight:500;font-size:18px}
+.cap2 span{color:var(--color-text-muted);font-size:13px;line-height:19px;max-width:80ch}
+.seg{display:flex;gap:2px;padding:3px;border-radius:8px;background:var(--color-fill-2);margin:8px 12px}
+.seg span{flex:1;text-align:center;padding:3px 0;border-radius:6px;color:var(--color-text-muted);font-size:12px}
+.seg .on{background:var(--color-bg);color:var(--color-text)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;align-items:start}
+.cell{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cell .cap{display:flex;flex-direction:column;gap:2px}
+.cell .cap b{font-weight:500;font-size:14px}
+.cell .cap span{color:var(--color-text-muted);font-size:13px;line-height:19px}
+.fr{display:flex;flex-direction:column;border:1px solid var(--color-border);border-radius:10px;overflow:hidden;background:var(--color-surface);min-width:0}
+.fr.panel{background:var(--color-fill-1);max-width:320px}
+.fr .body{height:250px;display:flex;flex-direction:column;min-height:0}
+.btn{font:500 13px/18px var(--font-sans);padding:5px 12px;border-radius:6px;border:1px solid transparent;color:var(--color-text);background:transparent;white-space:nowrap}
+.btn.bp{background:var(--color-primary);color:var(--color-on-primary)}
+.btn.bs{background:var(--color-fill-1);border-color:var(--color-border)}
+.btn.focus{outline:2px solid var(--color-focus);outline-offset:2px}
+.btn[disabled]{color:var(--color-text-disabled)}
+.spin{display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.note{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--color-divider);font-size:12.5px;line-height:18px;background:var(--color-warn-bg);flex:none}
+.note.err{background:color-mix(in srgb,var(--color-danger) 12%,transparent)}
+.note.info{background:var(--color-fill-1)}
+.note b{font-weight:500}
+.note .acts{display:flex;gap:6px;margin-left:auto}
+.sk{height:12px;border-radius:4px;background:var(--color-fill-2);margin:4px 8px}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;color:var(--color-text-muted);font-size:12.5px;line-height:18px}
+.empty b{color:var(--color-text);font-weight:500;font-size:13px}
+.kbd{padding:0 4px;border:1px solid var(--color-border);border-radius:4px;font:400 11px/14px var(--font-mono);color:var(--color-text-muted)}
+.filter{margin:8px;padding:4px 8px;border:1px solid var(--color-border);border-radius:6px;color:var(--color-text-placeholder);font-size:12.5px}
+.more{padding:6px 12px;border-top:1px solid var(--color-divider);color:var(--color-text-muted);font-size:12px}
+.confirm{margin:auto;max-width:360px;border:1px solid var(--color-border-hover);border-radius:10px;padding:12px;background:var(--color-fill-1);box-shadow:0 8px 24px var(--color-shadow);display:flex;flex-direction:column;gap:10px}
+.toast{align-self:flex-end;margin:8px;padding:5px 10px;border-radius:6px;background:var(--color-fill-2);font-size:12px;color:var(--color-text-muted)}
+</style>
+<div class="page">
+<header style="display:flex;flex-direction:column;gap:10px">
+<h1>Screen 3 · Explorer and editor, all states (option A)</h1>
+<p>Option A: files open as tabs beside the conversation, the tree lives in the side panel. Every state keeps the size of what it replaces, says what happened, and offers a way out. Where a choice could lose work there is no primary button.</p>
+<div class="ctrl" role="group" aria-label="Theme"><button class="chip" id="th-dark" aria-pressed="true">Dark</button><button class="chip" id="th-light" aria-pressed="false">Light</button></div>
+</header>
+<div id="sheet" style="display:flex;flex-direction:column;gap:44px"></div>
+</div>
+<script>
+const SRC=[
+['','<span class="k">import</span> { verifyToken } <span class="k">from</span> <span class="s">"../lib/token"</span>;'],
+['',''],
+['','<span class="c">// Rejects requests whose token belongs to another organization.</span>'],
+['','<span class="k">export async function</span> verifyOrganizationScopedToken(req, reply) {'],
+['','  <span class="k">const</span> token = req.headers.authorization?.slice(<span class="s">7</span>);'],
+['chg','  <span class="k">if</span> (!token) <span class="k">return</span> reply.code(<span class="s">401</span>).send({ error: <span class="s">"missing_token"</span> });'],
+['','  <span class="k">const</span> claims = <span class="k">await</span> verifyToken(token);'],
+['','  <span class="k">if</span> (claims.org !== req.params.org) {'],
+['','    <span class="k">return</span> reply.code(<span class="s">403</span>).send({ error: <span class="s">"wrong_org"</span> });'],
+['','  }'],['','}']];
+const code=()=>'<div class="code"><div class="gut">'+SRC.map((_,i)=>i+1).join('\n')+'</div><div class="src">'+SRC.map(r=>r[0]?'<span class="chg">'+r[1]+'</span>':r[1]).join('\n')+'</div></div>';
+const ch='<span class="ch">›</span>', chd='<span class="ch">⌄</span>';
+const F='verify-organization-scoped-token.ts';
+const tabs=(a)=>'<div class="tabs">'+a.map(t=>'<div class="tab'+(t[1]?' on':'')+'">'+t[0]+(t[2]==='d'?' <i>●</i>':t[2]==='s'?' <span class="spin" style="margin:0"></span>':t[2]==='l'?' <span class="x">🔒</span>':' <span class="x">×</span>')+'</div>').join('')+'</div>';
+const crumb=(r)=>'<div class="crumb">auth-service › src › middleware › <b style="color:var(--color-text);font-weight:500">'+F+'</b><span style="margin-left:auto">'+(r||'')+'</span></div>';
+const note=(cls,txt,acts)=>'<div class="note '+cls+'"><span>'+txt+'</span>'+(acts?'<span class="acts">'+acts+'</span>':'')+'</div>';
+const ed=(tb,cr,nt,main)=>'<div class="fr"><div class="body">'+tabs(tb)+(cr===null?'':crumb(cr))+(nt||'')+(main||code())+'</div></div>';
+const pn=(inner,foot)=>'<div class="fr panel"><div class="body"><div class="seg"><span class="on">Files</span><span>Changes</span><span>Git</span></div>'+inner+'</div>'+(foot||'')+'</div>';
+const row=(n,pad,x,cls)=>'<div class="tr '+(cls||'')+'" style="padding-left:'+pad+'px">'+(x==='d'?chd:x==='f'?ch:'')+n+'</div>';
+const cells=[];
+const cell=(t,d,i)=>cells.push('<div class="cell"><div class="cap"><b>'+t+'</b><span>'+d+'</span></div>'+i+'</div>');
+
+/* tree */
+cell('T1 · Tree loading','Rows keep their height; no spinner needed for a fast read, skeleton only after 200 ms.',pn('<div class="tree">'+[70,55,80,45,65,50].map(w=>'<div class="sk" style="width:'+w+'%"></div>').join('')+'</div>'));
+cell('T2 · Tree, main','Folders first. M modified and A added by the CLI or by you (git status). Git-ignored folders are muted; the selected file is highlighted. Changes made by the agent appear without a reload.',
+ pn('<div class="tree">'+row('packages',8,'d')+row('auth-service',22,'d')+row('src',36,'d')+row('middleware',50,'d')+row(F+'<span class="m mod">M</span>',64,'','sel')+row('rate-limit.ts',64)+row('routes',50,'f')+row('test<span class="m add">A</span>',36,'f')+row('package.json',22)+row('dist',22,'f','ign')+row('node_modules',22,'f','ign')+'</div>'));
+cell('T3 · Empty folder or no project','A folder with no files, or a session with no folder. Says what to do next.',pn('<div class="empty"><b>This folder is empty</b>New files show up here as soon as they exist.</div>'));
+cell('T4 · Very large folder','Only visible rows are drawn. A filter appears; the footer says how many entries are shown.',
+ pn('<div class="filter">Filter files…</div><div class="tree">'+['src','lib','hooks','types','utils','index.ts','schema.ts','server.ts'].map(n=>row(n,22)).join('')+'</div>','<div class="more">Showing 2,000 of 12,431 entries · type to filter</div>'));
+cell('T5 · Long names','Names cut with an ellipsis at the end and show in full on hover (tooltip) and in the breadcrumb.',
+ pn('<div class="tree">'+row('packages',8,'d')+row('verify-organization-scoped-token-with-audit-and-rate-limit.integration.test.ts',22)+row('2026-11-28-quarterly-compliance-report-final-v3-reviewed.pdf',22)+row('src',22,'f')+'</div>'));
+cell('T6 · Could not read a folder','Only that folder fails; the rest of the tree keeps working. Worded as a failure with a way to retry.',
+ pn('<div class="tree">'+row('packages',8,'d')+row('secrets',22,'d')+'</div>'+note('err','<b>Couldn\'t read this folder.</b> Windows denied access.','<button class="btn bs">Try again</button>')));
+
+/* editor */
+cell('E1 · No file open','Opens from the tree or with Ctrl P. The conversation tab is always there.',
+ '<div class="fr"><div class="body">'+tabs([['Reject other-org tokens',1]])+'<div class="empty"><b>No file open</b>Pick a file in the tree, or press <span class="kbd">Ctrl</span> <span class="kbd">P</span> to search.</div></div></div>');
+cell('E2 · File loading','Tab opens at once with its name; lines load in place.',ed([['Reject other-org tokens',0],[F,1]],'', '', '<div class="code" style="flex-direction:column;gap:6px;padding:12px">'+[60,80,40,70,55,75].map(w=>'<div class="sk" style="width:'+w+'%;margin:0"></div>').join('')+'</div>'));
+cell('E3 · Edited by you','A dot on the tab, "Unsaved" and the shortcut in the breadcrumb. Nothing saves by itself.',ed([['Reject other-org tokens',0],[F,1,'d']],'Unsaved · Ctrl S'));
+cell('E4 · Saving','Same size. The tab shows a spinner; the text stays editable only after it ends.',ed([['Reject other-org tokens',0],[F,1,'s']],'Saving…'));
+cell('E5 · Couldn\'t save','Worded as a failure with the reason. Your text stays; nothing is lost. Two ways out.',
+ ed([['Reject other-org tokens',0],[F,1,'d']],'Unsaved',note('err','<b>Couldn\'t save the file.</b> Windows denied access to the path. Close any program using it, then try again.','<button class="btn bp">Try again</button><button class="btn bs">Save as…</button>')));
+cell('E6 · Changed on disk while you edit','The CLI (or another tool) wrote this file after you started. No primary action: either choice can lose work. A diff is available.',
+ ed([['Reject other-org tokens',0],[F,1,'d']],'Unsaved',note('','<b>Claude Code changed this file.</b> Your edits and its version differ.','<button class="btn bs">Compare</button><button class="btn bs">Keep mine</button><button class="btn bs">Load theirs</button>')));
+cell('E7 · Changed on disk, no edits of yours','The editor reloads by itself and says so. A subtle line, not a modal. Undo returns to the previous text.',
+ ed([['Reject other-org tokens',0],[F,1]],'', '<div class="toast">Updated by Claude Code just now · <u>Undo</u></div>'));
+cell('E8 · File deleted','The text stays so you can keep it. Saving recreates the file.',
+ ed([['Reject other-org tokens',0],[F,1,'d']],'Deleted on disk',note('','<b>This file was deleted from disk.</b> Your text is still here.','<button class="btn bs">Save to recreate</button><button class="btn bs">Close tab</button>')));
+cell('E9 · Read only','Locked tab and a plain line. Typing is blocked; selecting and copying still work.',
+ ed([['Reject other-org tokens',0],[F,1,'l']],'Read only',note('info','This file is read-only on disk. You can read and copy it, but not change it.')));
+cell('E10 · Binary or too large','No editor, a sentence, and the size. A large text file can still be opened on request.',
+ '<div class="fr"><div class="body">'+tabs([['Reject other-org tokens',0],['luna-logo-dark.png',1]])+'<div class="empty"><b>No preview for binary files</b>48 KB · PNG image. Luna does not edit binary files.</div></div></div>'+
+ '<div class="fr"><div class="body" style="height:auto">'+tabs([['dump.sql',1]])+'<div class="empty" style="padding:24px"><b>This file is large (86 MB)</b>Opening it can slow the app down.<span style="margin-top:6px"><button class="btn bs">Open anyway</button></span></div></div></div>');
+cell('E11 · Closing with unsaved changes','Asked inline, in the tab area. Keep is the default focus; Esc cancels.',
+ '<div class="fr"><div class="body">'+tabs([['Reject other-org tokens',0],[F,1,'d']])+'<div class="confirm"><b style="font-weight:500">Save changes to '+F+'?</b><span style="color:var(--color-text-muted)">Your changes will be lost if you do not save them.</span><div style="display:flex;gap:6px"><button class="btn bp">Save</button><button class="btn bs">Don\'t save</button><button class="btn">Cancel</button></div></div></div></div>');
+cell('E12 · Many tabs','Tabs scroll sideways, the open one stays in view, and a menu lists all of them. Unsaved ones keep their dot.',
+ '<div class="fr"><div class="body" style="height:120px">'+tabs([['Reject other-org tokens',0],['rate-limit.ts',0,'d'],['routes.ts',0],['token.ts',0],[F,1,'d'],['audit.ts',0],['…',0]])+crumb('Unsaved')+'<div class="toast" style="align-self:flex-start">7 open · <u>Show all</u></div></div></div>');
+
+document.getElementById('sheet').innerHTML='<section class="opt"><h2 style="margin:0;font:500 18px/26px var(--font-sans)">Tree and editor states</h2><div class="grid">'+cells.join('')+'</div></section>';
+function setTheme(t){document.body.className=t==='light'?'t-light':'t-dark';document.getElementById('th-dark').setAttribute('aria-pressed',t==='dark');document.getElementById('th-light').setAttribute('aria-pressed',t==='light')}
+document.getElementById('th-dark').onclick=()=>setTheme('dark');document.getElementById('th-light').onclick=()=>setTheme('light');
+</script>

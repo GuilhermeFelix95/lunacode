@@ -1,0 +1,261 @@
+<title>Luna Components</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Component guide: each piece has a rule + why, examples, and a variants x states matrix, shown in dark and light. */
+:root, .t-dark {
+  --color-bg:#0d0e11; --color-surface:#121317; --color-fill-1:#181a1f; --color-fill-2:#20232a;
+  --color-border:#ffffff1a; --color-border-hover:#ffffff38; --color-divider:#ffffff0f;
+  --color-text:#e7e8ec; --color-text-muted:#a4a6b0; --color-text-placeholder:#84868f; --color-text-disabled:#5a5c65;
+  --color-tint-hover-soft:#ffffff0a; --color-tint-selected:#ffffff1a; --color-tint-pressed:#ffffff24;
+  --color-primary:#e7e8ec; --color-primary-hover:#fff; --color-primary-pressed:#c9cad1; --color-on-primary:#0d0e11;
+  --color-accent:#86a0ff; --color-accent-bg:#86a0ff1f; --color-focus:#86a0ff;
+  --color-shadow:#00000066; --color-shadow-strong:#000000a6;
+  --color-success:#5fc08f; --color-warn:#e0a84a; --color-warn-bg:#e0a84a1f; --color-danger:#ef6b66; --color-danger-bg:#ef6b661f;
+  --font-sans:'Geist','Segoe UI',system-ui,sans-serif; --font-mono:'Geist Mono','Cascadia Mono',Consolas,monospace;
+  --radius-sm:4px; --radius-md:6px; --radius-lg:10px; --ease:cubic-bezier(.2,0,0,1);
+  color-scheme: dark;
+}
+.t-light {
+  --color-bg:#f7f7f9; --color-surface:#fff; --color-fill-1:#f0f1f4; --color-fill-2:#e7e8ec;
+  --color-border:#0d0e1a1f; --color-border-hover:#0d0e1a47; --color-divider:#0d0e1a14;
+  --color-text:#15161a; --color-text-muted:#5b5d68; --color-text-placeholder:#72747f; --color-text-disabled:#a9abb4;
+  --color-tint-hover-soft:#0d0e1a0a; --color-tint-selected:#0d0e1a1a; --color-tint-pressed:#0d0e1a24;
+  --color-primary:#15161a; --color-primary-hover:#2a2c33; --color-primary-pressed:#3c3e47; --color-on-primary:#fff;
+  --color-accent:#3d58d6; --color-accent-bg:#3d58d61a; --color-focus:#3d58d6;
+  --color-shadow:#0d0e1a1f; --color-shadow-strong:#0d0e1a40;
+  --color-success:#1f8a56; --color-warn:#a8680a; --color-warn-bg:#a8680a1a; --color-danger:#c93b36; --color-danger-bg:#c93b361a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font:400 14px/21px var(--font-sans);padding-block:40px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+h1,h2{margin:0;font-weight:500;text-wrap:balance} h1{font-size:28px;line-height:36px} h2{font-size:20px;line-height:28px}
+h3{margin:0;font:500 12px/16px var(--font-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--color-text-muted)}
+p{margin:0;max-width:65ch;color:var(--color-text-muted)} code{font:12.5px var(--font-mono)}
+section{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.frame{background:var(--color-bg);color:var(--color-text);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0;overflow-x:auto}
+.rule{border-left:2px solid var(--color-border-hover);padding-left:12px;max-width:70ch;color:var(--color-text-muted)}
+.rule b{color:var(--color-text);font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:13px} th,td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--color-divider);vertical-align:top} th{color:var(--color-text-muted);font-weight:500;font-size:12px}
+.mx{display:grid;gap:10px 14px;align-items:center;min-width:max-content}
+.mx .h{font:11.5px/16px var(--font-mono);color:var(--color-text-muted)}
+.mx .rl{font:12px/16px var(--font-sans);color:var(--color-text-muted)}
+
+/* Button */
+.btn{font:500 13px/18px var(--font-sans);padding:7px 14px;border-radius:var(--radius-md);cursor:pointer;border:1px solid transparent;transition:background-color .12s var(--ease),border-color .12s var(--ease);display:inline-flex;align-items:center;gap:8px;justify-content:center;min-width:88px;color:var(--color-text);background:transparent}
+.btn-primary{background:var(--color-primary);color:var(--color-on-primary)}
+.btn-secondary{background:var(--color-fill-1);border-color:var(--color-border)}
+.btn-danger{background:transparent;border-color:var(--color-border);color:var(--color-danger)}
+.btn.s-hover.btn-primary{background:var(--color-primary-hover)} .btn.s-pressed.btn-primary{background:var(--color-primary-pressed)}
+.btn.s-hover.btn-secondary,.btn.s-hover.btn-danger{border-color:var(--color-border-hover)}
+.btn.s-pressed.btn-secondary,.btn.s-pressed.btn-danger{background:var(--color-fill-2);border-color:var(--color-border-hover)}
+.btn.s-hover.btn-ghost{background:var(--color-tint-hover-soft)} .btn.s-pressed.btn-ghost{background:var(--color-tint-pressed)} .btn.s-selected.btn-ghost{background:var(--color-tint-selected)}
+.btn.s-selected.btn-secondary{background:var(--color-tint-selected)}
+.s-focus{outline:2px solid var(--color-focus);outline-offset:2px}
+.btn:disabled,.s-disabled{color:var(--color-text-disabled);cursor:not-allowed}
+.btn-primary:disabled{background:var(--color-fill-2)} .btn-secondary:disabled,.btn-danger:disabled{background:var(--color-fill-1);color:var(--color-text-disabled)}
+.btn.s-loading{pointer-events:none}
+.spin{width:12px;height:12px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}} @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.ibtn{width:28px;height:28px;min-width:0;padding:0;border-radius:var(--radius-md)}
+.ibtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* Field */
+.field{display:flex;align-items:center;gap:8px;width:220px;padding:7px 10px;background:var(--color-fill-1);border:1px solid var(--color-border);border-radius:var(--radius-md);font:13px/18px var(--font-sans);color:var(--color-text);transition:border-color .12s var(--ease)}
+.field.s-hover{border-color:var(--color-border-hover)} .field.s-focus{border-color:var(--color-focus);outline:0}
+.field.s-disabled{background:var(--color-fill-1);color:var(--color-text-disabled)}
+.field.s-error{border-color:var(--color-danger)}
+.ph{color:var(--color-text-placeholder)}
+
+/* Dot / badge */
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.dot.pulse{animation:pulse 2s var(--ease) infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 55%,transparent)}70%,100%{box-shadow:0 0 0 6px transparent}} @media(prefers-reduced-motion:reduce){.dot.pulse{animation:none}}
+.badge{display:inline-flex;align-items:center;gap:6px;font:12px/16px var(--font-sans);color:var(--color-text-muted);padding:2px 8px;border-radius:var(--radius-sm);background:var(--bg,var(--color-fill-1))}
+
+/* Session row */
+.row{display:flex;align-items:center;gap:8px;width:240px;padding:6px 8px;border-radius:var(--radius-md);font:13px/18px var(--font-sans);transition:background-color .12s var(--ease)}
+.row em{margin-left:auto;font:normal 11.5px/16px var(--font-sans);color:var(--color-text-muted)}
+.row.s-hover{background:var(--color-tint-hover-soft)} .row.s-pressed{background:var(--color-tint-pressed)} .row.s-selected{background:var(--color-tint-selected)}
+.row .x{margin-left:auto;opacity:0;width:20px;height:20px;display:grid;place-items:center;border-radius:var(--radius-sm);color:var(--color-text-muted)}
+.row.s-hover .x{opacity:1}
+
+/* Tool row */
+.tool{display:flex;align-items:center;gap:8px;width:300px;padding:4px 8px;border-radius:var(--radius-md);font:12.5px/18px var(--font-mono);color:var(--color-text-muted)}
+.tool b{font-weight:500;color:var(--color-text)}
+.tool.s-hover{background:var(--color-tint-hover-soft)} .tool.s-pressed{background:var(--color-tint-pressed)} .tool.s-selected{background:var(--color-tint-selected)}
+.tool.err b{color:var(--color-danger)}
+.tool .chev{transition:transform .12s var(--ease)} .tool.open .chev{transform:rotate(90deg)}
+.tooldetail{margin:2px 0 0 24px;padding:8px 10px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-fill-1);font:12px/18px var(--font-mono);color:var(--color-text-muted);width:276px}
+
+/* Approval card */
+.ask{width:340px;border:1px solid var(--color-border-hover);border-radius:var(--radius-lg);padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--color-fill-1)}
+.ask pre{margin:0;font:12.5px/18px var(--font-mono);color:var(--color-text-muted);white-space:pre-wrap}
+.ask .acts{display:flex;gap:8px;flex-wrap:wrap}
+.ask.resolved{border-color:var(--color-border);background:transparent}
+.ask.danger{border-color:color-mix(in srgb,var(--color-danger) 50%,transparent)}
+
+/* Tabs */
+.tabs{display:flex;gap:2px}
+.tab{font:13px/18px var(--font-sans);padding:5px 10px;border-radius:var(--radius-md);color:var(--color-text-muted);transition:background-color .12s var(--ease)}
+.tab.s-hover{background:var(--color-tint-hover-soft);color:var(--color-text)} .tab.s-pressed{background:var(--color-tint-pressed);color:var(--color-text)} .tab.s-selected{background:var(--color-tint-selected);color:var(--color-text)}
+
+/* Menu */
+.menu{width:200px;padding:4px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:0 4px 16px var(--color-shadow);display:flex;flex-direction:column;gap:2px}
+.mi{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:var(--radius-md);font:13px/18px var(--font-sans)}
+.mi kbd{margin-left:auto}
+.mi.s-hover{background:var(--color-tint-hover-soft)} .mi.s-selected{background:var(--color-tint-selected)} .mi.s-disabled{color:var(--color-text-disabled)}
+kbd{font:11px/14px var(--font-mono);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:0 4px;color:var(--color-text-muted)}
+.tip{display:inline-block;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);padding:4px 8px;font:12px/16px var(--font-sans);box-shadow:0 4px 16px var(--color-shadow)}
+
+/* Message */
+.msgu{background:var(--color-fill-2);padding:8px 12px;border-radius:var(--radius-lg);max-width:300px;align-self:flex-end}
+.composer{width:100%;max-width:520px;border:1px solid var(--color-border);border-radius:var(--radius-lg);background:var(--color-fill-1);padding:10px 10px 8px 12px;display:flex;flex-direction:column;gap:8px;transition:border-color .12s var(--ease)}
+.composer.s-hover{border-color:var(--color-border-hover)} .composer.s-focus{border-color:var(--color-focus)}
+.composer .bar{display:flex;align-items:center;gap:8px;color:var(--color-text-muted);font:12px/16px var(--font-sans)}
+.composer .bar .sp{margin-left:auto}
+@media(max-width:640px){.field,.row,.tool,.ask,.tooldetail{max-width:100%}}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:12px">
+    <h1>Luna components</h1>
+    <p>First wave of components, in the order the shell and parallel sessions screen needs them. Every piece lists its rule, its anatomy and a states matrix. All colours are the approved roles; nothing is hardcoded. Dark on the left, light on the right.</p>
+    <div class="frame t-dark" style="flex-direction:row;flex-wrap:wrap;gap:8px 24px">
+      <span class="ph" style="color:var(--color-text-muted);font-size:13px">Index:</span>
+      <a style="color:var(--color-text)" href="#button">Button</a><a style="color:var(--color-text)" href="#field">Field</a><a style="color:var(--color-text)" href="#dot">State dot</a><a style="color:var(--color-text)" href="#row">Session row</a><a style="color:var(--color-text)" href="#tool">Tool call row</a><a style="color:var(--color-text)" href="#ask">Approval card</a><a style="color:var(--color-text)" href="#composer">Composer</a><a style="color:var(--color-text)" href="#tab">Tab</a><a style="color:var(--color-text)" href="#menu">Menu, kbd, tooltip</a>
+    </div>
+  </header>
+  <div id="root"></div>
+</div>
+
+<script>
+const ICON = {
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  chev:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  send:'<svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+};
+const ST = ['rest','hover','pressed','focus','disabled','loading','selected'];
+const cls = s => ({rest:'',hover:'s-hover',pressed:'s-pressed',focus:'s-focus',disabled:'s-disabled',loading:'s-loading',selected:'s-selected'}[s]);
+const el = (h) => { const d=document.createElement('div'); d.innerHTML=h; return d.firstElementChild; };
+
+function matrix(rows, states, cell) {
+  const g = document.createElement('div'); g.className='mx';
+  g.style.gridTemplateColumns = '110px repeat(' + states.length + ', max-content)';
+  g.appendChild(el('<div></div>'));
+  states.forEach(s => g.appendChild(el('<div class="h">'+s+'</div>')));
+  rows.forEach(r => {
+    g.appendChild(el('<div class="rl">'+r[0]+'</div>'));
+    states.forEach(s => { const c = cell(r, s); const w=document.createElement('div'); if (c==null) w.innerHTML='<span class="h">n/a</span>'; else if (typeof c==='string') w.innerHTML=c; else w.appendChild(c); g.appendChild(w); });
+  });
+  return g;
+}
+function section(id, title, ruleHtml, anatomy, build) {
+  const s = document.createElement('section'); s.id = id;
+  s.innerHTML = '<h2>'+title+'</h2><div class="rule">'+ruleHtml+'</div>';
+  const pair = document.createElement('div'); pair.className='pair';
+  ['dark','light'].forEach(t => { const f=document.createElement('div'); f.className='frame t-'+t; f.innerHTML='<h3>'+t+'</h3>'; f.appendChild(build()); pair.appendChild(f); });
+  s.appendChild(pair);
+  const a = el('<div class="frame t-dark"><h3>Anatomy and tokens</h3><div>'+anatomy+'</div></div>');
+  s.appendChild(a);
+  document.getElementById('root').appendChild(s);
+}
+const stack = (...n) => { const d=document.createElement('div'); d.style.cssText='display:flex;flex-direction:column;gap:16px'; n.forEach(x=>d.appendChild(x)); return d; };
+
+// Button
+section('button','Button',
+ '<b>One primary per screen.</b> Primary is the text colour, never the accent. Danger is outlined, not red-filled, so a destructive choice never shouts louder than the safe one. Why: loud buttons compete with the agent\'s output.',
+ 'Parts: optional 16px icon, label (13/18, 500), 7/14px padding, radius-md, min width 88px. Variants: primary (<code>primary</code>), secondary (<code>fill-1</code> + <code>border</code>), ghost (transparent), danger (<code>danger</code> text, bordered). Icon button: 28x28, ghost only, needs a tooltip. Loading keeps size and label, adds a 12px spinner, pointer events off.',
+ () => stack(
+  matrix([['Primary','btn-primary'],['Secondary','btn-secondary'],['Ghost','btn-ghost'],['Danger','btn-danger']], ST, (r,s) => {
+    if (r[1]==='btn-primary' && s==='selected') return null;
+    if (r[1]==='btn-danger' && s==='selected') return null;
+    return '<button type="button" class="btn '+r[1]+' '+(s==='disabled'||s==='rest'?'':cls(s))+'"'+(s==='disabled'?' disabled':'')+'>'+(s==='loading'?'<span class="spin"></span>':'')+'Approve</button>';
+  }),
+  matrix([['Icon button','']], ST, (r,s) => s==='loading'?'<button type="button" class="btn btn-ghost ibtn s-loading"><span class="spin"></span></button>':(s==='selected'?'<button type="button" class="btn btn-ghost ibtn s-selected">'+ICON.plus+'</button>':'<button type="button" class="btn btn-ghost ibtn '+(s==='disabled'||s==='rest'?'':cls(s))+'"'+(s==='disabled'?' disabled':'')+'>'+ICON.plus+'</button>'))
+ ));
+
+// Field
+section('field','Field (text input)',
+ '<b>Bordered piece:</b> hover only darkens the border; focus turns it to <code>focus</code> from the keyboard; placeholder is lighter than muted. Why: a changing background on inputs feels heavy and a placeholder must not read as typed text.',
+ 'Parts: optional leading icon, value or placeholder, optional trailing action. 13/18, padding 7/10, radius-md, <code>fill-1</code> + <code>border</code>. Error: border <code>danger</code> plus a message line below in <code>danger</code> (never colour alone).',
+ () => matrix([['With value',1],['Placeholder',0]], ['rest','hover','focus','disabled','error'], (r,s) => {
+   const c = s==='error'?'s-error':cls(s);
+   return '<div class="field '+c+'">'+(r[1]?'src/auth/middleware.ts':'<span class="ph">Search files</span>')+'</div>';
+ }));
+
+// Dot
+section('dot','State dot and badge',
+ '<b>State is a dot plus a word, never colour alone.</b> Working pulses slowly (static under reduced motion). Why: colour-blind users and screenshots.',
+ 'Dot 8px, <code>full</code> radius. Working = <code>accent</code> (pulse), Needs you = <code>warn</code>, Idle = <code>text-muted</code>, Failed = <code>danger</code>, Done = <code>success</code>. Badge: 12/16 text, radius-sm, tinted <code>*-bg</code> background for warn and danger only.',
+ () => { const d=document.createElement('div'); d.style.cssText='display:flex;flex-direction:column;gap:12px';
+  [['Working','--color-accent',1,''],['Needs you','--color-warn',0,'var(--color-warn-bg)'],['Idle','--color-text-muted',0,''],['Failed','--color-danger',0,'var(--color-danger-bg)'],['Done','--color-success',0,'']].forEach(([n,c,p,bg])=>{
+   d.appendChild(el('<div style="display:flex;align-items:center;gap:16px"><span class="dot'+(p?' pulse':'')+'" style="--c:var('+c+')"></span><span class="badge" style="'+(bg?'--bg:'+bg:'')+'"><span class="dot" style="--c:var('+c+');width:6px;height:6px"></span>'+n+'</span></div>')); });
+  return d; });
+
+// Session row
+section('row','Session row (sidebar)',
+ '<b>Borderless piece:</b> hover is a soft tint, selected is stronger; weight never changes. Rows keep a 2px gap. The close button appears only on hover or focus. Why: quiet by default, discoverable by mouse.',
+ 'Parts: state dot, title (13/18, one line, ellipsis), right slot (state word 11.5px or close icon on hover). Height 30px, radius-md. Tokens: <code>tint-hover-soft</code>, <code>tint-pressed</code>, <code>tint-selected</code>, <code>text-muted</code>.',
+ () => matrix([['Working','--color-accent',1,'Session store','Working'],['Needs you','--color-warn',0,'Permission UI','Needs you'],['Idle','--color-text-muted',0,'Rate limiter','']], ['rest','hover','pressed','focus','disabled','selected'], (r,s) =>
+   '<div class="row '+cls(s)+'" style="width:210px"><span class="dot'+(r[2]?' pulse':'')+'" style="--c:var('+r[1]+')"></span><span style="'+(s==='disabled'?'color:var(--color-text-disabled)':'')+'">'+r[3]+'</span>'+(s==='hover'?'<span class="x">'+ICON.x.replace('<svg','<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"')+'</span>':'<em>'+r[4]+'</em>')+'</div>'));
+
+// Tool row
+section('tool','Tool call row',
+ '<b>One line, expands on click.</b> Name in text, target in muted, mono for both. An error colours only the name. Why: the conversation stays readable; detail is on demand.',
+ 'Parts: chevron (12px, rotates 90deg when open), tool name (500), target (muted, truncated), optional result summary. Detail panel: <code>fill-1</code> + <code>border</code>, radius-md, mono 12/18. Tokens as the session row.',
+ () => stack(
+  matrix([['Collapsed','']], ['rest','hover','pressed','focus','selected'], (r,s) => '<div class="tool '+cls(s)+'" style="width:220px"><span class="chev">'+ICON.chev+'</span><b>Read</b> handlers.ts</div>'),
+  el('<div><div class="tool open" style="width:300px"><span class="chev">'+ICON.chev+'</span><b>Bash</b> pnpm test</div><div class="tooldetail">42 passed, 0 failed<br>Duration 3.1s</div></div>'),
+  el('<div class="tool err" style="width:300px"><span class="chev">'+ICON.chev+'</span><b>Bash</b> pnpm build  failed</div>')
+ ));
+
+// Approval card
+section('ask','Approval card (inline)',
+ '<b>Lives in the conversation flow, not a modal.</b> Allow is the single primary; Always allow is secondary; Deny is ghost. Auto-approval modes are shown exactly as the CLI offers them. Why: the user never leaves the thread to decide.',
+ 'Parts: title (13/18, 500), command or diff summary in mono, action row. Border <code>border-hover</code> while waiting; after resolving it collapses to a one-line tool row. A destructive command gets a <code>danger</code> tinted border and no change in button order. Keyboard: Enter allows, Esc denies.',
+ () => stack(
+  el('<div class="ask"><strong style="font:500 13px/18px var(--font-sans)">Run a command?</strong><pre>pnpm --filter @luna/app test</pre><div class="acts"><button type="button" class="btn btn-primary">Allow</button><button type="button" class="btn btn-secondary">Always allow</button><button type="button" class="btn btn-ghost">Deny</button></div></div>'),
+  el('<div class="ask danger"><strong style="font:500 13px/18px var(--font-sans)">Delete files?</strong><pre>rm -rf dist coverage</pre><div class="acts"><button type="button" class="btn btn-primary">Allow</button><button type="button" class="btn btn-ghost">Deny</button></div></div>'),
+  el('<div class="ask resolved"><span style="font:12.5px/18px var(--font-mono);color:var(--color-text-muted)"><b style="color:var(--color-success);font-weight:500">Allowed</b> pnpm --filter @luna/app test</span></div>')
+ ));
+
+// Composer
+section('composer','Composer',
+ '<b>One box, bordered.</b> Hover darkens the border, focus uses the focus colour. Send is the only primary and is disabled when empty. Why: the place the user spends most time must stay calm.',
+ 'Parts: multiline text (13/21), bottom bar with permission mode (muted text button) and send icon button. Radius-lg, <code>fill-1</code>, <code>border</code>. While the agent works, Send becomes Stop (secondary).',
+ () => matrix([['Empty','']], ['rest','hover','focus'], (r,s) => '<div class="composer '+cls(s)+'" style="width:240px"><span class="ph">Message the CLI…</span><div class="bar"><span>Mode: ask</span><span class="sp"></span><button type="button" class="btn btn-secondary ibtn" disabled>'+ICON.send+'</button></div></div>'));
+
+// Tab
+section('tab','Tab',
+ '<b>Borderless.</b> Selected is a tint and brighter text, never bold. Why: bold shifts the width and the whole tab bar jumps.',
+ 'Parts: label 13/18, padding 5/10, radius-md, 2px gap. Reserved for workspace tabs and plugin tabs. Close icon appears on hover like the session row.',
+ () => matrix([['Tab','']], ['rest','hover','pressed','focus','disabled','selected'], (r,s) => '<div class="tabs"><div class="tab '+cls(s)+'" style="'+(s==='disabled'?'color:var(--color-text-disabled)':'')+'">Changes</div></div>'));
+
+// Menu
+section('menu','Menu, kbd and tooltip',
+ '<b>Floating things carry the only shadows.</b> Items are borderless with a 2px gap; shortcuts are kbd chips. Tooltips explain icon buttons and show the shortcut. Why: shadows mark what floats above the work.',
+ 'Menu: <code>surface</code>, <code>border</code>, radius-lg, <code>shadow</code>, 4px padding, 6/8 item padding. Dialogs and the command palette use <code>shadow-strong</code>. kbd: mono 11/14, radius-sm.',
+ () => stack(
+  el('<div class="menu"><div class="mi s-selected">New session <kbd>Ctrl N</kbd></div><div class="mi s-hover">Split panel <kbd>Ctrl \\</kbd></div><div class="mi">Open in editor</div><div class="mi s-disabled">Resume (unavailable)</div></div>'),
+  el('<div><span class="tip">Close session <kbd>Ctrl W</kbd></span></div>')
+ ));
+
+// index
+const idx = el('<section><h2>Component index</h2><div class="frame t-dark"><table><tr><th>Component</th><th>Variants</th><th>States covered</th><th>Used by</th></tr>'+
+ '<tr><td>Button, icon button</td><td>primary, secondary, ghost, danger, icon</td><td>all seven</td><td>Approval card, composer, dialogs</td></tr>'+
+ '<tr><td>Field</td><td>default, with icon</td><td>rest, hover, focus, disabled, error</td><td>Search, settings</td></tr>'+
+ '<tr><td>State dot, badge</td><td>working, needs you, idle, failed, done</td><td>static + pulse</td><td>Session row, status bar</td></tr>'+
+ '<tr><td>Session row</td><td>by state</td><td>rest, hover, pressed, focus, disabled, selected</td><td>Sidebar</td></tr>'+
+ '<tr><td>Tool call row</td><td>collapsed, open, error</td><td>rest, hover, pressed, focus, selected</td><td>Conversation</td></tr>'+
+ '<tr><td>Approval card</td><td>default, destructive, resolved</td><td>waiting, resolved</td><td>Conversation</td></tr>'+
+ '<tr><td>Composer</td><td>empty</td><td>rest, hover, focus</td><td>Conversation</td></tr>'+
+ '<tr><td>Tab</td><td>default</td><td>rest, hover, pressed, focus, disabled, selected</td><td>Workspace</td></tr>'+
+ '<tr><td>Menu, kbd, tooltip</td><td>menu item, chip, tip</td><td>rest, hover, selected, disabled</td><td>Everywhere</td></tr>'+
+ '</table></div></section>');
+document.getElementById('root').appendChild(idx);
+</script>
