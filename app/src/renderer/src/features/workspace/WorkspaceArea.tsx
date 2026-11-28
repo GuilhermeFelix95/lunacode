@@ -91,7 +91,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
       )}
 
       <div className={styles.body} hidden={current !== null}>
-        <SessionView session={session} />
+        <SessionView session={session} showToggles={tabs.length === 0} />
       </div>
 
       {current && (

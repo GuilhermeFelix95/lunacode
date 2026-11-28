@@ -16,6 +16,10 @@
   font: 400 13px/18px var(--font-sans);
 }
 
+.spacer {
+  flex: 1;
+}
+
 .draftIntro {
   padding: var(--space-12) 0 var(--space-6);
 }
