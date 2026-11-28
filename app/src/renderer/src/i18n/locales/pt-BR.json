@@ -1,5 +1,29 @@
 {
-  "workspace": { "empty": "Abra um projeto para iniciar uma sessão." },
+  "workspace": { "empty": "Inicie uma sessão por uma CLI na barra lateral." },
   "theme": { "label": "Tema", "system": "Sistema", "light": "Claro", "dark": "Escuro" },
-  "status": { "loading": "Carregando…", "error": "Não foi possível carregar as informações do app" }
+  "status": {
+    "loading": "Carregando…",
+    "error": "Não foi possível carregar as informações do app"
+  },
+  "cli": {
+    "notInstalled": "Não encontrada no PATH",
+    "newSession": "Nova sessão",
+    "error": "Não foi possível detectar as CLIs",
+    "auth": { "logged-in": "logada", "logged-out": "sem login", "unknown": "login desconhecido" }
+  },
+  "session": {
+    "placeholder": "Envie uma mensagem à CLI…",
+    "send": "Enviar",
+    "stop": "Parar",
+    "close": "Fechar",
+    "mode": "Modo",
+    "skipsApproval": "sem aprovação",
+    "permission": {
+      "title": "Pedido de permissão",
+      "wants": "Permitir {{tool}}?",
+      "allow": "Permitir",
+      "alwaysAllow": "Sempre permitir",
+      "deny": "Negar"
+    }
+  }
 }
