@@ -45,10 +45,9 @@ Job: see the state of the repository, switch or create a branch, use worktrees a
 
 - **Worktree rows cannot be opened as a session** yet; they can only be removed.
 - **Branch dates** use `Intl.RelativeTimeFormat`, so they follow the UI language.
-- **Paths are relative to the repository root.** If the session folder is a subfolder of the repository, a changed file may not open from the tree and the diff tab uses the repository path.
+- **Paths are relative to the session folder.** In a subfolder of a repository, Changes lists only files inside that folder, and they open from the tree.
 - **Not verified in the real app:** merge conflict, detached HEAD, the blocked-switch note and worktree add/remove. The blocked switch and the worktree flows are covered by service tests against real git.
 
 ## Open
 
 - Start a session inside a worktree.
-- Sessions in a subfolder of a repository (paths relative to the session folder).

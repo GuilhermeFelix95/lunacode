@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -94,6 +94,24 @@ describe('GitService (real git)', () => {
     expect(d.kind === 'text' && d.patch).toContain('+two');
     const n = await git.diff(dir, 'new.txt');
     expect(n.kind === 'text' && n.patch).toContain('+x');
+  });
+
+  it('reports paths relative to a subfolder and only inside it', async () => {
+    repo();
+    mkdirSync(path.join(dir, 'sub'));
+    writeFileSync(path.join(dir, 'sub', 'b.txt'), 'x\n');
+    sh('add', '.');
+    sh('commit', '-m', 'sub');
+    writeFileSync(path.join(dir, 'sub', 'b.txt'), 'x\ny\n');
+    writeFileSync(path.join(dir, 'sub', 'new.txt'), 'n\n');
+    writeFileSync(path.join(dir, 'a.txt'), 'one\nout\n');
+    const st = await git.status(path.join(dir, 'sub'));
+    if (st.state !== 'ok') throw new Error('expected ok');
+    expect(st.changes).toHaveLength(2);
+    expect(st.changes).toContainEqual({ path: 'b.txt', status: 'M', added: 1, removed: 0 });
+    expect(st.changes).toContainEqual({ path: 'new.txt', status: '?', added: null, removed: null });
+    const d = await git.diff(path.join(dir, 'sub'), 'b.txt');
+    expect(d.kind === 'text' && d.patch).toContain('+y');
   });
 
   it('creates and switches branches, and rejects bad names', async () => {
