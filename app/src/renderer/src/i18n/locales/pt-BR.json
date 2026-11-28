@@ -181,5 +181,58 @@
     "diffLarge": "Este diff tem {{lines}} linhas.",
     "openAnyway": "Abrir mesmo assim",
     "hunk": "Trecho {{index}} de {{total}}"
+  },
+  "settings": {
+    "title": "Configurações",
+    "close": "Fechar configurações"
+  },
+  "plugins": {
+    "title": "Plugins",
+    "sourceLabel": "Repositório do plugin",
+    "sourcePlaceholder": "github.com/dono/repositorio ou dono/repositorio",
+    "refLabel": "Tag ou commit",
+    "refPlaceholder": "ref (opcional)",
+    "install": "Instalar",
+    "cancel": "Cancelar",
+    "installHint": "Instala com o seu próprio git. Plugins rodam como você, então instale só código em que confia.",
+    "cloning": "Clonando {{source}}…",
+    "trust": {
+      "title": "Instalar este plugin?",
+      "repository": "Repositório",
+      "commit": "Commit",
+      "version": "Versão",
+      "versionValue": "{{version}} · API {{api}}",
+      "warning": "Este código roda no seu computador com as suas permissões. O Luna não consegue limitar o que ele faz. Instale só se confiar em quem o escreveu."
+    },
+    "state": {
+      "enabled": "Ativo",
+      "disabled": "Desativado",
+      "needs-newer-luna": "Exige um Luna mais novo"
+    },
+    "toggle": "Ligar ou desligar {{name}}",
+    "update": "Atualizar",
+    "updating": "Atualizando…",
+    "uninstall": "Desinstalar",
+    "keep": "Manter",
+    "uninstallTitle": "Desinstalar {{name}}?",
+    "deleteData": "Apagar também a configuração e os dados salvos",
+    "needsNewer": "Exige o Luna {{version}} ou mais novo. Fica desligado até você atualizar o Luna.",
+    "loading": "Carregando plugins",
+    "retry": "Tentar de novo",
+    "emptyTitle": "Nenhum plugin instalado",
+    "empty": "Cole a URL de um repositório acima para adicionar temas, itens da barra de status ou comandos.",
+    "errors": {
+      "git-missing": "O git não foi encontrado no PATH. Instale-o e reinicie o Luna.",
+      "clone-failed": "Não foi possível clonar este repositório. Confira o endereço e o acesso e tente de novo.",
+      "invalid-source": "Digite um endereço como dono/repositorio, sem nome de usuário nem token.",
+      "invalid-manifest": "Este repositório não tem um plugin.json válido, então nada foi instalado.",
+      "api-too-new": "Este plugin exige uma API de plugins mais nova que a desta versão do Luna. Atualize o Luna para instalá-lo.",
+      "already-installed": "Este plugin já está instalado. Use Atualizar para mudar a versão.",
+      "cancelled": "A instalação foi cancelada.",
+      "not-found": "Este plugin não está mais instalado.",
+      "needs-newer-luna": "Este plugin exige um Luna mais novo e ainda não pode ser ligado.",
+      "update-failed": "Não foi possível atualizar. A versão instalada continua a mesma.",
+      "folder-unreadable": "Não foi possível ler a pasta de plugins. Confira se o Luna consegue abri-la e tente de novo."
+    }
   }
 }
