@@ -16,16 +16,9 @@
   font: 400 13px/18px var(--font-sans);
 }
 
-.title {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .meta {
   flex: none;
+  margin-left: auto;
   color: var(--color-text-muted);
 }
 
@@ -49,15 +42,6 @@
 .folderName {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.close {
-  margin-left: auto;
-  color: var(--color-text-muted);
-}
-
-.draftControls + .close {
-  margin-left: 0;
 }
 
 .draftIntro {

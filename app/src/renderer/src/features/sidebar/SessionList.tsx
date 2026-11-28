@@ -1,46 +1,23 @@
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
-import { StateDot } from '../../components/StateDot/StateDot';
-import { deriveSessionStatus, projectName, sessionTitle } from '../session/session-state';
+import { StateDot, type SessionStatus } from '../../components/StateDot/StateDot';
+import { deriveSessionStatus, projectName } from '../session/session-state';
 import { useSessionStore, type SessionEntry } from '../session/session.store';
 import styles from './SessionList.module.css';
 
-function SessionRow({ session, selected }: { session: SessionEntry; selected: boolean }) {
-  const { t } = useTranslation();
-  const select = useSessionStore((s) => s.select);
-  const close = useSessionStore((s) => s.close);
-  const status = deriveSessionStatus(session);
-  const title = sessionTitle(session.items) || t('session.untitled');
-  const word = status === 'idle' ? '' : t(`session.state.${status}`);
+const PRIORITY: SessionStatus[] = ['needs-you', 'working', 'failed', 'idle'];
 
-  return (
-    <li className={styles.item}>
-      <button
-        type="button"
-        className={styles.row}
-        aria-current={selected ? 'true' : undefined}
-        onClick={() => select(session.localId)}
-      >
-        <StateDot status={status} />
-        <span className={styles.title}>{title}</span>
-        <span className={styles.word}>{word}</span>
-      </button>
-      <button
-        type="button"
-        className={styles.close}
-        aria-label={t('session.closeSession')}
-        title={t('session.closeSession')}
-        onClick={() => void close(session.localId)}
-      >
-        <X size={14} strokeWidth={2} aria-hidden="true" />
-      </button>
-    </li>
-  );
+/** The most urgent status among the sessions of a project. */
+function projectStatus(list: SessionEntry[]): SessionStatus {
+  const all = list.map(deriveSessionStatus);
+  return PRIORITY.find((status) => all.includes(status)) ?? 'idle';
 }
 
+/** One row per project; its agent sessions are the tabs in the header. */
 export function SessionList() {
+  const { t } = useTranslation();
   const sessions = useSessionStore((s) => s.sessions);
   const activeId = useSessionStore((s) => s.activeId);
+  const select = useSessionStore((s) => s.select);
 
   const groups = new Map<string, SessionEntry[]>();
   for (const session of Object.values(sessions)) {
@@ -51,23 +28,30 @@ export function SessionList() {
 
   return (
     <nav className={styles.nav}>
-      {[...groups].map(([cwd, list]) => (
-        <section key={cwd} className={styles.group}>
-          <h2 className={styles.heading} title={cwd}>
-            {projectName(cwd)}
-            <span className={styles.count}>{list.length}</span>
-          </h2>
-          <ul className={styles.list}>
-            {list.map((session) => (
-              <SessionRow
-                key={session.localId}
-                session={session}
-                selected={session.localId === activeId}
-              />
-            ))}
-          </ul>
-        </section>
-      ))}
+      <ul className={styles.list}>
+        {[...groups].map(([cwd, list]) => {
+          const status = projectStatus(list);
+          const selected = list.some((s) => s.localId === activeId);
+          const target = list.find((s) => s.localId === activeId) ?? list[0];
+          const word = status === 'idle' ? '' : t(`session.state.${status}`);
+          return (
+            <li key={cwd}>
+              <button
+                type="button"
+                className={styles.row}
+                title={cwd}
+                aria-current={selected ? 'true' : undefined}
+                onClick={() => target && select(target.localId)}
+              >
+                <StateDot status={status} />
+                <span className={styles.title}>{projectName(cwd)}</span>
+                <span className={styles.word}>{word}</span>
+                {list.length > 1 && <span className={styles.count}>{list.length}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
   );
 }
