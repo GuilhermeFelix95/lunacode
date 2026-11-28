@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, File as FileIcon } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
+import { useGitStatus } from '../git/use-git';
+import type { GitChange } from '@luna/shared';
 import styles from './FileTree.module.css';
 
 /** More rows than this are not drawn; the footer says how many were left out. */
@@ -16,8 +18,32 @@ interface TreeProps {
   onOpen(path: string): void;
 }
 
+/** Git marks by file path, plus every folder that holds a change. */
+interface Marks {
+  files: Map<string, GitChange['status']>;
+  dirs: Set<string>;
+}
+
+function buildMarks(changes: GitChange[]): Marks {
+  const files = new Map<string, GitChange['status']>();
+  const dirs = new Set<string>();
+  for (const c of changes) {
+    files.set(c.path, c.status);
+    const parts = c.path.split('/');
+    for (let i = 1; i < parts.length; i++) dirs.add(parts.slice(0, i).join('/'));
+  }
+  return { files, dirs };
+}
+
+const NO_MARKS: Marks = { files: new Map(), dirs: new Set() };
+
 export function FileTree(props: TreeProps) {
-  return <Folder {...props} dir="." depth={0} />;
+  const git = useGitStatus(props.root);
+  const marks = useMemo(
+    () => (git.data?.state === 'ok' ? buildMarks(git.data.changes) : NO_MARKS),
+    [git.data],
+  );
+  return <Folder {...props} marks={marks} dir="." depth={0} />;
 }
 
 function Folder({
@@ -26,7 +52,8 @@ function Folder({
   depth,
   activePath,
   onOpen,
-}: TreeProps & { dir: string; depth: number }) {
+  marks,
+}: TreeProps & { dir: string; depth: number; marks: Marks }) {
   const { t } = useTranslation();
   const query = useQuery({
     queryKey: ['fs', root, dir],
@@ -87,6 +114,7 @@ function Folder({
                 >
                   <FileIcon size={14} strokeWidth={1.75} aria-hidden="true" />
                   <span className={styles.name}>{e.name}</span>
+                  {marks.files.has(path) && <GitMark status={marks.files.get(path)!} />}
                 </button>
               </li>
             );
@@ -111,11 +139,13 @@ function Folder({
                   aria-hidden="true"
                 />
                 <span className={styles.name}>{e.name}</span>
+                {marks.dirs.has(path) && <span className={styles.dirDot} aria-hidden="true" />}
               </button>
               {expanded && (
                 <Folder
                   root={root}
                   dir={path}
+                  marks={marks}
                   depth={depth + 1}
                   activePath={activePath}
                   onOpen={onOpen}
@@ -131,5 +161,15 @@ function Folder({
         </p>
       )}
     </>
+  );
+}
+
+function GitMark({ status }: { status: GitChange['status'] }) {
+  const { t } = useTranslation();
+  return (
+    <span className={styles.mark} data-status={status} title={t(`git.status.${status}`)}>
+      {status === '?' ? 'U' : status}
+      <span className={styles.sr}>{t(`git.status.${status}`)}</span>
+    </span>
   );
 }
