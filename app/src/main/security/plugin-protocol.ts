@@ -8,12 +8,12 @@ import type { PluginService } from '../services/plugin.service';
 const ASSET_CSP = "default-src 'none'; sandbox";
 
 /**
- * A panel page may run its own inline script and style but cannot reach the network, submit forms
+ * A panel page may run inline scripts and its own declared scripts, and inline style but cannot reach the network, submit forms
  * or nest frames. The frame is also sandboxed without same-origin by the renderer.
  */
 const PANEL_CSP = [
   "default-src 'none'",
-  "script-src 'unsafe-inline'",
+  `script-src 'unsafe-inline' ${PLUGIN_ASSET_SCHEME}:`,
   `style-src 'unsafe-inline' ${PLUGIN_ASSET_SCHEME}:`,
   `img-src data: ${PLUGIN_ASSET_SCHEME}:`,
   `font-src data: ${PLUGIN_ASSET_SCHEME}:`,

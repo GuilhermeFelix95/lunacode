@@ -99,12 +99,20 @@ export function parseCommands(
   return commands;
 }
 
-/** Normalised relative path of a panel page, or null when it is not a valid one. */
-export function panelFile(path: unknown): string | null {
-  if (typeof path !== 'string' || !isRelativeInside(path) || !/\.html?$/i.test(path)) return null;
+const MAX_PANEL_SCRIPTS = 5;
+
+/** Normalised relative path with a matching extension, or null when it is not a valid one. */
+function relativeFile(path: unknown, extension: RegExp): string | null {
+  if (typeof path !== 'string' || !isRelativeInside(path) || !extension.test(path)) return null;
   const parts = path.split(/[\\/]/).filter((s) => s && s !== '.');
   return parts.length > 0 ? parts.join('/') : null;
 }
+
+/** Normalised relative path of a panel page, or null when it is not a valid one. */
+export const panelFile = (path: unknown): string | null => relativeFile(path, /\.html?$/i);
+
+/** Normalised relative path of a panel script, or null when it is not a valid one. */
+export const scriptFile = (path: unknown): string | null => relativeFile(path, /\.js$/i);
 
 /** Keeps the valid entries of `contributes.panels`: a title and an HTML page inside the plugin. */
 export function parsePanels(pluginId: string, contributes: Record<string, unknown>): PluginPanel[] {
@@ -123,4 +131,21 @@ export function parsePanels(pluginId: string, contributes: Record<string, unknow
     panels.push({ pluginId, id, title: title.trim(), url: assetUrl(pluginId, file) });
   }
   return panels;
+}
+
+/** Script files (`panels[].scripts`) of the panels that are valid; up to 5 per panel. */
+export function parsePanelScripts(contributes: Record<string, unknown>): string[] {
+  const list = contributes['panels'];
+  if (!Array.isArray(list)) return [];
+  const valid = new Set(parsePanels('x', contributes).map((p) => p.id));
+  const out = new Set<string>();
+  for (const raw of list.slice(0, MAX_ITEMS)) {
+    if (!isObject(raw) || typeof raw['id'] !== 'string' || !valid.has(raw['id'])) continue;
+    const scripts = Array.isArray(raw['scripts']) ? raw['scripts'] : [];
+    for (const s of scripts.slice(0, MAX_PANEL_SCRIPTS)) {
+      const file = scriptFile(s);
+      if (file) out.add(file);
+    }
+  }
+  return [...out];
 }

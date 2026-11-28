@@ -44,6 +44,13 @@ describe('resolvePluginAsset', () => {
     expect(css?.panel).toBe(false);
   });
 
+  it('serves a .js file only when declared as a panel file', async () => {
+    const isPanel = async (_id: string, path: string) => path === 'index.js';
+    const r = await resolvePluginAsset(root, 'luna-plugin://p/index.js', active, isPanel);
+    expect(r).toMatchObject({ contentType: 'text/javascript', panel: true });
+    expect(await resolvePluginAsset(root, 'luna-plugin://p/index.js', active)).toBeNull();
+  });
+
   it('refuses path traversal', async () => {
     expect(await resolvePluginAsset(root, 'luna-plugin://p/%2e%2e/secret.css', active)).toBeNull();
     expect(

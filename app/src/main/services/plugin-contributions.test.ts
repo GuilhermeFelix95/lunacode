@@ -5,6 +5,7 @@ import {
   panelFile,
   parseCommands,
   parsePanels,
+  parsePanelScripts,
   parseThemes,
 } from './plugin-contributions';
 
@@ -125,5 +126,35 @@ describe('panelFile', () => {
     expect(panelFile('./p.htm')).toBe('p.htm');
     expect(panelFile('p.css')).toBeNull();
     expect(panelFile('../p.html')).toBeNull();
+  });
+});
+
+describe('parsePanelScripts', () => {
+  it('collects valid .js files of valid panels, up to 5 per panel', () => {
+    const panels = [
+      {
+        id: 'a',
+        title: 'A',
+        html: 'a.html',
+        scripts: ['a.js', './sub\\b.js', '../x.js', 'c.css', 7],
+      },
+      {
+        id: 'b',
+        title: 'B',
+        html: 'b.html',
+        scripts: ['1.js', '2.js', '3.js', '4.js', '5.js', '6.js'],
+      },
+      { id: 'bad id', title: 'C', html: 'c.html', scripts: ['c.js'] },
+    ];
+    expect(parsePanelScripts({ panels })).toEqual([
+      'a.js',
+      'sub/b.js',
+      '1.js',
+      '2.js',
+      '3.js',
+      '4.js',
+      '5.js',
+    ]);
+    expect(parsePanelScripts({})).toEqual([]);
   });
 });

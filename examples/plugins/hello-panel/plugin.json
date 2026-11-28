@@ -7,6 +7,13 @@
   "description": "A side panel tab with a button that talks to the plugin.",
   "main": "index.js",
   "contributes": {
-    "panels": [{ "id": "main", "title": "Hello", "html": "panel.html" }]
+    "panels": [
+      {
+        "id": "main",
+        "title": "Hello",
+        "html": "panel.html",
+        "scripts": ["panel.js"]
+      }
+    ]
   }
 }
