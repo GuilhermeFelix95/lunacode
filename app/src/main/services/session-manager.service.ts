@@ -6,6 +6,7 @@ import type {
   PermissionDecision,
   SessionEnvelope,
   StartSessionRequest,
+  UsageInfo,
 } from '@luna/shared';
 import type { AdapterRegistry } from './adapter-registry.service';
 
@@ -70,6 +71,16 @@ export class SessionManager {
     const session = await this.registry.get(cliId).startSession({ cwd });
     try {
       return await session.listCommands();
+    } finally {
+      session.close();
+    }
+  }
+
+  /** Reads a CLI's plan usage through a short-lived session that is closed right after. */
+  async usageFor(cliId: string, cwd: string): Promise<UsageInfo | null> {
+    const session = await this.registry.get(cliId).startSession({ cwd });
+    try {
+      return await session.getUsage();
     } finally {
       session.close();
     }

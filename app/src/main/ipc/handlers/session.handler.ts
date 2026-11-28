@@ -24,6 +24,7 @@ export function registerSessionHandlers(
   handle(IpcChannel.SessionListCommandsFor, trusted, (req) =>
     sessions.listCommandsFor(req.cliId, req.cwd),
   );
+  handle(IpcChannel.SessionUsageFor, trusted, (req) => sessions.usageFor(req.cliId, req.cwd));
   handle(IpcChannel.SessionListModels, trusted, (req) => sessions.listModels(req.localId));
   handle(IpcChannel.SessionListModelsFor, trusted, (req) =>
     sessions.listModelsFor(req.cliId, req.cwd),
