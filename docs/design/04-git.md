@@ -18,28 +18,28 @@ Job: see the state of the repository, switch or create a branch, use worktrees a
 
 ## States implemented
 
-| State                        | How                                                                                            |
-| ---------------------------- | ---------------------------------------------------------------------------------------------- |
-| Loading                      | Skeleton rows.                                                                                 |
-| Folder without git           | Sentence plus `Start a repository`.                                                            |
-| Git not on PATH              | Danger note, `Try again`; Luna never installs executables.                                     |
-| Read error                   | Danger note with the reason, `Try again`.                                                      |
-| Repo without commits         | `No commits yet`; the Git tab says branches appear after the first commit.                     |
-| Clean                        | `No changes` and a `Go to Git` button.                                                         |
-| With changes                 | Letter, path, `+N −N`; click opens the diff tab.                                               |
-| Many changed files           | First 500 rows and a footer with the rest.                                                     |
-| Long names                   | Ellipsis, full path in the tooltip.                                                            |
-| Merge conflict               | `Merging` in the header, danger note, conflicted files first. Luna does not resolve conflicts. |
-| Detached HEAD                | Short hash in the header and a warning.                                                        |
-| No upstream                  | Plain words in the header, not an error.                                                       |
-| Switch blocked by changes    | Warning note listing the files; the branch does not change; `Dismiss`.                         |
-| Switching                    | Spinner and `Switching…` on the row; other rows disabled.                                      |
-| Create branch                | Inline field, `Create` is the only primary; Enter creates, Esc cancels.                        |
-| Invalid or existing name     | Danger border plus text under the field.                                                       |
-| Worktrees                    | Path, branch and changed count; `Remove` on every one except the current folder.               |
-| Remove worktree with changes | Warning with `Keep` (default focus) and `Remove anyway`; no primary, either can lose work.     |
-| Diff empty / binary / large  | A sentence; diffs over 2000 lines offer `Open anyway`.                                         |
-| Changed by the CLI           | The 3 s refresh updates the list and the open diff silently.                                   |
+| State                        | How                                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loading                      | Skeleton rows.                                                                                                                                                |
+| Folder without git           | Sentence plus `Start a repository`.                                                                                                                           |
+| Git not on PATH              | Danger note, `Try again`; Luna never installs executables.                                                                                                    |
+| Read error                   | Danger note with the reason, `Try again`.                                                                                                                     |
+| Repo without commits         | `No commits yet`; the Git tab says branches appear after the first commit.                                                                                    |
+| Clean                        | `No changes` and a `Go to Git` button.                                                                                                                        |
+| With changes                 | Letter, path, `+N −N`; click opens the diff tab.                                                                                                              |
+| Many changed files           | First 500 rows and a footer with the rest.                                                                                                                    |
+| Long names                   | Ellipsis, full path in the tooltip.                                                                                                                           |
+| Merge conflict               | `Merging` in the header, danger note, conflicted files first. Luna does not resolve conflicts.                                                                |
+| Detached HEAD                | Short hash in the header and a warning.                                                                                                                       |
+| No upstream                  | Plain words in the header, not an error.                                                                                                                      |
+| Switch blocked by changes    | Warning note listing the files; the branch does not change; `Dismiss`.                                                                                        |
+| Switching                    | Spinner and `Switching…` on the row; other rows disabled.                                                                                                     |
+| Create branch                | Inline field, `Create` is the only primary; Enter creates, Esc cancels.                                                                                       |
+| Invalid or existing name     | Danger border plus text under the field.                                                                                                                      |
+| Worktrees                    | Path, branch and changed count; `Open session` (same CLI as the active session, default permission mode) and `Remove` on every one except the current folder. |
+| Remove worktree with changes | Warning with `Keep` (default focus) and `Remove anyway`; no primary, either can lose work.                                                                    |
+| Diff empty / binary / large  | A sentence; diffs over 2000 lines offer `Open anyway`.                                                                                                        |
+| Changed by the CLI           | The 3 s refresh updates the list and the open diff silently.                                                                                                  |
 
 ## Deviations from the approved states, and why
 
