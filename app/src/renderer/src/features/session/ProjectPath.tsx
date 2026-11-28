@@ -16,19 +16,26 @@ export function ProjectPath({
   cwd: string;
 }) {
   const path = toProjectPath(cwd, text);
-  const exists = useQuery({
-    queryKey: ['path-exists', cwd, path],
-    queryFn: async () => (await luna.fs.stat(cwd, path as string)).exists,
+  const kind = useQuery({
+    queryKey: ['path-kind', cwd, path],
+    queryFn: async () => {
+      const stat = await luna.fs.stat(cwd, path as string);
+      return !stat.exists ? null : stat.isDirectory ? 'folder' : 'file';
+    },
     enabled: path !== null,
     staleTime: 10_000,
   });
   const open = useWorkspaceStore((s) => s.open);
-  if (!path || !exists.data) return <code>{text}</code>;
+  if (!path || !kind.data) return <code>{text}</code>;
   return (
     <button
       type="button"
       className={styles.path}
       onClick={() => {
+        if (kind.data === 'folder') {
+          useLayoutStore.getState().revealFolder(path);
+          return;
+        }
         useLayoutStore.setState({ panelOpen: true });
         void open(localId, cwd, path);
       }}
