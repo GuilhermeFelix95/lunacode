@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
@@ -12,6 +12,7 @@ import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { Markdown } from '../../components/Markdown/Markdown';
+import { ProjectPath } from './ProjectPath';
 import { ToolRow } from './ToolRow';
 import styles from './SessionView.module.css';
 
@@ -31,6 +32,14 @@ export function SessionView({
   const [candidateFolder, setCandidateFolder] = useState<string | null>(null);
   const { scrollRef, contentRef, atEnd, onScroll, toEnd } = useAutoScroll(session.localId);
   const cliName = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
+  const { localId, cwd } = session;
+  const codeSpan = useMemo(
+    () =>
+      function CodeSpan({ text }: { text: string }) {
+        return <ProjectPath text={text} localId={localId} cwd={cwd} />;
+      },
+    [localId, cwd],
+  );
 
   return (
     <section className={styles.root}>
@@ -111,7 +120,7 @@ export function SessionView({
                 case 'assistant':
                   return (
                     <div key={item.id} className={styles.assistant}>
-                      <Markdown text={item.text} />
+                      <Markdown text={item.text} codeSpan={codeSpan} />
                     </div>
                   );
                 case 'tool':
@@ -128,7 +137,7 @@ export function SessionView({
             })}
             {session.streaming && (
               <div className={styles.assistant}>
-                <Markdown text={session.streaming} />
+                <Markdown text={session.streaming} codeSpan={codeSpan} />
               </div>
             )}
             {session.permissions.map((request) => (
