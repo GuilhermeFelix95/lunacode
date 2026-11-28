@@ -283,6 +283,13 @@ export class CodexSession implements CliSession {
       return;
     }
     if (params.threadId !== this.threadId) return;
+    if (msg.method === 'thread/tokenUsage/updated') {
+      const usage = object(params.tokenUsage);
+      const used = object(usage.last).totalTokens;
+      const max = usage.modelContextWindow;
+      if (typeof used === 'number' && typeof max === 'number' && max > 0)
+        this.out.push({ type: 'context_usage', usedTokens: used, maxTokens: max });
+    }
     if (msg.method === 'turn/started') this.turnId = String(object(params.turn).id ?? '');
     if (msg.method === 'item/agentMessage/delta' && typeof params.delta === 'string')
       this.out.push({ type: 'text_delta', text: params.delta });

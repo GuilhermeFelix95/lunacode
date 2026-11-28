@@ -33,6 +33,8 @@ export interface SessionState {
   busy: boolean;
   /** Effort the CLI reported for the last finished turn. */
   appliedEffort: string | null;
+  /** Context window use as reported by the CLI; null until it reports. */
+  context: { used: number; max: number } | null;
 }
 
 export const initialSessionState = (permissionMode: string | null): SessionState => ({
@@ -42,6 +44,7 @@ export const initialSessionState = (permissionMode: string | null): SessionState
   permissionMode,
   busy: false,
   appliedEffort: null,
+  context: null,
 });
 
 let counter = 0;
@@ -108,6 +111,8 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
       return { ...state, permissions: [...state.permissions, event.request] };
     case 'effort_applied':
       return { ...state, appliedEffort: event.level };
+    case 'context_usage':
+      return { ...state, context: { used: event.usedTokens, max: event.maxTokens } };
     case 'turn_completed':
       return {
         ...state,

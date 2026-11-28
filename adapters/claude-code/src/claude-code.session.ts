@@ -255,6 +255,7 @@ export class ClaudeCodeSession implements CliSession {
       }
       for await (const message of this.claude) {
         for (const event of mapSdkMessage(message)) this.out.push(event);
+        if (message.type === 'result') await this.reportContext();
       }
     } catch (error) {
       if (!this.abort.signal.aborted) {
@@ -266,6 +267,21 @@ export class ClaudeCodeSession implements CliSession {
     } finally {
       this.denyAllPending('Session ended.');
       this.out.close();
+    }
+  }
+
+  /** Asks the CLI for its own context figures after a turn; silent when it cannot answer. */
+  private async reportContext(): Promise<void> {
+    try {
+      const usage = await this.claude.getContextUsage({ detail: 'summary' });
+      if (usage.maxTokens > 0)
+        this.out.push({
+          type: 'context_usage',
+          usedTokens: usage.totalTokens,
+          maxTokens: usage.maxTokens,
+        });
+    } catch {
+      // The CLI does not report context use; the indicator stays hidden.
     }
   }
 }
