@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Kbd } from '../../components/Kbd/Kbd';
 import { luna } from '../../ipc/luna';
 import { usePluginContributions } from '../plugins/use-plugin-contributions';
 import { useCommandPaletteStore } from './command-palette.store';
@@ -96,6 +97,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
               >
                 <span className={styles.title}>{c.title}</span>
                 <span className={styles.plugin}>{c.pluginId}</span>
+                {c.keybinding && <Kbd>{c.keybinding}</Kbd>}
               </li>
             ))}
           </ul>
