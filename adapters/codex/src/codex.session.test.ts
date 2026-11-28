@@ -1,0 +1,93 @@
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const { spawn } = vi.hoisted(() => ({ spawn: vi.fn() }));
+vi.mock('node:child_process', () => ({ spawn }));
+import { CodexSession } from './codex.session';
+
+describe('CodexSession', () => {
+  let child: EventEmitter & {
+    stdin: PassThrough;
+    stdout: PassThrough;
+    stderr: PassThrough;
+    kill: ReturnType<typeof vi.fn>;
+  };
+  let sent: Array<Record<string, unknown>>;
+
+  beforeEach(() => {
+    child = Object.assign(new EventEmitter(), {
+      stdin: new PassThrough(),
+      stdout: new PassThrough(),
+      stderr: new PassThrough(),
+      kill: vi.fn(),
+    });
+    sent = [];
+    child.stdin.on('data', (data: Buffer) =>
+      sent.push(JSON.parse(data.toString()) as Record<string, unknown>),
+    );
+    spawn.mockReturnValue(child);
+  });
+
+  const emit = (child: { stdout: PassThrough }, value: unknown): void => {
+    child.stdout.write(`${JSON.stringify(value)}\n`);
+  };
+  const tick = async (): Promise<void> => {
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+
+  it('starts a thread, streams a turn, and relays approval decisions', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    expect(sent[0]?.method).toBe('initialize');
+    emit(child, { id: 1, result: {} });
+    await tick();
+    expect(sent[1]?.method).toBe('initialized');
+    expect(sent[2]?.method).toBe('thread/start');
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    expect((await events.next()).value).toMatchObject({
+      type: 'session_started',
+      sessionId: 'thread-1',
+    });
+    session.send('hello');
+    await tick();
+    expect(sent[3]).toMatchObject({
+      method: 'turn/start',
+      params: { threadId: 'thread-1', input: [{ type: 'text', text: 'hello' }] },
+    });
+    emit(child, { id: 3, result: { turn: { id: 'turn-1' } } });
+    emit(child, {
+      method: 'item/agentMessage/delta',
+      params: { threadId: 'thread-1', delta: 'Hi' },
+    });
+    expect((await events.next()).value).toEqual({ type: 'text_delta', text: 'Hi' });
+    emit(child, {
+      id: 'approval-1',
+      method: 'item/commandExecution/requestApproval',
+      params: { threadId: 'thread-1', itemId: 'item-1', command: 'git status' },
+    });
+    const approval = (await events.next()).value;
+    expect(approval).toMatchObject({
+      type: 'permission_request',
+      request: { toolCallId: 'item-1', canAlwaysAllow: false },
+    });
+    if (approval?.type !== 'permission_request') throw new Error('Expected approval');
+    session.respondToPermission(approval.request.id, { behavior: 'deny' });
+    expect(sent.at(-1)).toEqual({ id: 'approval-1', result: { decision: 'decline' } });
+    emit(child, {
+      method: 'turn/completed',
+      params: { threadId: 'thread-1', turn: { status: 'completed' } },
+    });
+    expect((await events.next()).value).toEqual({ type: 'turn_completed', isError: false });
+    await expect(session.setPermissionMode('never')).resolves.toBeUndefined();
+    await expect(session.setPermissionMode('invented')).rejects.toThrow();
+    session.send('next');
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'turn/start',
+      params: { approvalPolicy: 'never' },
+    });
+    session.close();
+    expect(child.kill).toHaveBeenCalled();
+  });
+});

@@ -17,6 +17,7 @@ function ModeSelect({ session }: { session: SessionEntry }) {
     <ModePicker
       modes={cli.permissionModes}
       value={session.permissionMode}
+      disabled={session.busy}
       onChange={(id) => void setMode(session.localId, id)}
     />
   );
