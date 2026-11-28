@@ -116,8 +116,17 @@ export type PluginErrorCode =
   | 'update-failed'
   | 'folder-unreadable';
 
-/** `needs-newer-luna` stays off until Luna is updated. */
-export type PluginState = 'enabled' | 'disabled' | 'needs-newer-luna';
+/** `needs-newer-luna` stays off until Luna is updated; `failed` means its process stopped unexpectedly. */
+export type PluginState = 'enabled' | 'disabled' | 'needs-newer-luna' | 'failed';
+
+/** A status bar item a running plugin put on the right side of the status bar. */
+export interface PluginStatusItem {
+  pluginId: string;
+  id: string;
+  text: string;
+  tooltip: string | null;
+  clickable: boolean;
+}
 
 export interface PluginInfo {
   id: string;
