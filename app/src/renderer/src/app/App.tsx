@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../components/layout';
 import { luna } from '../ipc/luna';
 import { useClis } from '../features/cli/use-clis';
 import { Onboarding } from '../features/onboarding/Onboarding';
-import { RestoringView } from '../features/onboarding/RestoringView';
 import { EmptyState } from '../features/session/EmptyState';
 import { SettingsButton } from '../features/settings/SettingsButton';
 import { SettingsModal } from '../features/settings/SettingsModal';
@@ -35,9 +34,6 @@ export function App() {
   useSessionEvents();
   useSessionShortcuts();
   const initialized = useSessionStore((s) => s.initialized);
-  const sessions = useSessionStore((s) => s.sessions);
-  const [initialRestoreVisible, setInitialRestoreVisible] = useState(true);
-  const restoring = Object.values(sessions).some((session) => session.restoring);
   const onboardingComplete = useSessionStore((s) => s.onboardingComplete);
   const initializationError = useSessionStore((s) => s.initializationError);
   const persistenceError = useSessionStore((s) => s.persistenceError);
@@ -47,9 +43,6 @@ export function App() {
   useEffect(() => {
     initialization ??= useSessionStore.getState().initialize();
   }, []);
-  useEffect(() => {
-    if (initialized && !restoring) setInitialRestoreVisible(false);
-  }, [initialized, restoring]);
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
   const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
   const panelOpen = useLayoutStore((s) => s.panelOpen);
@@ -99,13 +92,7 @@ export function App() {
         panel={<SidePanel />}
         statusBar={<StatusInfo />}
         workspace={
-          initialRestoreVisible && restoring ? (
-            <RestoringView sessions={Object.values(sessions)} />
-          ) : active ? (
-            <WorkspaceArea key={active.localId} session={active} />
-          ) : (
-            <EmptyState />
-          )
+          active ? <WorkspaceArea key={active.localId} session={active} /> : <EmptyState />
         }
       />
     </>
