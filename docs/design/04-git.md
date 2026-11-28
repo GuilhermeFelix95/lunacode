@@ -7,7 +7,7 @@ Job: see the state of the repository, switch or create a branch, use worktrees a
 ## Structure
 
 - **Side panel** (`features/explorer/SidePanel`): `Files | Changes | Git`, all three work.
-- **Changes** (`features/git/ChangesPanel`): header with branch and count; rows with a status letter (`M` `A` `D` `U` `C`, also announced as text), the path and `+N −N`. Conflicts sort first. Capped at 500 rows.
+- **Changes** (`features/git/ChangesPanel`): header with branch and count; rows with a status letter (`M` `A` `D` `U` `C`, also announced as text), the path and `+N −N`. Conflicts sort first. Capped at 500 rows. When the list changes while the tab is open (the CLI wrote files), a note says `Updated just now` with the count of new files and `Dismiss`; it is not shown on first load.
 - **Git** (`features/git/GitPanel`): branches (the current one has a dot and the word `Current`), worktrees, inline forms for a new branch and a new worktree.
 - **Diff tab** (`features/git/DiffPane`): read-only unified diff against `HEAD` using the shared `Diff` component. The tab path is `diff:<path>` (`unified-diff.ts`), shown as `name · diff`.
 - **Shared states** (`features/git/GitStates`): loading, git missing, not a repository, read error.
@@ -43,7 +43,6 @@ Job: see the state of the repository, switch or create a branch, use worktrees a
 
 ## Deviations from the approved states, and why
 
-- **No `Updated just now` note** when the CLI changes files; the lists simply refresh.
 - **Worktree rows cannot be opened as a session** yet; they can only be removed.
 - **Branch dates** use `Intl.RelativeTimeFormat`, so they follow the UI language.
 - **Paths are relative to the repository root.** If the session folder is a subfolder of the repository, a changed file may not open from the tree and the diff tab uses the repository path.

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button/Button';
 import { GitGate } from './GitStates';
+import { UpdatedNote } from './UpdatedNote';
 import styles from './Git.module.css';
 
 /** Rows beyond this are not drawn; the footer says how many were left out. */
@@ -37,6 +38,8 @@ export function ChangesPanel({ root, activePath, onOpenDiff, onGoToGit }: Props)
                     : t('git.changedCount', { count: changes.length })}
               </span>
             </div>
+
+            <UpdatedNote changes={changes} />
 
             {status.merging && changes.some((c) => c.status === 'C') && (
               <div className={styles.note} data-kind="error" role="alert">
