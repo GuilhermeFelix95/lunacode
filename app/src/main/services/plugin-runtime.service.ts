@@ -3,6 +3,7 @@ import {
   PluginMethod,
   PluginNotification,
   RpcError,
+  STATUS_ICONS,
   STATUS_ITEMS_PER_PLUGIN_MAX,
   STATUS_ITEM_ID_MAX,
   STATUS_TEXT_MAX,
@@ -208,7 +209,7 @@ export class PluginRuntime {
     if (request.method !== PluginMethod.StatusBarSet) {
       return { code: RpcError.MethodNotFound, message: `Unknown method ${request.method}.` };
     }
-    const { id, text, tooltip, clickable } = params;
+    const { id, text, tooltip, clickable, icon } = params;
     if (
       !isId(id) ||
       typeof text !== 'string' ||
@@ -224,6 +225,9 @@ export class PluginRuntime {
       return invalidParams();
     }
     if (clickable !== undefined && typeof clickable !== 'boolean') return invalidParams();
+    if (icon !== undefined && !(STATUS_ICONS as readonly unknown[]).includes(icon)) {
+      return invalidParams();
+    }
     if (!run.items.has(id) && run.items.size >= STATUS_ITEMS_PER_PLUGIN_MAX) {
       return { code: RpcError.InvalidParams, message: 'Too many status bar items.' };
     }
@@ -233,6 +237,7 @@ export class PluginRuntime {
       text,
       tooltip: tooltip ?? null,
       clickable: clickable === true,
+      icon: (icon as string | undefined) ?? null,
     });
     return null;
   }
