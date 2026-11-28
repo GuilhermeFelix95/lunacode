@@ -22,6 +22,7 @@
   "cli": {
     "notInstalled": "Não encontrada no PATH",
     "newSession": "Nova sessão",
+    "openProject": "Abrir projeto…",
     "error": "Não foi possível detectar as CLIs",
     "auth": {
       "logged-in": "logada",

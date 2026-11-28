@@ -3,11 +3,14 @@ import type { CliSummary } from '@luna/shared';
 import { luna } from '../../ipc/luna';
 import { useSessionStore } from '../session/session.store';
 
-/** Asks for a folder, then starts a session with the given CLI. */
-export function useStartSession(): (cli: CliSummary) => Promise<void> {
+/**
+ * Starts a session with the given CLI in Luna's own default folder, or, with `pickProject`,
+ * in a folder the user picks.
+ */
+export function useStartSession(): (cli: CliSummary, pickProject: boolean) => Promise<void> {
   const start = useSessionStore((s) => s.start);
-  return async (cli) => {
-    const cwd = await luna.dialog.pickFolder();
+  return async (cli, pickProject) => {
+    const cwd = pickProject ? await luna.dialog.pickFolder() : await luna.workspace.defaultFolder();
     if (cwd) await start(cli.id, cwd);
   };
 }
