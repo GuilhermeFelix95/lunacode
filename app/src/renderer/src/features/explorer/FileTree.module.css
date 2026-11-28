@@ -100,3 +100,36 @@
   color: var(--color-text-muted);
   font: 400 12px/18px var(--font-sans);
 }
+
+.mark {
+  position: relative;
+  flex: none;
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font: 500 11px/14px var(--font-mono);
+}
+.mark[data-status='M'] {
+  color: var(--color-warn);
+}
+.mark[data-status='A'] {
+  color: var(--color-success);
+}
+.mark[data-status='D'],
+.mark[data-status='C'] {
+  color: var(--color-danger);
+}
+.dirDot {
+  flex: none;
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-warn);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

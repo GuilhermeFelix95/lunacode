@@ -51,6 +51,5 @@ Job: see the state of the repository, switch or create a branch, use worktrees a
 
 ## Open
 
-- `M`/`A` markers in the file tree (the status query exists).
 - Start a session inside a worktree.
 - Sessions in a subfolder of a repository (paths relative to the session folder).

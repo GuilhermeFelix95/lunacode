@@ -39,7 +39,7 @@ All file access goes through typed IPC (`fs:list`, `fs:read`, `fs:write`, `fs:st
 
 ## Deviations from the approved states, and why
 
-- **No `M`/`A` markers in the tree.** They need git status, which belongs to screen 4.
+- **Git markers in the tree.** Files show `M`/`A`/`U`/`C` and folders a dot, from the same status query as the Changes tab. Paths are relative to the repository root, so a session in a subfolder shows none.
 - **"Git-ignored" is a fixed name list**, not `.gitignore`. Real ignore rules arrive with git.
 - **No `Compare` button** in the "changed on disk" note; it needs a diff editor and is left for later.
 - **No virtualization or filter** in very large folders; the list is capped at 2000 rows instead.
@@ -50,6 +50,5 @@ All file access goes through typed IPC (`fs:list`, `fs:read`, `fs:write`, `fs:st
 
 ## Open
 
-- Add the `M`/`A` markers to the tree (Changes and Git shipped in screen 4).
 - Close a session's tabs when the session closes (`workspace.store.forget` exists but is not called yet).
 - Split the Monaco bundle and load languages on demand.
