@@ -3,7 +3,12 @@
     "emptyTitle": "No session open",
     "empty": "Pick a CLI to start a session."
   },
-  "theme": { "label": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "status": {
     "loading": "Loading…",
     "error": "Could not load app info",
@@ -16,7 +21,11 @@
     "notInstalled": "Not found on PATH",
     "newSession": "New session",
     "error": "Could not detect CLIs",
-    "auth": { "logged-in": "logged in", "logged-out": "logged out", "unknown": "login unknown" }
+    "auth": {
+      "logged-in": "logged in",
+      "logged-out": "logged out",
+      "unknown": "login unknown"
+    }
   },
   "session": {
     "untitled": "New session",
@@ -36,7 +45,25 @@
       "wants": "Allow {{tool}}?",
       "allow": "Allow",
       "alwaysAllow": "Always allow",
-      "deny": "Deny"
+      "deny": "Deny",
+      "showFull": "Show full diff",
+      "hideFull": "Hide full diff",
+      "showAll": "Show anyway",
+      "hunksFirst_one": "{{count}} hunk · showing the first",
+      "hunksFirst_other": "{{count}} hunks · showing the first",
+      "hunk": "Hunk {{n}} of {{total}}",
+      "tooLarge": "This diff is too large to show here ({{count}} changed lines).",
+      "applying": "Allowing…",
+      "tryAgain": "Try again",
+      "failedTitle": "Couldn't send your answer.",
+      "failedBody": "The CLI did not receive it. Try again or deny.",
+      "hint": "allow",
+      "hintDeny": "deny",
+      "outcome": {
+        "allowed": "Allowed",
+        "denied": "Denied",
+        "canceled": "Canceled"
+      }
     }
   }
 }
