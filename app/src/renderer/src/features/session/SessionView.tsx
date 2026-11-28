@@ -1,15 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, FolderOpen, X } from 'lucide-react';
+import { FolderOpen, X } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
-import { Menu, type MenuEntry } from '../../components/Menu/Menu';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
-import { cliHint } from '../sidebar/use-start-session';
 import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
 import { DecisionRow } from './DecisionRow';
-import { projectName, sessionTitle } from './session-state';
+import { NewAgentButton } from './NewAgentButton';
+import { projectName } from './session-state';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { ToolRow } from './ToolRow';
 import styles from './SessionView.module.css';
@@ -17,25 +16,13 @@ import styles from './SessionView.module.css';
 export function SessionView({ session }: { session: SessionEntry }) {
   const { t } = useTranslation();
   const close = useSessionStore((s) => s.close);
-  const changeDraftCli = useSessionStore((s) => s.changeDraftCli);
   const changeDraftFolder = useSessionStore((s) => s.changeDraftFolder);
   const retryRestore = useSessionStore((s) => s.retryRestore);
   const locateProject = useSessionStore((s) => s.locateProject);
   const start = useSessionStore((s) => s.start);
   const { data } = useClis();
-  const [cliMenuOpen, setCliMenuOpen] = useState(false);
   const [candidateFolder, setCandidateFolder] = useState<string | null>(null);
-  const closeCliMenu = useCallback(() => setCliMenuOpen(false), []);
   const cliName = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
-  const title = sessionTitle(session.items) || t('session.untitled');
-  const cliEntries: MenuEntry[] = (data ?? []).map((cli) => ({
-    id: cli.id,
-    label: cli.displayName,
-    hint: cliHint(cli, t),
-    selected: cli.id === session.cliId,
-    disabled: cli.detection.status === 'not-installed',
-    onSelect: () => changeDraftCli(session.localId, cli.id),
-  }));
 
   const pickDraftFolder = async () => {
     const folder = await luna.dialog.pickFolder();
@@ -45,30 +32,10 @@ export function SessionView({ session }: { session: SessionEntry }) {
   return (
     <section className={styles.root}>
       <header className={styles.header}>
-        <b className={styles.title}>{title}</b>
+        <b className={styles.title}>{cliName}</b>
+        <NewAgentButton cwd={session.cwd} />
         {session.draft && !session.busy ? (
           <div className={styles.draftControls}>
-            <div className={styles.cliPicker}>
-              <Button
-                variant="ghost"
-                className={styles.pickerButton}
-                aria-haspopup="menu"
-                aria-expanded={cliMenuOpen}
-                onClick={() => setCliMenuOpen((open) => !open)}
-              >
-                {cliName}
-                <ChevronDown size={13} aria-hidden="true" />
-              </Button>
-              {cliMenuOpen && (
-                <div className={styles.cliMenu}>
-                  <Menu
-                    entries={cliEntries}
-                    label={t('onboarding.selectCli')}
-                    onClose={closeCliMenu}
-                  />
-                </div>
-              )}
-            </div>
             <Button
               variant="ghost"
               className={styles.pickerButton}
@@ -81,7 +48,7 @@ export function SessionView({ session }: { session: SessionEntry }) {
           </div>
         ) : (
           <span className={styles.meta} title={session.cwd}>
-            {cliName} · {projectName(session.cwd)}
+            {projectName(session.cwd)}
           </span>
         )}
         <Button
