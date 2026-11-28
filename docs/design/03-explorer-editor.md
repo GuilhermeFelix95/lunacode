@@ -46,9 +46,9 @@ All file access goes through typed IPC (`fs:list`, `fs:read`, `fs:write`, `fs:st
 - **Many tabs** scroll sideways; there is no "show all" menu yet.
 - **Tree load skeleton** shows immediately, not after 200 ms.
 - **`Ctrl P` search and a saved-as flow** are not built (`Save as…` in the save-failed note was dropped).
-- **The Monaco bundle is large** (about 6 MB renderer chunk): the basic-language tokenizers are included, no language services. Splitting it is an open item.
+- **The editor is lazy-loaded.** `EditorPane` (Monaco) is a separate chunk of about 5.2 MB that loads when the first file opens; the main renderer chunk went from about 6.2 MB to about 0.9 MB. Languages are still bundled (basic tokenizers, no language services).
 
 ## Open
 
 - Close a session's tabs when the session closes (`workspace.store.forget` exists but is not called yet).
-- Split the Monaco bundle and load languages on demand.
+- Load Monaco languages on demand.
