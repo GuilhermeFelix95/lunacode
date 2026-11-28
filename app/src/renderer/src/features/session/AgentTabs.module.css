@@ -7,6 +7,7 @@
 }
 
 .tab {
+  position: relative;
   display: flex;
   align-items: center;
   flex: none;
@@ -58,4 +59,67 @@
 .tab:focus-within .close,
 .tab[data-on] .close {
   opacity: 1;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  color: var(--color-text-muted);
+}
+.icon[data-status='working'] {
+  color: var(--color-accent);
+  animation: breathe 2s var(--ease) infinite;
+}
+.icon[data-status='needs-you'] {
+  color: var(--color-warn);
+}
+.icon[data-status='failed'] {
+  color: var(--color-danger);
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* The focused session: a soft highlight runs around the card's border. */
+@property --tab-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.tab[data-on]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tab-angle),
+    transparent 0 70%,
+    color-mix(in srgb, var(--color-text) 55%, transparent) 90%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: orbit 3.5s linear infinite;
+}
+
+@keyframes orbit {
+  to {
+    --tab-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon[data-status='working'],
+  .tab[data-on]::before {
+    animation: none;
+  }
 }
