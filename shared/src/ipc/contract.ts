@@ -21,6 +21,7 @@ export interface IpcContract {
   [IpcChannel.AppGetInfo]: { request: void; response: AppInfo };
   [IpcChannel.CliList]: { request: void; response: CliSummary[] };
   [IpcChannel.DialogPickFolder]: { request: void; response: string | null };
+  [IpcChannel.WorkspaceDefaultFolder]: { request: void; response: string };
   [IpcChannel.FsList]: { request: FilePathRequest; response: FileEntry[] };
   [IpcChannel.FsRead]: { request: FilePathRequest & { force?: boolean }; response: FileReadResult };
   [IpcChannel.FsWrite]: {
@@ -76,6 +77,9 @@ export interface LunaApi {
   };
   dialog: {
     pickFolder(): Promise<string | null>;
+  };
+  workspace: {
+    defaultFolder(): Promise<string>;
   };
   fs: {
     list(root: string, dir: string): Promise<FileEntry[]>;

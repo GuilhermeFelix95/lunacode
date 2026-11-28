@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { FolderOpen, Plus } from 'lucide-react';
 import { Kbd } from '../../components/Kbd/Kbd';
 import { Menu, type MenuEntry } from '../../components/Menu/Menu';
 import { useClis } from '../cli/use-clis';
@@ -12,12 +12,14 @@ export function NewSession() {
   const { data } = useClis();
   const startWith = useStartSession();
   const [open, setOpen] = useState(false);
+  const [pickProject, setPickProject] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'n') {
         e.preventDefault();
+        setPickProject(false);
         setOpen((v) => !v);
       }
     };
@@ -30,14 +32,18 @@ export function NewSession() {
     label: cli.displayName,
     hint: cliHint(cli, t),
     disabled: cli.detection.status === 'not-installed',
-    onSelect: () => void startWith(cli),
+    onSelect: () => void startWith(cli, pickProject),
   }));
 
   return (
     <div className={styles.root}>
       {open && (
         <div className={styles.popover}>
-          <Menu entries={entries} label={t('cli.newSession')} onClose={close} />
+          <Menu
+            entries={entries}
+            label={pickProject ? t('cli.openProject') : t('cli.newSession')}
+            onClose={close}
+          />
         </div>
       )}
       <button
@@ -45,11 +51,26 @@ export function NewSession() {
         className={styles.trigger}
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setPickProject(false);
+          setOpen((v) => !v);
+        }}
       >
         <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
         <span>{t('cli.newSession')}</span>
         <Kbd>Ctrl N</Kbd>
+      </button>
+      <button
+        type="button"
+        className={styles.trigger}
+        aria-haspopup="menu"
+        onClick={() => {
+          setPickProject(true);
+          setOpen(true);
+        }}
+      >
+        <FolderOpen size={15} strokeWidth={1.75} aria-hidden="true" />
+        <span>{t('cli.openProject')}</span>
       </button>
     </div>
   );

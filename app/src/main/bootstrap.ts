@@ -7,6 +7,7 @@ import { AppInfoService } from './services/app-info.service';
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
 import { SessionManager } from './services/session-manager.service';
+import { WorkspaceService } from './services/workspace.service';
 import { applyCsp } from './security/csp';
 import { createTrustedOrigins } from './security/trusted-origins';
 import { createMainWindow } from './window/create-main-window';
@@ -40,7 +41,14 @@ export async function bootstrap(): Promise<void> {
   });
   app.on('before-quit', () => sessions.closeAll());
   registerIpcHandlers(
-    { appInfo, files: new FileService(), git: new GitService(), registry, sessions },
+    {
+      appInfo,
+      files: new FileService(),
+      git: new GitService(),
+      registry,
+      sessions,
+      workspace: new WorkspaceService(app.getPath('documents')),
+    },
     trustedOrigins,
   );
 

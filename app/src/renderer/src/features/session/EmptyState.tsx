@@ -24,7 +24,7 @@ export function EmptyState() {
             <Button
               variant="secondary"
               disabled={cli.detection.status === 'not-installed'}
-              onClick={() => void startWith(cli)}
+              onClick={() => void startWith(cli, false)}
             >
               {t('cli.newSession')}
             </Button>
