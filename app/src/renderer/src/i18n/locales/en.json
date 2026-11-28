@@ -1,0 +1,5 @@
+{
+  "workspace": { "empty": "Open a project to start a session." },
+  "theme": { "label": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
+  "status": { "loading": "Loading…", "error": "Could not load app info" }
+}

@@ -1,0 +1,5 @@
+.root {
+  grid-area: workspace;
+  background: var(--color-bg);
+  padding: var(--space-4);
+}
