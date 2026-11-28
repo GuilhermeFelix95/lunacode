@@ -74,7 +74,11 @@
     },
     "pickFolder": "Escolher pasta…",
     "noFolder": "Sem pasta",
-    "noFolderHint": "Usa a pasta padrão do Luna"
+    "noFolderHint": "Usa a pasta padrão do Luna",
+    "addProjectHint": "Escolha onde o agente vai trabalhar.",
+    "pickFolderHint": "Abre o seletor de pastas do sistema.",
+    "chooseAgentFor": "Quem vai trabalhar em {{folder}}?",
+    "unavailable": "Indisponível"
   },
   "session": {
     "untitled": "Nova sessão",
@@ -391,5 +395,11 @@
     "restoreBody": "O Luna está restaurando suas conversas. Nenhuma mensagem é reenviada.",
     "restoreReady": "Pronta",
     "restoreCount": "{{ready}} de {{total}} prontas"
+  },
+  "dialog": {
+    "close": "Fechar",
+    "navigate": "navegar",
+    "select": "selecionar",
+    "closeKey": "fechar"
   }
 }
