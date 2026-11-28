@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { PermissionDecision, SessionEnvelope } from '@luna/shared';
 import { luna } from '../../ipc/luna';
+import { useWorkspaceStore } from '../workspace/workspace.store';
 import {
   addUserMessage,
   applySessionEvent,
@@ -82,6 +83,7 @@ export const useSessionStore = create<SessionsStore>()((set) => {
 
     async close(localId) {
       await luna.session.close(localId);
+      useWorkspaceStore.getState().forget(localId);
       set((state) => {
         const rest = { ...state.sessions };
         delete rest[localId];
