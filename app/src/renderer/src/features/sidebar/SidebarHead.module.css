@@ -1,7 +1,8 @@
+/* Spans the title bar row (cancelling the sidebar's top padding) so the toggle is centered on it. */
 .root {
   display: flex;
   align-items: center;
-  height: 28px;
-  margin-bottom: var(--space-2);
-  padding-left: var(--space-2);
+  height: env(titlebar-area-height, 40px);
+  margin-top: -10px;
+  padding-left: 3px;
 }
