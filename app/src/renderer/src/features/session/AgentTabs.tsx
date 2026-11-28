@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { StateDot } from '../../components/StateDot/StateDot';
+import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { useClis } from '../cli/use-clis';
 import { deriveSessionStatus } from './session-state';
 import { useSessionStore } from './session.store';
@@ -33,7 +33,13 @@ export function AgentTabs({ cwd }: { cwd: string }) {
               className={styles.main}
               onClick={() => select(session.localId)}
             >
-              <StateDot status={deriveSessionStatus(session)} />
+              <span
+                className={styles.icon}
+                data-status={deriveSessionStatus(session)}
+                aria-hidden="true"
+              >
+                <AgentIcon cliId={session.cliId} size={14} />
+              </span>
               <span className={styles.label}>{name}</span>
             </button>
             <button
