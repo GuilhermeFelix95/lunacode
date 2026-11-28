@@ -1,0 +1,112 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 88px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: 500 13px/18px var(--font-sans);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-quick) var(--ease),
+    border-color var(--motion-quick) var(--ease);
+}
+
+.icon {
+  width: 28px;
+  height: 28px;
+  min-width: 0;
+  padding: 0;
+}
+
+.icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* primary: the text colour itself */
+.primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.primary:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+.primary:active:not(:disabled) {
+  background: var(--color-primary-pressed);
+}
+
+/* secondary: bordered piece */
+.secondary {
+  background: var(--color-fill-1);
+  border-color: var(--color-border);
+}
+.secondary:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+.secondary:active:not(:disabled) {
+  background: var(--color-fill-2);
+  border-color: var(--color-border-hover);
+}
+.secondary[aria-pressed='true'] {
+  background: var(--color-tint-selected);
+}
+
+/* danger: outlined, never filled */
+.danger {
+  border-color: var(--color-border);
+  color: var(--color-danger);
+}
+.danger:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+.danger:active:not(:disabled) {
+  background: var(--color-fill-2);
+  border-color: var(--color-border-hover);
+}
+
+/* ghost: borderless piece */
+.ghost:hover:not(:disabled) {
+  background: var(--color-tint-hover-soft);
+}
+.ghost:active:not(:disabled) {
+  background: var(--color-tint-pressed);
+}
+.ghost[aria-pressed='true'] {
+  background: var(--color-tint-selected);
+}
+
+.button:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.primary:disabled {
+  background: var(--color-fill-2);
+}
+.secondary:disabled,
+.danger:disabled {
+  background: var(--color-fill-1);
+}
+
+.button[data-loading] {
+  pointer-events: none;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-full);
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

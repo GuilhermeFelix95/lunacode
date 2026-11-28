@@ -1,0 +1,36 @@
+import { useTranslation } from 'react-i18next';
+import { Button } from '../../components/Button/Button';
+import { useClis } from '../cli/use-clis';
+import { cliHint, useStartSession } from '../sidebar/use-start-session';
+import styles from './EmptyState.module.css';
+
+/** Shown when no session is open: the detected CLIs, each with a way to start a session. */
+export function EmptyState() {
+  const { t } = useTranslation();
+  const { data, isPending, isError } = useClis();
+  const startWith = useStartSession();
+
+  return (
+    <div className={styles.root}>
+      <h1 className={styles.title}>{t('workspace.emptyTitle')}</h1>
+      <p className={styles.hint}>{t('workspace.empty')}</p>
+      {isPending && <p className={styles.hint}>{t('status.loading')}</p>}
+      {isError && <p className={styles.hint}>{t('cli.error')}</p>}
+      <ul className={styles.list}>
+        {(data ?? []).map((cli) => (
+          <li key={cli.id} className={styles.item}>
+            <span className={styles.name}>{cli.displayName}</span>
+            <span className={styles.hint}>{cliHint(cli, t)}</span>
+            <Button
+              variant="secondary"
+              disabled={cli.detection.status === 'not-installed'}
+              onClick={() => void startWith(cli)}
+            >
+              {t('cli.newSession')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

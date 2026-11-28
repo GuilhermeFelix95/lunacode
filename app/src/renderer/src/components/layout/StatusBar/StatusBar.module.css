@@ -1,8 +1,11 @@
 .root {
   grid-area: status;
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--font-size-1);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--space-3);
+  background: var(--color-bg);
+  border-top: 1px solid var(--color-divider);
   color: var(--color-text-muted);
+  font: 400 11.5px/16px var(--font-sans);
 }
