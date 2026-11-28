@@ -30,7 +30,7 @@ export function NewAgentButton({ cwd }: { cwd: string }) {
       </Button>
       {open && (
         <div className={styles.agentPopup}>
-          <Menu entries={entries} label={t('cli.chooseAgent')} onClose={close} />
+          <Menu numbered entries={entries} label={t('cli.chooseAgent')} onClose={close} />
         </div>
       )}
     </div>

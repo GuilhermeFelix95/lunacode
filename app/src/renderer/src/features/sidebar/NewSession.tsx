@@ -41,7 +41,7 @@ export function NewSession() {
         <div className={styles.backdrop}>
           <div className={styles.dialog}>
             <p className={styles.dialogTitle}>{t('cli.chooseAgent')}</p>
-            <Menu entries={entries} label={t('cli.chooseAgent')} onClose={close} />
+            <Menu numbered entries={entries} label={t('cli.chooseAgent')} onClose={close} />
           </div>
         </div>
       )}

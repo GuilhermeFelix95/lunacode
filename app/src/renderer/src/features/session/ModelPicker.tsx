@@ -49,6 +49,7 @@ export function ModelPicker({ session }: { session: SessionEntry }) {
         <div className={styles.popup}>
           <Menu
             label={t('session.model')}
+            searchPlaceholder={t('session.modelsFilter')}
             onClose={() => setOpen(false)}
             entries={
               models.data?.map((m) => ({

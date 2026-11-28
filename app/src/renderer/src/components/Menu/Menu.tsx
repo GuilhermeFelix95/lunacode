@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import styles from './Menu.module.css';
 
@@ -19,16 +19,40 @@ interface MenuProps {
   entries: MenuEntry[];
   label: string;
   onClose(): void;
+  /** Placeholder of a filter field shown above the list. */
+  searchPlaceholder?: string;
+  /** Digit keys 1-9 pick the matching row (the row's position). */
+  numbered?: boolean;
 }
 
 /** Floating list. Closes on Escape, outside click, or after a selection. */
-export function Menu({ entries, label, onClose }: MenuProps) {
+export function Menu({ entries, label, onClose, searchPlaceholder, numbered }: MenuProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const shown = query
+    ? entries.filter((e) => e.label.toLowerCase().includes(query.trim().toLowerCase()))
+    : entries;
+
+  const latest = useRef({ entries, numbered });
+  latest.current = { entries, numbered };
 
   useEffect(() => {
-    ref.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    ref.current
+      ?.querySelector<HTMLElement>(searchPlaceholder ? 'input' : 'button:not(:disabled)')
+      ?.focus();
+  }, []);
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose();
+      const { entries: all, numbered: on } = latest.current;
+      if (on && /^[1-9]$/.test(e.key) && !(e.target instanceof HTMLInputElement)) {
+        const entry = all[Number(e.key) - 1];
+        if (entry && !entry.disabled) {
+          entry.onSelect();
+          onClose();
+        }
+      }
     };
     const onPointer = (e: MouseEvent): void => {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
@@ -43,27 +67,39 @@ export function Menu({ entries, label, onClose }: MenuProps) {
 
   return (
     <div ref={ref} className={styles.menu} role="menu" aria-label={label}>
-      {entries.map((entry) => (
-        <button
-          key={entry.id}
-          type="button"
-          role={entry.selected === undefined ? 'menuitem' : 'menuitemradio'}
-          aria-checked={entry.selected}
-          className={styles.item}
-          disabled={entry.disabled}
-          onClick={() => {
-            entry.onSelect();
-            onClose();
-          }}
-        >
-          <span className={styles.label}>
-            {entry.label}
-            {entry.description && <span className={styles.desc}>{entry.description}</span>}
-          </span>
-          {entry.hint && <span className={styles.hint}>{entry.hint}</span>}
-          {entry.selected && <Check size={14} strokeWidth={2} aria-hidden="true" />}
-        </button>
-      ))}
+      {searchPlaceholder && (
+        <input
+          type="search"
+          className={styles.search}
+          placeholder={searchPlaceholder}
+          aria-label={searchPlaceholder}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      )}
+      <div className={styles.list}>
+        {shown.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            role={entry.selected === undefined ? 'menuitem' : 'menuitemradio'}
+            aria-checked={entry.selected}
+            className={styles.item}
+            disabled={entry.disabled}
+            onClick={() => {
+              entry.onSelect();
+              onClose();
+            }}
+          >
+            <span className={styles.label}>
+              {entry.label}
+              {entry.description && <span className={styles.desc}>{entry.description}</span>}
+            </span>
+            {entry.hint && <span className={styles.hint}>{entry.hint}</span>}
+            {entry.selected && <Check size={14} strokeWidth={2} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

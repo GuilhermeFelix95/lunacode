@@ -38,6 +38,9 @@ export interface ConversationLayout {
     nativeSessionId?: string;
     localId: string;
     interrupted: boolean;
+    permissionMode?: string;
+    effort?: string;
+    model?: string;
   }[];
   activeLocalId: string | null;
   onboardingComplete: boolean;
