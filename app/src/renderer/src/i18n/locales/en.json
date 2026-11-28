@@ -74,7 +74,11 @@
     },
     "pickFolder": "Choose folder…",
     "noFolder": "No folder",
-    "noFolderHint": "Uses Luna's default folder"
+    "noFolderHint": "Uses Luna's default folder",
+    "addProjectHint": "Choose where the agent will work.",
+    "pickFolderHint": "Opens the system folder picker.",
+    "chooseAgentFor": "Who will work on {{folder}}?",
+    "unavailable": "Unavailable"
   },
   "session": {
     "untitled": "New session",
@@ -391,5 +395,11 @@
     "restoreBody": "Luna is restoring your conversations. No messages are sent again.",
     "restoreReady": "Ready",
     "restoreCount": "{{ready}} of {{total}} ready"
+  },
+  "dialog": {
+    "close": "Close",
+    "navigate": "navigate",
+    "select": "select",
+    "closeKey": "close"
   }
 }

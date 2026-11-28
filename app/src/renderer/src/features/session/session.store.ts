@@ -300,9 +300,18 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
     async close(localId) {
       useWorkspaceStore.getState().forget(localId);
       set((state) => {
+        const closing = state.sessions[localId];
         const rest = { ...state.sessions };
         delete rest[localId];
-        return { sessions: rest, activeId: state.activeId === localId ? null : state.activeId };
+        if (state.activeId !== localId || !closing) return { sessions: rest };
+        // Closing the active agent hands focus to its left neighbour in the project (or the
+        // next one), then to any other project, so the remaining agents never disappear.
+        const ids = Object.keys(state.sessions);
+        const siblings = ids.filter((id) => state.sessions[id]?.cwd === closing.cwd);
+        const at = siblings.indexOf(localId);
+        const next =
+          siblings[at - 1] ?? siblings[at + 1] ?? ids.find((id) => id !== localId) ?? null;
+        return { sessions: rest, activeId: next };
       });
       await luna.session.close(localId);
     },

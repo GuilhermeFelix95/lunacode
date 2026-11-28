@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FolderPlus } from 'lucide-react';
-import { Menu, type MenuEntry } from '../../components/Menu/Menu';
+import { Folder, FolderPlus, House } from 'lucide-react';
+import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
+import { ChoiceDialog, type ChoiceOption } from '../../components/ChoiceDialog/ChoiceDialog';
 import { luna } from '../../ipc/luna';
 import { useLayoutStore } from '../layout/layout.store';
 import { useSessionStore } from '../session/session.store';
-import { useAgentEntries } from './use-agent-entries';
+import { useClis } from '../cli/use-clis';
 import styles from './NewSession.module.css';
 
 /** "Add project": pick a folder (or none, which uses Luna's default folder), then the agent that will work in it. Ctrl N asks for an agent in the current folder. */
@@ -18,21 +19,46 @@ export function NewSession() {
   const [choosing, setChoosing] = useState(false);
   const close = useCallback(() => setFolder(null), []);
   const closeChoice = useCallback(() => setChoosing(false), []);
-  const sourceEntries: MenuEntry[] = [
+  const { data: clis } = useClis();
+  const sourceOptions: ChoiceOption[] = [
     {
       id: 'pick',
+      icon: <Folder size={20} strokeWidth={1.75} aria-hidden="true" />,
       label: t('cli.pickFolder'),
+      description: t('cli.pickFolderHint'),
       onSelect: () => void (async () => setFolder(await luna.dialog.pickFolder()))(),
     },
     {
       id: 'none',
+      icon: <House size={20} strokeWidth={1.75} aria-hidden="true" />,
       label: t('cli.noFolder'),
       description: t('cli.noFolderHint'),
       onSelect: () => void (async () => setFolder(await luna.workspace.defaultFolder()))(),
     },
   ];
-  const entries = useAgentEntries((cli) => {
-    if (folder) void start(cli.id, folder);
+  const agentOptions: ChoiceOption[] = (clis ?? []).map((cli) => {
+    const { detection } = cli;
+    const installed = detection.status === 'installed';
+    return {
+      id: cli.id,
+      icon: <AgentIcon cliId={cli.id} size={22} />,
+      label: cli.displayName,
+      description: installed
+        ? detection.version
+          ? `v${detection.version}`
+          : undefined
+        : t('cli.notInstalled'),
+      badge: installed
+        ? {
+            text: t(`cli.auth.${detection.auth}`),
+            tone: detection.auth === 'logged-in' ? 'ok' : 'warn',
+          }
+        : { text: t('cli.unavailable'), tone: 'warn' },
+      disabled: !installed,
+      onSelect: () => {
+        if (folder) void start(cli.id, folder);
+      },
+    };
   });
 
   useEffect(() => {
@@ -60,25 +86,22 @@ export function NewSession() {
         {!collapsed && <span>{t('cli.addProject')}</span>}
       </button>
       {choosing && (
-        <div className={styles.backdrop}>
-          <div className={styles.dialog}>
-            <p className={styles.dialogTitle}>{t('cli.addProject')}</p>
-            <Menu
-              numbered
-              entries={sourceEntries}
-              label={t('cli.addProject')}
-              onClose={closeChoice}
-            />
-          </div>
-        </div>
+        <ChoiceDialog
+          title={t('cli.addProject')}
+          subtitle={t('cli.addProjectHint')}
+          options={sourceOptions}
+          onClose={closeChoice}
+        />
       )}
       {folder && (
-        <div className={styles.backdrop}>
-          <div className={styles.dialog}>
-            <p className={styles.dialogTitle}>{t('cli.chooseAgent')}</p>
-            <Menu numbered entries={entries} label={t('cli.chooseAgent')} onClose={close} />
-          </div>
-        </div>
+        <ChoiceDialog
+          title={t('cli.chooseAgent')}
+          subtitle={t('cli.chooseAgentFor', {
+            folder: folder.split(/[\\/]/).filter(Boolean).pop(),
+          })}
+          options={agentOptions}
+          onClose={close}
+        />
       )}
     </div>
   );

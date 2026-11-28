@@ -198,6 +198,34 @@ describe('session store', () => {
     expect(luna.session.close).toHaveBeenCalledWith(localId);
   });
 
+  it('closing one agent keeps the others and focuses a neighbour', async () => {
+    await useSessionStore.getState().initialize();
+    const store = useSessionStore.getState();
+    await store.start('codex', 'C:/work/same');
+    const first = useSessionStore.getState().activeId!;
+    await store.start('codex', 'C:/work/same');
+    const second = useSessionStore.getState().activeId!;
+    await store.start('codex', 'C:/work/same');
+    const third = useSessionStore.getState().activeId!;
+    await store.start('codex', 'C:/work/other');
+    const other = useSessionStore.getState().activeId!;
+
+    store.select(second);
+    await store.close(second);
+    expect(useSessionStore.getState().activeId).toBe(first);
+    expect(Object.keys(useSessionStore.getState().sessions)).toEqual([first, third, other]);
+
+    await store.close(first);
+    expect(useSessionStore.getState().activeId).toBe(third);
+
+    store.select(other);
+    await store.close(third);
+    expect(useSessionStore.getState().activeId).toBe(other);
+
+    await store.close(other);
+    expect(useSessionStore.getState().activeId).toBeNull();
+  });
+
   it('keeps unsent text in memory across selection but excludes it from persistence and restore', async () => {
     await useSessionStore.getState().initialize();
     await useSessionStore.getState().start('codex', 'C:/work/one');

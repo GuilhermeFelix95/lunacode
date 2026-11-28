@@ -44,32 +44,3 @@
 .trigger[aria-expanded='true'] {
   background: var(--color-tint-selected);
 }
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding-top: 14vh;
-  background: var(--color-shadow);
-}
-
-.dialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  width: min(320px, calc(100vw - 32px));
-  height: fit-content;
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.dialogTitle {
-  margin: 0;
-  color: var(--color-text-muted);
-  font: 500 13px/18px var(--font-sans);
-}
