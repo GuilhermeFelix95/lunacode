@@ -13,6 +13,8 @@ export interface PermissionRequest {
   id: string;
   toolName: string;
   input: Record<string, unknown>;
+  /** Id of the `tool_call` this request is about, when the CLI says which one. */
+  toolCallId?: string;
   /** Human-readable prompt from the CLI, when it provides one. */
   title?: string;
   /** True when the CLI offered a rule that makes this approval permanent. */

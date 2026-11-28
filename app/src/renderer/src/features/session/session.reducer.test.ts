@@ -43,6 +43,47 @@ describe('session reducer', () => {
     expect(s.busy).toBe(false);
   });
 
+  it('folds a linked tool row into its decision and carries the result', () => {
+    const request = {
+      id: 'p1',
+      toolName: 'Edit',
+      input: {},
+      toolCallId: 't1',
+      canAlwaysAllow: false,
+    };
+    let s = applySessionEvent(initialSessionState(null), {
+      type: 'tool_call',
+      id: 't1',
+      name: 'Edit',
+      input: {},
+    });
+    s = applySessionEvent(s, { type: 'permission_request', request });
+    s = resolvePermission(s, 'p1', 'allowed');
+    expect(s.items).toHaveLength(1);
+    expect(s.items[0]).toMatchObject({ kind: 'decision', outcome: 'allowed' });
+    s = applySessionEvent(s, {
+      type: 'tool_result',
+      toolCallId: 't1',
+      output: 'boom',
+      isError: true,
+    });
+    expect(s.items).toHaveLength(1);
+    expect(s.items[0]).toMatchObject({ result: { output: 'boom', isError: true } });
+  });
+
+  it('keeps a tool row that has no linked request', () => {
+    const request = { id: 'p1', toolName: 'Edit', input: {}, canAlwaysAllow: false };
+    let s = applySessionEvent(initialSessionState(null), {
+      type: 'tool_call',
+      id: 't1',
+      name: 'Edit',
+      input: {},
+    });
+    s = applySessionEvent(s, { type: 'permission_request', request });
+    s = resolvePermission(s, 'p1', 'denied');
+    expect(s.items.map((i) => i.kind)).toEqual(['tool', 'decision']);
+  });
+
   it('folds still-pending requests as canceled when the turn ends', () => {
     const request = { id: 'p1', toolName: 'Edit', input: {}, canAlwaysAllow: false };
     let s = applySessionEvent(initialSessionState(null), { type: 'permission_request', request });
