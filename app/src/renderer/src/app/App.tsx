@@ -5,6 +5,7 @@ import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
 import { useSessionEvents } from '../features/session/use-session-events';
 import { NewSession } from '../features/sidebar/NewSession';
+import { useAutoStart } from '../features/sidebar/use-auto-start';
 import { SessionList } from '../features/sidebar/SessionList';
 import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
 import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
@@ -14,6 +15,7 @@ export function App() {
   useApplyTheme();
   useSessionEvents();
   useSessionShortcuts();
+  useAutoStart();
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
 
   return (
