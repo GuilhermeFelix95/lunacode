@@ -16,12 +16,17 @@ export function ModelPicker({ session }: { session: SessionEntry }) {
   const [open, setOpen] = useState(false);
   const supported = data?.find((c) => c.id === session.cliId)?.capabilities.switchModel ?? false;
   const models = useQuery({
-    queryKey: ['session', session.localId, 'models'],
-    queryFn: () => luna.session.listModels(session.localId),
+    queryKey: session.draft
+      ? ['cli', session.cliId, session.cwd, 'models']
+      : ['session', session.localId, 'models'],
+    queryFn: () =>
+      session.draft
+        ? luna.session.listModelsFor(session.cliId, session.cwd)
+        : luna.session.listModels(session.localId),
     enabled: supported && open,
     staleTime: Infinity,
   });
-  if (!supported || session.draft || session.restoring || session.restoreError) return null;
+  if (!supported || session.restoring || session.restoreError) return null;
   const current = models.data?.find((m) => m.id === session.model);
 
   return (

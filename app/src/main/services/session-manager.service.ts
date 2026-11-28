@@ -64,6 +64,16 @@ export class SessionManager {
     return this.require(localId).listModels();
   }
 
+  /** Lists a CLI's models before any session exists (draft): a short-lived session is opened and closed. */
+  async listModelsFor(cliId: string, cwd: string): Promise<ModelInfo[]> {
+    const session = await this.registry.get(cliId).startSession({ cwd });
+    try {
+      return await session.listModels();
+    } finally {
+      session.close();
+    }
+  }
+
   setModel(localId: string, modelId: string): Promise<void> {
     return this.require(localId).setModel(modelId);
   }

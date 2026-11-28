@@ -265,6 +265,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
           if (get().sessions[localId]?.restoreError) return;
           update(localId, (s) => ({ ...s, draft: false, connected: true, interrupted: true }));
           if (session.effort) await luna.session.setEffort(localId, session.effort);
+          if (session.model) await luna.session.setModel(localId, session.model);
         }
         update(localId, (s) => ({ ...s, interrupted: true }));
         await luna.session.send(localId, text);
@@ -287,7 +288,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
     },
 
     async setModel(localId, modelId) {
-      await luna.session.setModel(localId, modelId);
+      if (!get().sessions[localId]?.draft) await luna.session.setModel(localId, modelId);
       update(localId, (s) => ({ ...s, model: modelId }));
     },
 

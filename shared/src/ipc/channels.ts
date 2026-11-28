@@ -40,6 +40,7 @@ export const IpcChannel = {
   SessionSetPermissionMode: 'session:set-permission-mode',
   SessionSetEffort: 'session:set-effort',
   SessionListModels: 'session:list-models',
+  SessionListModelsFor: 'session:list-models-for',
   SessionSetModel: 'session:set-model',
   SessionClose: 'session:close',
 } as const;
