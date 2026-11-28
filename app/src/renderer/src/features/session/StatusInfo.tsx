@@ -6,7 +6,7 @@ import { PluginStatusItems } from '../plugins/PluginStatusItems';
 import { AppInfoBadge } from '../app-info/AppInfoBadge';
 import { useClis } from '../cli/use-clis';
 import { ThemeToggle } from '../theme/ThemeToggle';
-import { deriveSessionStatus } from './session-state';
+import { deriveSessionStatus, projectName } from './session-state';
 import { useSessionStore } from './session.store';
 import { modeLabel } from './cli-text';
 import styles from './StatusInfo.module.css';
@@ -37,6 +37,7 @@ export function StatusInfo() {
           {t('session.mode')}: {modeLabel(t, mode)}
         </span>
       )}
+      {active && <span title={active.cwd}>{projectName(active.cwd)}</span>}
       <span className={styles.right}>
         <span>{t('status.sessions', { count: all.length })}</span>
         {needsYou > 0 && <span>{t('status.needsYou', { count: needsYou })}</span>}
