@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen, X } from 'lucide-react';
+import { FolderOpen } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
+import { AgentTabs } from './AgentTabs';
 import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
 import { DecisionRow } from './DecisionRow';
@@ -15,7 +16,6 @@ import styles from './SessionView.module.css';
 
 export function SessionView({ session }: { session: SessionEntry }) {
   const { t } = useTranslation();
-  const close = useSessionStore((s) => s.close);
   const changeDraftFolder = useSessionStore((s) => s.changeDraftFolder);
   const retryRestore = useSessionStore((s) => s.retryRestore);
   const locateProject = useSessionStore((s) => s.locateProject);
@@ -32,7 +32,7 @@ export function SessionView({ session }: { session: SessionEntry }) {
   return (
     <section className={styles.root}>
       <header className={styles.header}>
-        <b className={styles.title}>{cliName}</b>
+        <AgentTabs cwd={session.cwd} />
         <NewAgentButton cwd={session.cwd} />
         {session.draft && !session.busy ? (
           <div className={styles.draftControls}>
@@ -51,16 +51,6 @@ export function SessionView({ session }: { session: SessionEntry }) {
             {projectName(session.cwd)}
           </span>
         )}
-        <Button
-          variant="ghost"
-          iconOnly
-          className={styles.close}
-          aria-label={t('session.closeSession')}
-          title={t('session.closeSession')}
-          onClick={() => void close(session.localId)}
-        >
-          <X size={16} strokeWidth={1.75} aria-hidden="true" />
-        </Button>
       </header>
 
       <div className={styles.scroll}>
