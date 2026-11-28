@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FolderOpen } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
+import { PanelToggle } from '../layout/PanelToggle';
 import { AgentTabs } from './AgentTabs';
 import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
@@ -16,7 +16,6 @@ import styles from './SessionView.module.css';
 
 export function SessionView({ session }: { session: SessionEntry }) {
   const { t } = useTranslation();
-  const changeDraftFolder = useSessionStore((s) => s.changeDraftFolder);
   const retryRestore = useSessionStore((s) => s.retryRestore);
   const locateProject = useSessionStore((s) => s.locateProject);
   const start = useSessionStore((s) => s.start);
@@ -24,33 +23,16 @@ export function SessionView({ session }: { session: SessionEntry }) {
   const [candidateFolder, setCandidateFolder] = useState<string | null>(null);
   const cliName = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
 
-  const pickDraftFolder = async () => {
-    const folder = await luna.dialog.pickFolder();
-    if (folder) changeDraftFolder(session.localId, folder);
-  };
-
   return (
     <section className={styles.root}>
       <header className={styles.header}>
+        <PanelToggle side="left" />
         <AgentTabs cwd={session.cwd} />
         <NewAgentButton cwd={session.cwd} />
-        {session.draft && !session.busy ? (
-          <div className={styles.draftControls}>
-            <Button
-              variant="ghost"
-              className={styles.pickerButton}
-              title={session.cwd}
-              onClick={() => void pickDraftFolder()}
-            >
-              <FolderOpen size={14} aria-hidden="true" />
-              <span className={styles.folderName}>{projectName(session.cwd)}</span>
-            </Button>
-          </div>
-        ) : (
-          <span className={styles.meta} title={session.cwd}>
-            {projectName(session.cwd)}
-          </span>
-        )}
+        <span className={styles.meta} title={session.cwd}>
+          {projectName(session.cwd)}
+        </span>
+        <PanelToggle side="right" />
       </header>
 
       <div className={styles.scroll}>

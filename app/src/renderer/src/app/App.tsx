@@ -21,6 +21,7 @@ import { useApplyTheme } from '../features/theme/use-apply-theme';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
 import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
 import { useLayoutStore } from '../features/layout/layout.store';
+import { PanelToggle } from '../features/layout/PanelToggle';
 import { CommandPalette } from '../features/commands/CommandPalette';
 
 let initialization: Promise<void> | undefined;
@@ -85,8 +86,8 @@ export function App() {
       <AppShell
         sidebar={
           <>
-            <SessionList />
             <NewSession />
+            <SessionList />
             <SettingsButton />
           </>
         }
@@ -98,10 +99,13 @@ export function App() {
             <RestoringView sessions={Object.values(sessions)} />
           ) : active ? (
             <WorkspaceArea key={active.localId} session={active} />
-          ) : standalone ? (
-            <SettingsView onClose={hideStandalone} />
           ) : (
-            <EmptyState />
+            <>
+              <div style={{ padding: '6px var(--space-2)' }}>
+                <PanelToggle side="left" />
+              </div>
+              {standalone ? <SettingsView onClose={hideStandalone} /> : <EmptyState />}
+            </>
           )
         }
       />

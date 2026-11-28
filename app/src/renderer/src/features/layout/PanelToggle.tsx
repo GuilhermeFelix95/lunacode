@@ -3,7 +3,7 @@ import { PanelLeft, PanelRight } from 'lucide-react';
 import { useLayoutStore } from './layout.store';
 import styles from './PanelToggle.module.css';
 
-/** Status bar button that collapses or expands the left sidebar or the right panel. */
+/** Header button that minimizes or expands the left sidebar, or collapses or expands the right panel. */
 export function PanelToggle({ side }: { side: 'left' | 'right' }) {
   const { t } = useTranslation();
   const open = useLayoutStore((s) => (side === 'left' ? s.sidebarOpen : s.panelOpen));
@@ -15,6 +15,7 @@ export function PanelToggle({ side }: { side: 'left' | 'right' }) {
     <button
       type="button"
       className={styles.btn}
+      data-side={side}
       aria-pressed={open}
       aria-label={label}
       title={label}

@@ -40,7 +40,6 @@ interface SessionsStore {
   initialize(): Promise<void>;
   finishOnboarding(cliId: string, cwd: string): void;
   changeDraftCli(localId: string, cliId: string): void;
-  changeDraftFolder(localId: string, cwd: string): void;
   setDraftText(localId: string, text: string): void;
   retryRestore(localId: string, folder?: string): Promise<void>;
   locateProject(localId: string, cwd: string): Promise<void>;
@@ -143,10 +142,6 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
       update(localId, (s) =>
         s.draft && !s.busy ? { ...s, cliId, permissionMode: null, effort: null, model: null } : s,
       );
-    },
-
-    changeDraftFolder(localId, cwd) {
-      update(localId, (s) => (s.draft && !s.busy ? { ...s, cwd } : s));
     },
 
     setDraftText(localId, text) {
