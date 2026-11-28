@@ -8,6 +8,7 @@ import { useClis } from '../cli/use-clis';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { deriveSessionStatus } from './session-state';
 import { useSessionStore } from './session.store';
+import { modeLabel } from './cli-text';
 import styles from './StatusInfo.module.css';
 
 /** Status bar content: active CLI and mode on the left, session counts and app info on the right. */
@@ -33,7 +34,7 @@ export function StatusInfo() {
       {cli && <span>{cli.displayName}</span>}
       {mode && (
         <span>
-          {t('session.mode')}: {mode.label}
+          {t('session.mode')}: {modeLabel(t, mode)}
         </span>
       )}
       <span className={styles.right}>

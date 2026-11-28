@@ -3,6 +3,7 @@ import type { EffortInfo } from '@luna/shared';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Gauge } from 'lucide-react';
 import { Menu } from '../../components/Menu/Menu';
+import { effortLabel } from './cli-text';
 import styles from './ModePicker.module.css';
 
 interface EffortPickerProps {
@@ -20,7 +21,10 @@ export function EffortPicker({ levels, value, onChange, applied }: EffortPickerP
   const [open, setOpen] = useState(false);
   const current = levels.find((l) => l.id === value);
   const mismatch = Boolean(value && applied && applied !== value);
-  const label = (id: string): string => levels.find((l) => l.id === id)?.label ?? id;
+  const label = (id: string): string => {
+    const level = levels.find((l) => l.id === id);
+    return level ? effortLabel(t, level) : id;
+  };
 
   return (
     <div className={styles.wrap}>
@@ -40,7 +44,8 @@ export function EffortPicker({ levels, value, onChange, applied }: EffortPickerP
       >
         <Gauge size={14} strokeWidth={1.75} aria-hidden="true" />
         <span>
-          {t('session.effort')}: {current?.label ?? t('session.effortDefault')}
+          {t('session.effort')}:{' '}
+          {(current && effortLabel(t, current)) ?? t('session.effortDefault')}
         </span>
         <ChevronDown size={12} strokeWidth={2} aria-hidden="true" />
       </button>
@@ -51,7 +56,7 @@ export function EffortPicker({ levels, value, onChange, applied }: EffortPickerP
             onClose={() => setOpen(false)}
             entries={levels.map((l) => ({
               id: l.id,
-              label: l.label,
+              label: effortLabel(t, l),
               selected: l.id === value,
               onSelect: () => onChange(l.id),
             }))}
