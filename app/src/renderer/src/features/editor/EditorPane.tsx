@@ -175,6 +175,7 @@ export function EditorPane({ localId, root, file }: Props) {
           options={{
             readOnly: file.readOnly || file.saving,
             minimap: { enabled: false },
+            scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
             fontFamily: 'Geist Mono Variable, Cascadia Mono, Consolas, monospace',
             fontSize: 13,
             scrollBeyondLastLine: false,
