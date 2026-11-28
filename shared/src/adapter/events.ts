@@ -20,6 +20,8 @@ export type SessionEvent =
   | { type: 'tool_result'; toolCallId: string; output: string; isError: boolean }
   | { type: 'permission_request'; request: PermissionRequest }
   | { type: 'turn_completed'; isError: boolean; costUsd?: number; durationMs?: number }
+  /** Effort level the CLI reports it actually used for the turn that just ended. */
+  | { type: 'effort_applied'; level: string }
   | { type: 'error'; message: string };
 
 export type SessionEventType = SessionEvent['type'];

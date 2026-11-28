@@ -77,6 +77,19 @@ export class ClaudeCodeSession implements CliSession {
         ...(permissionMode && { permissionMode }),
         ...(permissionMode === 'bypassPermissions' && { allowDangerouslySkipPermissions: true }),
         ...(options.resumeSessionId && { resume: options.resumeSessionId }),
+        hooks: {
+          Stop: [
+            {
+              hooks: [
+                async (input) => {
+                  const level = 'effort' in input ? input.effort?.level : undefined;
+                  if (level) this.out.push({ type: 'effort_applied', level });
+                  return {};
+                },
+              ],
+            },
+          ],
+        },
         canUseTool: (toolName, toolInput, details) =>
           this.requestPermission(toolName, toolInput, details),
       },
