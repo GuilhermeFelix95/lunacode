@@ -29,7 +29,9 @@ export function AppShell({
     >
       <Sidebar>{sidebar}</Sidebar>
       <Workspace>{workspace}</Workspace>
-      {panel}
+      <div className={styles.panel} inert={!panelOpen}>
+        {panel}
+      </div>
       <StatusBar>{statusBar}</StatusBar>
     </div>
   );

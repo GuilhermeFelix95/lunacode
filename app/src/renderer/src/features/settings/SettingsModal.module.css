@@ -21,7 +21,7 @@
   background: var(--color-surface);
   overflow: hidden;
   outline: none;
-  animation: pop var(--motion-medium) cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  animation: pop var(--motion-medium) var(--spring);
 }
 
 @keyframes fade {
