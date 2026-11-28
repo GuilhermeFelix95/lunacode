@@ -8,19 +8,21 @@
   background: var(--color-fill-1);
 }
 
-/* Always visible: it is the whole panel when collapsed to its rail. */
+/* Always visible, right beside the window controls. */
 .toggle {
-  position: absolute;
-  z-index: 1;
-  top: calc(env(titlebar-area-height, 0px) + var(--space-2));
-  left: 11px;
+  position: fixed;
+  z-index: 2;
+  top: max(var(--space-1), calc((env(titlebar-area-height, 0px) - 28px) / 2));
+  right: calc(
+    100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw) + var(--space-2)
+  );
 }
 
 .seg {
   display: flex;
   flex: none;
   gap: 2px;
-  margin: var(--space-2) var(--space-2) var(--space-2) 44px;
+  margin: var(--space-2);
   padding: 2px;
   border-radius: var(--radius-md);
   background: var(--color-fill-2);

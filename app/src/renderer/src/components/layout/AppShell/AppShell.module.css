@@ -13,24 +13,24 @@
   --controls-width: calc(100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw));
   --window-controls: var(--controls-width);
 }
-/* The controls sit over the panel (or its 44px rail), not the workspace header. */
+/* The controls sit over the panel; when it is collapsed the header clears them and the toggle. */
 .root[data-panel='open'] {
   --window-controls: 0px;
 }
 .root[data-panel='closed'] {
-  --window-controls: max(0px, calc(var(--controls-width) - 44px));
+  --window-controls: calc(var(--controls-width) + 36px);
 }
 .root[data-sidebar='closed'] {
   grid-template-columns: 44px 1fr 300px;
 }
 .root[data-panel='closed'] {
-  grid-template-columns: 264px 1fr 44px;
+  grid-template-columns: 264px 1fr 0;
 }
 .root[data-panel='none'] {
   grid-template-columns: 264px 1fr 0;
 }
 .root[data-sidebar='closed'][data-panel='closed'] {
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 44px 1fr 0;
 }
 .root[data-sidebar='closed'][data-panel='none'] {
   grid-template-columns: 44px 1fr 0;
@@ -50,8 +50,11 @@
   visibility: hidden;
   border-left: 0;
 }
-/* A collapsed panel keeps only its rail; its content is hidden once the animation ends. */
+/* A collapsed panel has no width left; its content is hidden once the animation ends. */
 .panel[data-open='false'] > aside {
   visibility: hidden;
   transition: visibility 0s var(--motion-medium);
+}
+.panel[data-open='false'] {
+  border-left: 0;
 }
