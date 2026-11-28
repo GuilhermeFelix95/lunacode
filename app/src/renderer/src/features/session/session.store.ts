@@ -5,7 +5,7 @@ import {
   addUserMessage,
   applySessionEvent,
   initialSessionState,
-  removePermission,
+  resolvePermission,
   type SessionState,
 } from './session.reducer';
 
@@ -68,8 +68,9 @@ export const useSessionStore = create<SessionsStore>()((set) => {
     },
 
     async respond(localId, requestId, decision) {
-      update(localId, (s) => ({ ...s, ...removePermission(s, requestId) }));
       await luna.session.respondToPermission(localId, requestId, decision);
+      const outcome = decision.behavior === 'allow' ? 'allowed' : 'denied';
+      update(localId, (s) => ({ ...s, ...resolvePermission(s, requestId, outcome) }));
     },
 
     interrupt: (localId) => luna.session.interrupt(localId),
