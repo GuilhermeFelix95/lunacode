@@ -80,6 +80,18 @@ Rules Luna enforces (a broken entry is **dropped**, the rest still works):
 - Luna serves only `.css`, `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`, `.svg`, `.woff`, `.woff2`, `.ttf`, `.otf` from your folder. `plugin.json`, your code and your data are never reachable from the UI.
 - A theme CSS file can restyle the whole interface. That is why users get the trust warning.
 
+### Keep the layout intact
+
+A theme changes how Luna looks, never where things sit. Luna's components are tuned to exact sizes, so a theme that adds a border or padding anywhere shifts tabs, toggles and icons out of line.
+
+- Colours, radius, fonts and spacing scales come from **tokens**. Use tokens first; they cannot break the layout.
+- Use `theme.css` only for decoration: background images and gradients on `body`, selection colour, scrollbars, focus glow.
+- Never set `padding`, `margin`, `width`, `height`, `gap`, `line-height`, `border-width`, `font-size` or `display` in `theme.css`.
+- Never style bare element selectors (`button`, `input`, `code`, `pre`, `div`, `*`). They match every control, including ones that have no border today, and each extra pixel moves its neighbours. Luna's class names are generated and change between versions, so do not target them either.
+- For a glow or an outline use `box-shadow` or `outline` (they take no space), never `border`.
+- Body background goes on `body`; panels use `--color-surface` and `--color-bg`, so a pattern only shows where those tokens are translucent (for example `rgba(...)` values).
+- Define dark and light tokens, then check both.
+
 The user picks the theme in **Settings > Appearance**. A theme-only plugin starts no process.
 
 ## 2. A status bar item
