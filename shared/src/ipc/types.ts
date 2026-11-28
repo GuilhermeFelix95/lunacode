@@ -51,3 +51,51 @@ export interface FilePathRequest {
   root: string;
   path: string;
 }
+
+/** One changed file. `x` is the short status: M modified, A added, D deleted, ? untracked, C conflict. */
+export interface GitChange {
+  path: string;
+  status: 'M' | 'A' | 'D' | '?' | 'C';
+  added: number | null;
+  removed: number | null;
+}
+
+export type GitStatusResult =
+  | { state: 'no-git' }
+  | { state: 'no-repo' }
+  | {
+      state: 'ok';
+      /** Branch name; null when HEAD is detached. */
+      branch: string | null;
+      /** Short commit hash of HEAD; null before the first commit. */
+      head: string | null;
+      upstream: string | null;
+      merging: boolean;
+      changes: GitChange[];
+    };
+
+export interface GitBranch {
+  name: string;
+  current: boolean;
+  /** Relative date of the last commit, e.g. "3 days ago". */
+  when: string;
+}
+
+export interface GitWorktree {
+  path: string;
+  branch: string | null;
+  /** The folder of the current session. */
+  current: boolean;
+  changed: number;
+}
+
+export type GitActionResult =
+  | { ok: true }
+  | { ok: false; reason: 'would-overwrite'; files: string[] }
+  | { ok: false; reason: 'invalid' | 'exists' | 'dirty' | 'failed'; message: string };
+
+export type GitDiffResult =
+  | { kind: 'text'; patch: string }
+  | { kind: 'empty' }
+  | { kind: 'binary' }
+  | { kind: 'large'; lines: number };
