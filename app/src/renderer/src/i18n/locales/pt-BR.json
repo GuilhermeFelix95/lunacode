@@ -80,7 +80,7 @@
     }
   },
   "layout": {
-    "sidebar": "Mostrar/ocultar barra lateral",
+    "sidebar": "Minimizar ou expandir barra lateral",
     "panel": "Mostrar/ocultar painel lateral"
   },
   "explorer": {

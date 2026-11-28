@@ -15,7 +15,7 @@ interface AppShellProps {
 export function AppShell({ sidebar, workspace, panel, sidebarOpen, statusBar }: AppShellProps) {
   return (
     <div className={styles.root} data-sidebar={sidebarOpen ? 'open' : 'closed'}>
-      {sidebarOpen && <Sidebar>{sidebar}</Sidebar>}
+      <Sidebar>{sidebar}</Sidebar>
       <Workspace>{workspace}</Workspace>
       {panel}
       <StatusBar>{statusBar}</StatusBar>

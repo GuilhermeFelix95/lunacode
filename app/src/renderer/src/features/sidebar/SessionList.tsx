@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { StateDot, type SessionStatus } from '../../components/StateDot/StateDot';
+import { useLayoutStore } from '../layout/layout.store';
 import { deriveSessionStatus, projectName } from '../session/session-state';
 import { useSessionStore, type SessionEntry } from '../session/session.store';
 import styles from './SessionList.module.css';
@@ -18,6 +19,7 @@ export function SessionList() {
   const sessions = useSessionStore((s) => s.sessions);
   const activeId = useSessionStore((s) => s.activeId);
   const select = useSessionStore((s) => s.select);
+  const collapsed = useLayoutStore((s) => !s.sidebarOpen);
 
   const groups = new Map<string, SessionEntry[]>();
   for (const session of Object.values(sessions)) {
@@ -39,14 +41,24 @@ export function SessionList() {
               <button
                 type="button"
                 className={styles.row}
-                title={cwd}
+                title={collapsed ? `${projectName(cwd)} · ${cwd}` : cwd}
+                aria-label={collapsed ? projectName(cwd) : undefined}
+                data-status={collapsed ? status : undefined}
                 aria-current={selected ? 'true' : undefined}
                 onClick={() => target && select(target.localId)}
               >
-                <StateDot status={status} />
-                <span className={styles.title}>{projectName(cwd)}</span>
-                <span className={styles.word}>{word}</span>
-                {list.length > 1 && <span className={styles.count}>{list.length}</span>}
+                {collapsed ? (
+                  <span className={styles.initials} aria-hidden="true">
+                    {projectName(cwd).slice(0, 2).toUpperCase()}
+                  </span>
+                ) : (
+                  <>
+                    <StateDot status={status} />
+                    <span className={styles.title}>{projectName(cwd)}</span>
+                    <span className={styles.word}>{word}</span>
+                    {list.length > 1 && <span className={styles.count}>{list.length}</span>}
+                  </>
+                )}
               </button>
             </li>
           );

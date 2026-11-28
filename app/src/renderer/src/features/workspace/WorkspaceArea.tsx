@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
+import { PanelToggle } from '../layout/PanelToggle';
 import { DiffPane } from '../git/DiffPane';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { SessionView } from '../session/SessionView';
@@ -39,6 +40,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
     <div className={styles.root}>
       {tabs.length > 0 && (
         <div className={styles.tabs} role="tablist" aria-label={t('workspace.tabs')}>
+          <PanelToggle side="left" />
           <button
             type="button"
             role="tab"
@@ -84,6 +86,7 @@ export function WorkspaceArea({ session }: { session: SessionEntry }) {
               </div>
             );
           })}
+          <PanelToggle side="right" />
         </div>
       )}
 
