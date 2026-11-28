@@ -15,6 +15,8 @@ const REFRESH_MS = 4000;
 interface TreeProps {
   root: string;
   activePath: string | null;
+  /** A folder to expand and show; a new object asks again. */
+  reveal?: { path: string } | null;
   onOpen(path: string): void;
 }
 
@@ -51,6 +53,7 @@ function Folder({
   dir,
   depth,
   activePath,
+  reveal,
   onOpen,
   marks,
 }: TreeProps & { dir: string; depth: number; marks: Marks }) {
@@ -71,6 +74,14 @@ function Folder({
     const target = entries.find((e) => e.kind !== 'file' && e.name === next);
     if (target && activePath !== `${prefix}${next}`) setOpen((o) => ({ ...o, [next]: true }));
   }, [entries, activePath, dir]);
+  useEffect(() => {
+    if (!entries || !reveal) return;
+    const prefix = dir === '.' ? '' : `${dir}/`;
+    if (!reveal.path.startsWith(prefix)) return;
+    const next = reveal.path.slice(prefix.length).split('/')[0];
+    if (entries.some((e) => e.kind !== 'file' && e.name === next))
+      setOpen((o) => ({ ...o, [next]: true }));
+  }, [entries, reveal, dir]);
 
   if (query.isPending) {
     return (
@@ -157,6 +168,7 @@ function Folder({
                   marks={marks}
                   depth={depth + 1}
                   activePath={activePath}
+                  reveal={reveal}
                   onOpen={onOpen}
                 />
               )}

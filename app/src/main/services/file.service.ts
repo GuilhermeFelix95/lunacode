@@ -62,7 +62,8 @@ export class FileService {
 
   async stat(root: string, file: string): Promise<FileStatResult> {
     try {
-      return { exists: true, mtimeMs: (await fs.stat(this.resolve(root, file))).mtimeMs };
+      const info = await fs.stat(this.resolve(root, file));
+      return { exists: true, mtimeMs: info.mtimeMs, isDirectory: info.isDirectory() };
     } catch {
       return { exists: false };
     }

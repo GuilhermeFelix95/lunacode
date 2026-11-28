@@ -64,7 +64,8 @@ export type FileReadResult =
   | { kind: 'binary'; size: number }
   | { kind: 'large'; size: number };
 
-export type FileStatResult = { exists: true; mtimeMs: number } | { exists: false };
+export type FileStatResult =
+  { exists: true; mtimeMs: number; isDirectory: boolean } | { exists: false };
 
 /** Every file call is relative to `root` (the session folder). */
 export interface FilePathRequest {
