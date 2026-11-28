@@ -62,6 +62,18 @@ describe('CodexSession', () => {
     });
     expect((await events.next()).value).toEqual({ type: 'text_delta', text: 'Hi' });
     emit(child, {
+      method: 'thread/tokenUsage/updated',
+      params: {
+        threadId: 'thread-1',
+        tokenUsage: { last: { totalTokens: 1200 }, modelContextWindow: 200000 },
+      },
+    });
+    expect((await events.next()).value).toEqual({
+      type: 'context_usage',
+      usedTokens: 1200,
+      maxTokens: 200000,
+    });
+    emit(child, {
       id: 'approval-1',
       method: 'item/commandExecution/requestApproval',
       params: { threadId: 'thread-1', itemId: 'item-1', command: 'git status' },

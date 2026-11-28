@@ -22,6 +22,8 @@ export type SessionEvent =
   | { type: 'turn_completed'; isError: boolean; costUsd?: number; durationMs?: number }
   /** Effort level the CLI reports it actually used for the turn that just ended. */
   | { type: 'effort_applied'; level: string }
+  /** Context window use as reported by the CLI; never estimated by Luna. */
+  | { type: 'context_usage'; usedTokens: number; maxTokens: number }
   | { type: 'error'; message: string };
 
 export type SessionEventType = SessionEvent['type'];

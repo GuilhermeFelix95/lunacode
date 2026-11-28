@@ -11,6 +11,10 @@
     "light": "Claro",
     "dark": "Escuro"
   },
+  "context": {
+    "label": "Contexto {{percent}}%",
+    "tooltip": "Janela de contexto: {{used}} de {{max}} tokens ({{percent}}%)"
+  },
   "status": {
     "loading": "Carregando…",
     "error": "Não foi possível carregar as informações do app",
