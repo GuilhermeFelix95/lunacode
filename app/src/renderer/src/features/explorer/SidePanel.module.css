@@ -1,11 +1,21 @@
 .root {
-  grid-area: panel;
+  flex: none;
+  padding-top: env(titlebar-area-height, 0px);
   display: flex;
   flex-direction: column;
   width: 300px;
   min-height: 0;
-  border-left: 1px solid var(--color-divider);
   background: var(--color-fill-1);
+}
+
+/* Always visible, right beside the window controls. */
+.toggle {
+  position: fixed;
+  z-index: 2;
+  top: max(var(--space-1), calc((env(titlebar-area-height, 0px) - 28px) / 2));
+  right: calc(
+    100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw) + var(--space-2)
+  );
 }
 
 .seg {

@@ -9,15 +9,32 @@ interface AppShellProps {
   workspace: ReactNode;
   panel?: ReactNode;
   sidebarOpen: boolean;
+  panelOpen: boolean;
+  /** A panel exists (collapses to a 44px rail instead of disappearing). */
+  hasPanel: boolean;
   statusBar: ReactNode;
 }
 
-export function AppShell({ sidebar, workspace, panel, sidebarOpen, statusBar }: AppShellProps) {
+export function AppShell({
+  sidebar,
+  workspace,
+  panel,
+  sidebarOpen,
+  panelOpen,
+  hasPanel,
+  statusBar,
+}: AppShellProps) {
   return (
-    <div className={styles.root} data-sidebar={sidebarOpen ? 'open' : 'closed'}>
+    <div
+      className={styles.root}
+      data-sidebar={sidebarOpen ? 'open' : 'closed'}
+      data-panel={panelOpen ? 'open' : hasPanel ? 'closed' : 'none'}
+    >
       <Sidebar>{sidebar}</Sidebar>
       <Workspace>{workspace}</Workspace>
-      {panel}
+      <div className={styles.panel} data-open={panelOpen}>
+        {panel}
+      </div>
       <StatusBar>{statusBar}</StatusBar>
     </div>
   );

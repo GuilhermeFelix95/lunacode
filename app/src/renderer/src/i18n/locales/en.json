@@ -71,7 +71,10 @@
       "high": "High",
       "xhigh": "Extra high",
       "max": "Max"
-    }
+    },
+    "pickFolder": "Choose folder…",
+    "noFolder": "No folder",
+    "noFolderHint": "Uses Luna's default folder"
   },
   "session": {
     "untitled": "New session",
@@ -125,7 +128,8 @@
         "canceled": "Canceled",
         "failed": "Allowed, but failed"
       }
-    }
+    },
+    "scrollToEnd": "Go to latest"
   },
   "layout": {
     "sidebar": "Minimize or expand sidebar",
@@ -245,7 +249,22 @@
   },
   "settings": {
     "title": "Settings",
-    "close": "Close settings"
+    "close": "Close settings",
+    "general": "General",
+    "appearance": "Appearance",
+    "agents": "Agents",
+    "plugins": "Plugins",
+    "sections": "Sections",
+    "language": "Language",
+    "languageHint": "Language of the Luna interface.",
+    "version": "Version",
+    "privacy": "Privacy",
+    "privacyHint": "Luna sends no telemetry and never reads your credentials. Login happens in each agent.",
+    "modeHint": "Light, dark or follow the system.",
+    "agentsHint": "Agents found on your PATH. Luna only shows whether they are available; login belongs to each agent.",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "detected": "Detected"
   },
   "appearance": {
     "title": "Appearance",
@@ -318,6 +337,17 @@
     "drafts": {
       "title": "Detected plugins",
       "hint": "Found in {{dir}}. Review and install to enable them."
+    },
+    "filter": "Filter by category",
+    "categories": {
+      "all": "All",
+      "theme": "Themes",
+      "productivity": "Productivity",
+      "git": "Git",
+      "editor": "Editor",
+      "agents": "Agents",
+      "utilities": "Utilities",
+      "other": "Other"
     }
   },
   "onboarding": {

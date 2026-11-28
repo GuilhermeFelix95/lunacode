@@ -71,7 +71,10 @@
       "high": "Alto",
       "xhigh": "Extra alto",
       "max": "Máximo"
-    }
+    },
+    "pickFolder": "Escolher pasta…",
+    "noFolder": "Sem pasta",
+    "noFolderHint": "Usa a pasta padrão do Luna"
   },
   "session": {
     "untitled": "Nova sessão",
@@ -125,7 +128,8 @@
         "canceled": "Cancelado",
         "failed": "Permitido, mas falhou"
       }
-    }
+    },
+    "scrollToEnd": "Ir para o fim"
   },
   "layout": {
     "sidebar": "Minimizar ou expandir barra lateral",
@@ -245,7 +249,22 @@
   },
   "settings": {
     "title": "Configurações",
-    "close": "Fechar configurações"
+    "close": "Fechar configurações",
+    "general": "Geral",
+    "appearance": "Aparência",
+    "agents": "Agentes",
+    "plugins": "Plugins",
+    "sections": "Seções",
+    "language": "Idioma",
+    "languageHint": "Idioma da interface do Luna.",
+    "version": "Versão",
+    "privacy": "Privacidade",
+    "privacyHint": "O Luna não envia telemetria e nunca lê suas credenciais. O login é feito em cada agente.",
+    "modeHint": "Claro, escuro ou o mesmo do sistema.",
+    "agentsHint": "Agentes encontrados no PATH. O Luna só mostra se estão disponíveis; o login é de cada agente.",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "detected": "Detectado"
   },
   "appearance": {
     "title": "Aparência",
@@ -318,6 +337,17 @@
     "drafts": {
       "title": "Plugins detectados",
       "hint": "Encontrados em {{dir}}. Revise e instale para ativá-los."
+    },
+    "filter": "Filtrar por categoria",
+    "categories": {
+      "all": "Todos",
+      "theme": "Temas",
+      "productivity": "Produtividade",
+      "git": "Git",
+      "editor": "Editor",
+      "agents": "Agentes",
+      "utilities": "Utilidades",
+      "other": "Outros"
     }
   },
   "onboarding": {

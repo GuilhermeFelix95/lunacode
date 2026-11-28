@@ -7,8 +7,7 @@ import { Onboarding } from '../features/onboarding/Onboarding';
 import { RestoringView } from '../features/onboarding/RestoringView';
 import { EmptyState } from '../features/session/EmptyState';
 import { SettingsButton } from '../features/settings/SettingsButton';
-import { SettingsView } from '../features/settings/SettingsView';
-import { useSettingsStore } from '../features/settings/settings.store';
+import { SettingsModal } from '../features/settings/SettingsModal';
 import { SidePanel } from '../features/explorer/SidePanel';
 import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
@@ -18,10 +17,11 @@ import { SessionList } from '../features/sidebar/SessionList';
 import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
 import { WorkspaceArea } from '../features/workspace/WorkspaceArea';
 import { useApplyTheme } from '../features/theme/use-apply-theme';
+import { useTitleBarColors } from '../features/theme/use-title-bar-colors';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
 import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
 import { useLayoutStore } from '../features/layout/layout.store';
-import { PanelToggle } from '../features/layout/PanelToggle';
+import { SidebarHead } from '../features/sidebar/SidebarHead';
 import { CommandPalette } from '../features/commands/CommandPalette';
 
 let initialization: Promise<void> | undefined;
@@ -30,6 +30,7 @@ export function App() {
   const { t } = useTranslation();
   useApplyTheme();
   useApplyPluginTheme();
+  useTitleBarColors();
   useCommandShortcuts();
   useSessionEvents();
   useSessionShortcuts();
@@ -50,9 +51,8 @@ export function App() {
     if (initialized && !restoring) setInitialRestoreVisible(false);
   }, [initialized, restoring]);
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
-  const standalone = useSettingsStore((s) => s.standalone);
-  const hideStandalone = useSettingsStore((s) => s.hideStandalone);
   const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
+  const panelOpen = useLayoutStore((s) => s.panelOpen);
 
   if (initializationError)
     return (
@@ -83,15 +83,19 @@ export function App() {
         </div>
       )}
       <CommandPalette />
+      <SettingsModal />
       <AppShell
         sidebar={
           <>
+            <SidebarHead />
             <NewSession />
             <SessionList />
             <SettingsButton />
           </>
         }
         sidebarOpen={sidebarOpen}
+        panelOpen={panelOpen && !!active}
+        hasPanel={!!active}
         panel={<SidePanel />}
         statusBar={<StatusInfo />}
         workspace={
@@ -100,12 +104,7 @@ export function App() {
           ) : active ? (
             <WorkspaceArea key={active.localId} session={active} />
           ) : (
-            <>
-              <div style={{ padding: '6px var(--space-2)' }}>
-                <PanelToggle side="left" />
-              </div>
-              {standalone ? <SettingsView onClose={hideStandalone} /> : <EmptyState />}
-            </>
+            <EmptyState />
           )
         }
       />

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, utilityProcess } from 'electron';
+import { app, BrowserWindow, Menu, utilityProcess } from 'electron';
 import { join } from 'node:path';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { createCodexAdapter } from '@luna/adapter-codex';
@@ -34,6 +34,7 @@ export async function bootstrap(): Promise<void> {
     devServerUrl: process.env['ELECTRON_RENDERER_URL'],
   });
 
+  Menu.setApplicationMenu(null);
   applyCsp({ isDev });
 
   const appInfo = new AppInfoService({

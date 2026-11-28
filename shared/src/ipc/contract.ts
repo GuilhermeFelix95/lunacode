@@ -126,6 +126,13 @@ export interface IpcContract {
     response: void;
   };
   [IpcChannel.SessionClose]: { request: { localId: string }; response: void };
+  [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
+}
+
+/** CSS colors for the window controls drawn over Luna's top bar. */
+export interface TitleBarColors {
+  color: string;
+  symbolColor: string;
 }
 
 export type IpcRequest<C extends keyof IpcContract> = IpcContract[C]['request'];
@@ -135,6 +142,7 @@ export type IpcResponse<C extends keyof IpcContract> = IpcContract[C]['response'
 export interface LunaApi {
   app: {
     getInfo(): Promise<AppInfo>;
+    setTitleBar(colors: TitleBarColors): Promise<void>;
   };
   cli: {
     list(): Promise<CliSummary[]>;

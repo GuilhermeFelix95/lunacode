@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PluginUpdateStatus } from '@luna/shared';
+import { PLUGIN_CATEGORIES, type PluginCategory, type PluginUpdateStatus } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { InstallBox } from './InstallBox';
@@ -15,6 +15,7 @@ export function PluginsSection() {
   const [statuses, setStatuses] = useState<Record<string, PluginUpdateStatus>>({});
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState<'ok' | 'error' | null>(null);
+  const [filter, setFilter] = useState<PluginCategory | 'other' | null>(null);
   const failed = isError || (data !== undefined && !data.ok);
 
   async function check(): Promise<void> {
@@ -24,6 +25,19 @@ export function PluginsSection() {
     setChecked(result.ok ? 'ok' : 'error');
     if (result.ok) setStatuses(result.statuses);
   }
+
+  const plugins = data?.ok ? data.plugins : [];
+  const shown = plugins.filter((p) =>
+    filter === null
+      ? true
+      : filter === 'other'
+        ? p.categories.length === 0
+        : p.categories.includes(filter),
+  );
+  const chips = [
+    ...PLUGIN_CATEGORIES.filter((c) => plugins.some((p) => p.categories.includes(c))),
+    ...(plugins.some((p) => p.categories.length === 0) ? (['other'] as const) : []),
+  ];
 
   const available = Object.values(statuses).filter((s) => s === 'available').length;
 
@@ -71,8 +85,22 @@ export function PluginsSection() {
               </span>
             )}
           </div>
+          {chips.length > 1 && (
+            <div className={styles.chips} role="group" aria-label={t('plugins.filter')}>
+              {[null, ...chips].map((c) => (
+                <button
+                  key={c ?? 'all'}
+                  type="button"
+                  aria-pressed={filter === c}
+                  onClick={() => setFilter(c)}
+                >
+                  {c === null ? t('plugins.categories.all') : t(`plugins.categories.${c}`)}
+                </button>
+              ))}
+            </div>
+          )}
           <ul className={styles.list}>
-            {data.plugins.map((p) => (
+            {shown.map((p) => (
               <PluginRow
                 key={p.id}
                 plugin={p}

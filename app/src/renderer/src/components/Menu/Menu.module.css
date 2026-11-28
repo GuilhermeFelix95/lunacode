@@ -8,6 +8,15 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: 0 4px 16px var(--color-shadow);
+  transform-origin: top left;
+  animation: menu-in var(--motion-fast) var(--spring);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
 }
 
 .item {
