@@ -392,6 +392,7 @@ export class PluginService {
       name: manifest.name,
       version: manifest.version,
       description: manifest.description,
+      categories: manifest.categories,
       repo: entry.repo,
       ref: entry.ref,
       commit: entry.commit.slice(0, SHORT_COMMIT),

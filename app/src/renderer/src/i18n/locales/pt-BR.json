@@ -337,6 +337,17 @@
     "drafts": {
       "title": "Plugins detectados",
       "hint": "Encontrados em {{dir}}. Revise e instale para ativá-los."
+    },
+    "filter": "Filtrar por categoria",
+    "categories": {
+      "all": "Todos",
+      "theme": "Temas",
+      "productivity": "Produtividade",
+      "git": "Git",
+      "editor": "Editor",
+      "agents": "Agentes",
+      "utilities": "Utilidades",
+      "other": "Outros"
     }
   },
   "onboarding": {
