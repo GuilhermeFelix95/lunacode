@@ -1,6 +1,6 @@
 .backdrop {
   position: fixed;
-  inset: 0;
+  inset: env(titlebar-area-height, 0px) 0 0;
   z-index: 60;
   display: grid;
   place-items: center;
@@ -12,8 +12,10 @@
 .dialog {
   display: grid;
   grid-template-columns: 188px 1fr;
-  width: min(760px, 100%);
-  height: min(480px, 100%);
+  width: max(70vw, min(560px, 100%));
+  height: max(70vh, min(360px, 100%));
+  max-width: 100%;
+  max-height: 100%;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
