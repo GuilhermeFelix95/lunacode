@@ -87,6 +87,10 @@ export interface IpcContract {
     request: { pluginId: string; commandId: string };
     response: void;
   };
+  [IpcChannel.PluginsSetProject]: {
+    request: { folder: string | null; branch: string | null };
+    response: void;
+  };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
   [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
   [IpcChannel.SessionRespondPermission]: {
@@ -149,6 +153,8 @@ export interface LunaApi {
     statusClick(pluginId: string, itemId: string): Promise<void>;
     contributions(): Promise<PluginContributions>;
     runCommand(pluginId: string, commandId: string): Promise<void>;
+    /** Tells running plugins which folder and branch the user is looking at. */
+    setProject(folder: string | null, branch: string | null): Promise<void>;
     /** Fires when a plugin starts, stops, fails or changes its status bar items. */
     onChanged(listener: () => void): () => void;
   };
