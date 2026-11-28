@@ -3,6 +3,7 @@ import type { PermissionModeInfo } from '@luna/shared';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, Shield, ShieldAlert } from 'lucide-react';
 import { Menu } from '../../components/Menu/Menu';
+import { modeDescription, modeLabel } from './cli-text';
 import styles from './ModePicker.module.css';
 
 interface ModePickerProps {
@@ -29,12 +30,12 @@ export function ModePicker({ modes, value, disabled, onChange }: ModePickerProps
         data-warn={current?.skipsApproval || undefined}
         aria-haspopup="menu"
         aria-expanded={open}
-        title={current?.description}
+        title={current && modeDescription(t, current)}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setOpen((o) => !o)}
       >
         <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
-        <span>{current?.label ?? t('session.configuredMode')}</span>
+        <span>{(current && modeLabel(t, current)) ?? t('session.configuredMode')}</span>
         <ChevronDown size={12} strokeWidth={2} aria-hidden="true" />
       </button>
       {open && (
@@ -44,8 +45,8 @@ export function ModePicker({ modes, value, disabled, onChange }: ModePickerProps
             onClose={() => setOpen(false)}
             entries={modes.map((m) => ({
               id: m.id,
-              label: m.label,
-              ...(m.description && { description: m.description }),
+              label: modeLabel(t, m),
+              ...(m.description && { description: modeDescription(t, m) }),
               ...(m.skipsApproval && { hint: t('session.skipsApproval') }),
               selected: m.id === current?.id,
               onSelect: () => onChange(m.id),

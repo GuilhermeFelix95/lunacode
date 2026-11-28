@@ -29,6 +29,48 @@
       "logged-in": "logged in",
       "logged-out": "logged out",
       "unknown": "login unknown"
+    },
+    "mode": {
+      "default": {
+        "label": "Default",
+        "description": "Asks before risky actions."
+      },
+      "acceptEdits": {
+        "label": "Accept edits",
+        "description": "Auto-accepts file edits."
+      },
+      "plan": {
+        "label": "Plan",
+        "description": "Plans without running tools."
+      },
+      "auto": {
+        "label": "Auto",
+        "description": "A classifier approves or denies prompts."
+      },
+      "dontAsk": {
+        "label": "Don't ask",
+        "description": "Denies anything not pre-approved."
+      },
+      "bypassPermissions": {
+        "label": "Bypass permissions",
+        "description": "Skips every permission check."
+      },
+      "untrusted": {
+        "label": "Untrusted"
+      },
+      "on-request": {
+        "label": "On request"
+      },
+      "never": {
+        "label": "Never ask"
+      }
+    },
+    "effort": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max"
     }
   },
   "session": {

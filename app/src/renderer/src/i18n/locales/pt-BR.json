@@ -29,6 +29,48 @@
       "logged-in": "logada",
       "logged-out": "sem login",
       "unknown": "login desconhecido"
+    },
+    "mode": {
+      "default": {
+        "label": "Padrão",
+        "description": "Pergunta antes de ações arriscadas."
+      },
+      "acceptEdits": {
+        "label": "Aceitar edições",
+        "description": "Aceita edições de arquivos automaticamente."
+      },
+      "plan": {
+        "label": "Planejar",
+        "description": "Planeja sem executar ferramentas."
+      },
+      "auto": {
+        "label": "Automático",
+        "description": "Um classificador aprova ou nega os pedidos."
+      },
+      "dontAsk": {
+        "label": "Não perguntar",
+        "description": "Nega tudo que não foi pré-aprovado."
+      },
+      "bypassPermissions": {
+        "label": "Ignorar permissões",
+        "description": "Pula todas as verificações de permissão."
+      },
+      "untrusted": {
+        "label": "Não confiável"
+      },
+      "on-request": {
+        "label": "Sob demanda"
+      },
+      "never": {
+        "label": "Nunca perguntar"
+      }
+    },
+    "effort": {
+      "low": "Baixo",
+      "medium": "Médio",
+      "high": "Alto",
+      "xhigh": "Extra alto",
+      "max": "Máximo"
     }
   },
   "session": {
