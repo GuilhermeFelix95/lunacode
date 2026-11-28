@@ -24,6 +24,8 @@ export const IpcChannel = {
   PluginsSetEnabled: 'plugins:set-enabled',
   PluginsUpdate: 'plugins:update',
   PluginsUninstall: 'plugins:uninstall',
+  PluginsStatusItems: 'plugins:status-items',
+  PluginsStatusClick: 'plugins:status-click',
   SessionStart: 'session:start',
   SessionSend: 'session:send',
   SessionRespondPermission: 'session:respond-permission',
@@ -37,6 +39,7 @@ export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
 /** Main -> renderer push channels. */
 export const IpcEvent = {
   SessionEvent: 'session:event',
+  PluginsChanged: 'plugins:changed',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */

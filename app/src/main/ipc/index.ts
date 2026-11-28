@@ -2,6 +2,7 @@ import type { AdapterRegistry } from '../services/adapter-registry.service';
 import type { AppInfoService } from '../services/app-info.service';
 import type { FileService } from '../services/file.service';
 import type { GitService } from '../services/git.service';
+import type { PluginRuntime } from '../services/plugin-runtime.service';
 import type { PluginService } from '../services/plugin.service';
 import type { SessionManager } from '../services/session-manager.service';
 import type { WorkspaceService } from '../services/workspace.service';
@@ -20,6 +21,7 @@ export interface IpcServices {
   files: FileService;
   git: GitService;
   plugins: PluginService;
+  pluginRuntime: PluginRuntime;
   registry: AdapterRegistry;
   sessions: SessionManager;
   workspace: WorkspaceService;

@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, utilityProcess } from 'electron';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { IpcEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
@@ -6,6 +6,7 @@ import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
+import { PluginRuntime } from './services/plugin-runtime.service';
 import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
 import { WorkspaceService } from './services/workspace.service';
@@ -41,12 +42,38 @@ export async function bootstrap(): Promise<void> {
     }
   });
   app.on('before-quit', () => sessions.closeAll());
+  const plugins = new PluginService(app.getPath('userData'), app.getVersion());
+  const pluginRuntime = new PluginRuntime(
+    plugins,
+    (launch) => {
+      const child = utilityProcess.fork(launch.entry, [], {
+        cwd: launch.cwd,
+        serviceName: `luna-plugin-${launch.id}`,
+        stdio: 'ignore',
+      });
+      return {
+        postMessage: (message) => child.postMessage(message),
+        onMessage: (listener) => child.on('message', listener),
+        onExit: (listener) => child.on('exit', () => listener()),
+        kill: () => {
+          child.kill();
+        },
+      };
+    },
+    app.getVersion(),
+    () => {
+      for (const win of BrowserWindow.getAllWindows())
+        win.webContents.send(IpcEvent.PluginsChanged);
+    },
+  );
+  app.on('before-quit', () => pluginRuntime.stopAll());
   registerIpcHandlers(
     {
       appInfo,
       files: new FileService(),
       git: new GitService(),
-      plugins: new PluginService(app.getPath('userData'), app.getVersion()),
+      plugins,
+      pluginRuntime,
       registry,
       sessions,
       workspace: new WorkspaceService(app.getPath('documents')),
@@ -56,6 +83,7 @@ export async function bootstrap(): Promise<void> {
 
   const open = (): BrowserWindow => createMainWindow({ trustedOrigins });
   open();
+  void pluginRuntime.startAll();
 
   app.on('second-instance', () => {
     const [win] = BrowserWindow.getAllWindows();

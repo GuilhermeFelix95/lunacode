@@ -207,7 +207,8 @@
     "state": {
       "enabled": "Ativo",
       "disabled": "Desativado",
-      "needs-newer-luna": "Exige um Luna mais novo"
+      "needs-newer-luna": "Exige um Luna mais novo",
+      "failed": "Falhou"
     },
     "toggle": "Ligar ou desligar {{name}}",
     "update": "Atualizar",
@@ -233,6 +234,7 @@
       "needs-newer-luna": "Este plugin exige um Luna mais novo e ainda não pode ser ligado.",
       "update-failed": "Não foi possível atualizar. A versão instalada continua a mesma.",
       "folder-unreadable": "Não foi possível ler a pasta de plugins. Confira se o Luna consegue abri-la e tente de novo."
-    }
+    },
+    "failedHint": "O plugin parou de forma inesperada. Desligue e ligue de novo para tentar outra vez."
   }
 }
