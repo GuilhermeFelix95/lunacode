@@ -1,6 +1,6 @@
 # 05 · Plugins (spec, not built)
 
-Status: decided on 2026-11-28 with the maintainer. Nothing here is implemented yet.
+Status: spec and Screen 5 design approved on 2026-11-28 with the maintainer. Nothing here is implemented yet.
 
 Luna is open source, so anyone can customise it. A plugin adds themes, backgrounds, status bar items and commands. Installing one affects only the user who installed it.
 
@@ -56,10 +56,20 @@ Luna itself never reads, stores or forwards credentials. That guarantee covers L
 
 ## Screen 5: Plugins (inside Settings)
 
-- A field to paste a repository URL, with `Install` and an optional ref.
-- The trust warning above, shown before the first clone is kept.
-- The installed list: name, version, commit, state (`Enabled`, `Disabled`, `Failed`, `Needs a newer Luna`), with `Enable`, `Disable`, `Update` and `Uninstall`.
-- States to design before building: empty list, installing, `git` missing from the PATH, clone failed, manifest invalid, API too new, plugin crashed, update available is **not** checked automatically.
+Approved as **option A**: Settings opens as a tab beside the conversation, and Plugins is a list with the install field on top. Mockups: [options](mockups/05-plugins-options.html), [states](mockups/05-plugins-states.html).
+
+- **Install field** on top: repository URL (`owner/repo` or a Git URL), optional ref, `Install`. A hint says plugins run as the user.
+- **One row per plugin**: name, repository, version, short commit, state pill, an on/off switch (applies at once, no restart), `Update` and `Uninstall`.
+- **Trust step** before the clone is kept: repository, exact commit, version and API, and the warning that the code runs with the user's permissions.
+- **Uninstall** asks for confirmation, with a checkbox "Also delete its config and saved data".
+- **Updates are never checked automatically**; no network happens unless the user presses `Install` or `Update`.
+
+### States
+
+- List: empty, loading, plugins folder unreadable, many plugins with long names (the list scrolls, the install field stays on top).
+- Installing: cloning (cancelable), trust step.
+- Install errors: `git` not in the PATH, clone failed, invalid manifest, API too new, already installed.
+- Plugin: enabled, disabled, needs a newer Luna (stays off), failed (short reason; Luna and other plugins keep running), updating, update failed (installed version unchanged), uninstall confirmation, switch on and off.
 
 ## Open
 
