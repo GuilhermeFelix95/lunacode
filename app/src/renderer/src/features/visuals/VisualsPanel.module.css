@@ -88,6 +88,10 @@
   flex: none;
   width: 390px;
   max-width: 100%;
+  height: min(100%, 844px);
+  align-self: center;
+  border: 6px solid var(--color-text-muted);
+  border-radius: 28px;
 }
 .empty {
   display: flex;
