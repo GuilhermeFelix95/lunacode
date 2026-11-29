@@ -65,6 +65,14 @@ describe('BrowserMcpServer', () => {
     expect(res.status).toBe(401);
   });
 
+  it('offers nothing and refuses calls while switched off', async () => {
+    const { url, headers } = await started();
+    server?.setEnabled(false);
+    expect(server?.configFor('/proj')).toEqual([]);
+    const res = await fetch(url, { method: 'POST', headers, body: call(1, 'tools/list') });
+    expect(res.status).toBe(403);
+  });
+
   it('answers 202 to notifications and 405 to GET', async () => {
     const { url, headers } = await started();
     const note = await fetch(url, {

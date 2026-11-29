@@ -14,6 +14,7 @@ const NAME = 'luna-browser';
 export class BrowserMcpServer {
   private server: Server | null = null;
   private port = 0;
+  private enabled = true;
   private readonly token = randomBytes(32).toString('hex');
   private readonly controls = new Map<string, { page: ControlledPage; control: BrowserControl }>();
 
@@ -30,6 +31,15 @@ export class BrowserMcpServer {
     this.server = server;
   }
 
+  /** While off, no session is given the endpoint and calls from running sessions are refused. */
+  setEnabled(on: boolean): void {
+    this.enabled = on;
+  }
+
+  isEnabled(): boolean {
+    return this.enabled;
+  }
+
   stop(): void {
     this.server?.close();
     this.server = null;
@@ -37,7 +47,7 @@ export class BrowserMcpServer {
 
   /** The entry to hand to a CLI session for this project, or none while the server is down. */
   configFor(cwd: string): McpServerConfig[] {
-    if (!this.server) return [];
+    if (!this.server || !this.enabled) return [];
     return [
       {
         name: NAME,
@@ -74,6 +84,7 @@ export class BrowserMcpServer {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     if (!this.authorized(req)) return send(401);
     if (url.pathname !== '/mcp') return send(404);
+    if (!this.enabled) return send(403);
     if (req.method !== 'POST') return send(405);
     const cwd = url.searchParams.get('cwd');
     if (!cwd) return send(400);

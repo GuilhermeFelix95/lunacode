@@ -162,6 +162,16 @@ describe('BrowserService', () => {
     expect(service.pageForAgent('/p')).toBe(page);
   });
 
+  it('frees pages kept only for an agent, but not the one on screen', async () => {
+    const { service, views } = setup();
+    service.pageForAgent('/hidden');
+    service.show('/shown', BOUNDS);
+    service.pageForAgent('/shown');
+    await service.releaseAgentPages();
+    expect(views[0]?.handle.destroy).toHaveBeenCalled();
+    expect(views[1]?.handle.destroy).not.toHaveBeenCalled();
+  });
+
   it('destroys every page when asked to hide all', () => {
     const { service, views } = setup();
     service.show('/a', BOUNDS);

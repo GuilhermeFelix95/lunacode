@@ -31,6 +31,9 @@
   background: var(--color-tint-hover-soft);
   color: var(--color-text);
 }
+.iconButton[data-active='true'] {
+  color: var(--color-accent, var(--color-text));
+}
 .iconButton:disabled {
   opacity: 0.4;
   cursor: default;

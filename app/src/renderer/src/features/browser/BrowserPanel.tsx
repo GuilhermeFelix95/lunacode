@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BrowserState } from '@luna/shared';
-import { ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bot, RotateCw } from 'lucide-react';
 import { luna } from '../../ipc/luna';
 import styles from './BrowserPanel.module.css';
 
@@ -26,6 +26,17 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
   const [invalid, setInvalid] = useState(false);
+  const [agents, setAgents] = useState(true);
+
+  useEffect(() => {
+    void luna.browser.getAgentControl().then(setAgents);
+  }, []);
+
+  const toggleAgents = () => {
+    const next = !agents;
+    setAgents(next);
+    void luna.browser.setAgentControl(next);
+  };
 
   useEffect(() => {
     const el = viewport.current;
@@ -102,6 +113,17 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
           onFocus={() => setEditing(true)}
           onBlur={() => setEditing(false)}
         />
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label={t('browser.agents')}
+          title={t(agents ? 'browser.agentsOn' : 'browser.agentsOff')}
+          aria-pressed={agents}
+          data-active={agents}
+          onClick={toggleAgents}
+        >
+          <Bot size={14} aria-hidden="true" />
+        </button>
       </form>
       {invalid && (
         <p className={styles.notice} role="alert">
