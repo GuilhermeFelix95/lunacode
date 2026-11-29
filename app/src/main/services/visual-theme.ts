@@ -5,6 +5,21 @@ const SCHEME = /prefers-color-scheme\s*:\s*(dark|light)/gi;
 const ON = 'min-width: 0px';
 const OFF = 'max-width: 0px';
 
+const INPUT = /\(\s*(?:any-)?(hover|pointer)\s*:\s*(\w+)\s*\)/gi;
+
+/**
+ * Makes a page behave as on a phone: it gets a device-width viewport, and its touch media queries
+ * (`hover: none`, `pointer: coarse`) match while the mouse ones (`hover: hover`, `pointer: fine`) do not.
+ */
+export function applyVisualMobile(html: string): string {
+  const rewritten = html.replace(INPUT, (_, feature: string, value: string) => {
+    const touch = value.toLowerCase() === (feature.toLowerCase() === 'hover' ? 'none' : 'coarse');
+    return `(${touch ? ON : OFF})`;
+  });
+  const viewport = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+  return viewport + rewritten;
+}
+
 /**
  * Makes a page show in the given theme: its `prefers-color-scheme` media queries answer for that
  * theme instead of the system one, and `data-theme`, a `dark` class and `color-scheme` are set on
