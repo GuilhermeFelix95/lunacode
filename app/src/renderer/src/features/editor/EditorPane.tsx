@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
+import { Code2, Eye, RotateCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button/Button';
 import { Kbd } from '../../components/Kbd/Kbd';
+import { luna } from '../../ipc/luna';
 import { isDirty, type OpenFile } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
 import { useResolvedTheme } from '../theme/use-resolved-theme';
@@ -22,10 +24,30 @@ export function EditorPane({ localId, root, file }: Props) {
   const { open, edit, save, checkDisk, keepMine, loadTheirs, clearNotice } = useWorkspaceStore();
   const resolvedTheme = useResolvedTheme();
   const [theme, setTheme] = useState('vs-dark');
+  const canPreview = /\.html?$/i.test(file.path);
+  const [previewing, setPreviewing] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
   const saveRef = useRef<() => void>(() => undefined);
   saveRef.current = () => void save(localId, root, file.path);
 
   useEffect(() => setTheme(applyLunaTheme(resolvedTheme)), [resolvedTheme]);
+
+  useEffect(() => {
+    if (!canPreview || !previewing) return;
+    let cancelled = false;
+    void luna.preview
+      .url(root, file.path)
+      .then((url) => {
+        if (!cancelled) setPreviewUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewUrl(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [canPreview, file.path, previewing, root]);
 
   // Look for changes made by the CLI (or anything else) while the file is open.
   useEffect(() => {
@@ -104,6 +126,39 @@ export function EditorPane({ localId, root, file }: Props) {
             </>
           )}
         </span>
+        {canPreview && (
+          <span className={styles.previewControls}>
+            {previewing && (
+              <button
+                type="button"
+                className={styles.previewBtn}
+                aria-label={t('editor.reloadPreview')}
+                title={t('editor.reloadPreview')}
+                onClick={() => setReloadTick((n) => n + 1)}
+              >
+                <RotateCw size={12} strokeWidth={2} aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.previewBtn}
+              data-on={previewing || undefined}
+              onClick={() => setPreviewing((p) => !p)}
+            >
+              {previewing ? (
+                <>
+                  <Code2 size={12} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('editor.code')}</span>
+                </>
+              ) : (
+                <>
+                  <Eye size={12} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('editor.preview')}</span>
+                </>
+              )}
+            </button>
+          </span>
+        )}
       </div>
 
       {file.error && (
@@ -152,25 +207,35 @@ export function EditorPane({ localId, root, file }: Props) {
       )}
 
       <div className={styles.editor}>
-        <Editor
-          path={`${root}::${file.path}`}
-          value={file.content}
-          theme={theme}
-          onMount={onMount}
-          onChange={(v) => edit(localId, file.path, v ?? '')}
-          loading={null}
-          options={{
-            readOnly: file.readOnly || file.saving,
-            minimap: { enabled: false },
-            scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-            fontFamily: 'Geist Mono Variable, Cascadia Mono, Consolas, monospace',
-            fontSize: 13,
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            renderLineHighlight: 'line',
-            padding: { top: 8 },
-          }}
-        />
+        {canPreview && previewing && previewUrl ? (
+          <iframe
+            key={`${previewUrl}::${file.mtimeMs ?? 0}::${reloadTick}`}
+            src={`${previewUrl}?v=${file.mtimeMs ?? 0}-${reloadTick}`}
+            sandbox="allow-scripts allow-forms allow-same-origin"
+            className={styles.previewFrame}
+            title={file.path}
+          />
+        ) : (
+          <Editor
+            path={`${root}::${file.path}`}
+            value={file.content}
+            theme={theme}
+            onMount={onMount}
+            onChange={(v) => edit(localId, file.path, v ?? '')}
+            loading={null}
+            options={{
+              readOnly: file.readOnly || file.saving,
+              minimap: { enabled: false },
+              scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+              fontFamily: 'Geist Mono Variable, Cascadia Mono, Consolas, monospace',
+              fontSize: 13,
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              renderLineHighlight: 'line',
+              padding: { top: 8 },
+            }}
+          />
+        )}
       </div>
     </div>
   );

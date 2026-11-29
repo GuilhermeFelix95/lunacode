@@ -188,7 +188,10 @@
 
 .maestroGrid {
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.2fr) minmax(140px, 0.9fr);
+  grid-template-columns: minmax(140px, 1fr) minmax(150px, 1.1fr) minmax(110px, 0.8fr) minmax(
+      130px,
+      0.9fr
+    );
   gap: var(--space-2);
   align-items: center;
 }
@@ -224,8 +227,8 @@
 .roleGrid {
   display: grid;
   grid-template-columns:
-    minmax(120px, 1.1fr) minmax(120px, 0.9fr) minmax(140px, 1.1fr) minmax(110px, 0.8fr)
-    28px;
+    minmax(100px, 1fr) minmax(105px, 0.85fr) minmax(120px, 1fr) minmax(90px, 0.75fr)
+    minmax(110px, 0.85fr) 28px;
   gap: var(--space-2);
   align-items: center;
 }

@@ -71,6 +71,7 @@ export const IpcChannel = {
   OrchestratorGetConfig: 'orchestrator:get-config',
   OrchestratorSetConfig: 'orchestrator:set-config',
   OrchestratorListTasks: 'orchestrator:list-tasks',
+  PreviewUrl: 'preview:url',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];

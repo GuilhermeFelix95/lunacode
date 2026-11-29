@@ -38,15 +38,17 @@ export function OrchestratorButton({ session }: { session: SessionEntry }) {
           onConfirm={(setup) => {
             saveLastSetup(setup);
             setOpen(false);
-            void start(setup.maestroCliId, session.cwd, session.permissionMode ?? undefined).then(
-              async () => {
-                const newId = useSessionStore.getState().activeId;
-                if (!newId) return;
-                if (setup.maestroModelId) await setModel(newId, setup.maestroModelId);
-                if (setup.maestroEffortId) await setEffort(newId, setup.maestroEffortId);
-                await setConfig(newId, { enabled: true, roles: setup.roles });
-              },
-            );
+            void start(
+              setup.maestroCliId,
+              session.cwd,
+              setup.maestroPermissionMode ?? session.permissionMode ?? undefined,
+            ).then(async () => {
+              const newId = useSessionStore.getState().activeId;
+              if (!newId) return;
+              if (setup.maestroModelId) await setModel(newId, setup.maestroModelId);
+              if (setup.maestroEffortId) await setEffort(newId, setup.maestroEffortId);
+              await setConfig(newId, { enabled: true, roles: setup.roles });
+            });
           }}
           onClose={() => setOpen(false)}
         />

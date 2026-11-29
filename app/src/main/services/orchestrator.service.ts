@@ -213,13 +213,16 @@ export class OrchestratorService {
     this.onTaskChanged(record);
 
     try {
+      const permissionMode = this.resolvePermissionMode(
+        role.cliId,
+        role.permissionMode,
+        parentMeta.permissionMode,
+      );
       await this.sessions.start({
         localId: workerSessionId,
         cliId: role.cliId,
         cwd: targetCwd,
-        ...(parentMeta.permissionMode !== undefined && {
-          permissionMode: parentMeta.permissionMode,
-        }),
+        ...(permissionMode !== undefined && { permissionMode }),
       });
       if (role.modelId) {
         await this.sessions.setModel(workerSessionId, role.modelId);
@@ -248,6 +251,19 @@ export class OrchestratorService {
       this.replaceTask(parentSessionId, failed);
       return failed;
     }
+  }
+
+  private resolvePermissionMode(
+    cliId: string,
+    roleMode: string | null | undefined,
+    parentMode: string | undefined,
+  ): string | undefined {
+    const adapter = this.registry ? safeGetAdapter(this.registry, cliId) : undefined;
+    if (!adapter) return roleMode ?? parentMode;
+    const valid = new Set(adapter.permissionModes.map((m) => m.id));
+    if (roleMode && valid.has(roleMode)) return roleMode;
+    if (parentMode && valid.has(parentMode)) return parentMode;
+    return undefined;
   }
 
   private replaceTask(parentSessionId: string, updated: OrchestratorTaskRecord): void {
@@ -303,6 +319,14 @@ function buildWorkerPrompt(
     'Execute the task directly in this workspace and end with a concise summary of what you did, files changed or inspected, and any verification results.',
   ];
   return parts.filter(Boolean).join('\n\n');
+}
+
+function safeGetAdapter(registry: AdapterRegistry, cliId: string) {
+  try {
+    return registry.get(cliId);
+  } catch {
+    return undefined;
+  }
 }
 
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {

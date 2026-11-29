@@ -189,6 +189,9 @@ const api: LunaApi = {
       };
     },
   },
+  preview: {
+    url: (root, path) => ipcRenderer.invoke(IpcChannel.PreviewUrl, { root, path }),
+  },
 };
 
 contextBridge.exposeInMainWorld(LUNA_API_KEY, api);

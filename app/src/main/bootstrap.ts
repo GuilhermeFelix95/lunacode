@@ -28,6 +28,7 @@ import { ConversationLayoutService } from './services/conversation-layout.servic
 import { GitService } from './services/git.service';
 import { OrchestratorMcpServer } from './services/orchestrator-mcp-server';
 import { OrchestratorService } from './services/orchestrator.service';
+import { PreviewServer } from './services/preview-server';
 import { FileService } from './services/file.service';
 import { PluginRuntime } from './services/plugin-runtime.service';
 import computerRuntimeSource from './native/computer-runtime.ps1?raw';
@@ -164,7 +165,12 @@ export async function bootstrap(): Promise<void> {
   const orchestratorMcp = new OrchestratorMcpServer(orchestrator);
   orchestratorMcpRef.current = orchestratorMcp;
   void orchestratorMcp.start().catch(() => undefined);
-  app.on('will-quit', () => orchestratorMcp.stop());
+  const previewServer = new PreviewServer();
+  void previewServer.start().catch(() => undefined);
+  app.on('will-quit', () => {
+    orchestratorMcp.stop();
+    previewServer.stop();
+  });
   app.on('before-quit', () => sessions.closeAll());
   const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send(channel, payload);
@@ -224,6 +230,7 @@ export async function bootstrap(): Promise<void> {
       files: new FileService(),
       git,
       orchestrator,
+      previewServer,
       plugins,
       pluginRuntime,
       registry,

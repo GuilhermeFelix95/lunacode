@@ -81,6 +81,7 @@ export interface SavedOrchestratorSetup {
   maestroCliId: string;
   maestroModelId: string | null;
   maestroEffortId: string | null;
+  maestroPermissionMode?: string | null;
   roles: OrchestratorRole[];
 }
 
@@ -119,6 +120,8 @@ function loadSavedSetup(): SavedOrchestratorSetup | null {
       maestroCliId: parsed.maestroCliId,
       maestroModelId: typeof parsed.maestroModelId === 'string' ? parsed.maestroModelId : null,
       maestroEffortId: typeof parsed.maestroEffortId === 'string' ? parsed.maestroEffortId : null,
+      maestroPermissionMode:
+        typeof parsed.maestroPermissionMode === 'string' ? parsed.maestroPermissionMode : null,
       roles: parsed.roles,
     };
   } catch {

@@ -31,6 +31,11 @@ function effortsFor(cli: CliSummary | undefined, models: ModelInfo[], modelId: s
   return cli.effortLevels;
 }
 
+function permissiveModeFor(cli: CliSummary | undefined): string | null {
+  if (!cli || cli.permissionModes.length === 0) return null;
+  return cli.permissionModes.find((m) => m.skipsApproval)?.id ?? cli.permissionModes[0]?.id ?? null;
+}
+
 export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose }: Props) {
   useOverlay();
   const { t } = useTranslation();
@@ -63,6 +68,12 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   const [maestroEffortId, setMaestroEffortId] = useState<string | null>(
     lastSetup?.maestroEffortId ?? null,
   );
+  const [maestroPermissionMode, setMaestroPermissionMode] = useState<string | null>(() => {
+    const cli = installed.find(
+      (c) => c.id === pickCli(lastSetup?.maestroCliId ?? defaultMaestroCliId),
+    );
+    return lastSetup?.maestroPermissionMode ?? permissiveModeFor(cli);
+  });
   const [roles, setRoles] = useState<OrchestratorRole[]>(() => lastSetup?.roles ?? []);
 
   useEffect(() => {
@@ -88,15 +99,31 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
     maestroCliId,
     maestroModelId,
     maestroEffortId,
+    maestroPermissionMode,
     roles,
   });
 
   const applyProfile = (profile: SavedOrchestratorProfile) => {
     setActiveProfileId(profile.id);
-    setMaestroCliId(pickCli(profile.setup.maestroCliId));
+    const nextMaestro = pickCli(profile.setup.maestroCliId);
+    const nextMaestroCli = installed.find((c) => c.id === nextMaestro);
+    setMaestroCliId(nextMaestro);
     setMaestroModelId(profile.setup.maestroModelId);
     setMaestroEffortId(profile.setup.maestroEffortId);
-    setRoles(profile.setup.roles.map((r) => ({ ...r, cliId: pickCli(r.cliId) })));
+    setMaestroPermissionMode(
+      profile.setup.maestroPermissionMode ?? permissiveModeFor(nextMaestroCli),
+    );
+    setRoles(
+      profile.setup.roles.map((r) => {
+        const cId = pickCli(r.cliId);
+        const c = installed.find((x) => x.id === cId);
+        return {
+          ...r,
+          cliId: cId,
+          permissionMode: r.permissionMode ?? permissiveModeFor(c),
+        };
+      }),
+    );
   };
 
   const commitSaveProfile = () => {
@@ -117,14 +144,17 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
     }
     const preset = ORCHESTRATOR_ROLE_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    const cliId = pickCli(preset.defaultCliId);
+    const cli = installed.find((c) => c.id === cliId);
     setRoles((prev) => [
       ...prev,
       {
         id: preset.id,
         name: t(preset.labelKey),
-        cliId: pickCli(preset.defaultCliId),
+        cliId,
         modelId: null,
         effortId: null,
+        permissionMode: permissiveModeFor(cli),
         instructions: preset.instructions,
       },
     ]);
@@ -133,6 +163,7 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   const addCustomRole = () => {
     setActiveProfileId(null);
     const id = `custom-${Date.now().toString(36).slice(-4)}`;
+    const cli = installed.find((c) => c.id === fallbackCli);
     setRoles((prev) => [
       ...prev,
       {
@@ -141,6 +172,7 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
         cliId: fallbackCli,
         modelId: null,
         effortId: null,
+        permissionMode: permissiveModeFor(cli),
         instructions: '',
       },
     ]);
@@ -262,10 +294,12 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                   aria-label={t('orchestrator.maestro')}
                   value={maestroCliId}
                   onChange={(e) => {
+                    const nextCli = installed.find((c) => c.id === e.target.value);
                     setActiveProfileId(null);
                     setMaestroCliId(e.target.value);
                     setMaestroModelId(null);
                     setMaestroEffortId(null);
+                    setMaestroPermissionMode(permissiveModeFor(nextCli));
                   }}
                 >
                   {installed.map((c) => (
@@ -310,6 +344,22 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                 {maestroEfforts.map((ef) => (
                   <option key={ef.id} value={ef.id}>
                     {ef.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={styles.select}
+                aria-label={t('session.mode')}
+                disabled={!maestroCli || maestroCli.permissionModes.length === 0}
+                value={maestroPermissionMode ?? ''}
+                onChange={(e) => {
+                  setActiveProfileId(null);
+                  setMaestroPermissionMode(e.target.value || null);
+                }}
+              >
+                {(maestroCli?.permissionModes ?? []).map((pm) => (
+                  <option key={pm.id} value={pm.id}>
+                    {pm.label}
                   </option>
                 ))}
               </select>
@@ -361,13 +411,15 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                           className={styles.select}
                           aria-label={t('orchestrator.roleCli')}
                           value={role.cliId}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const nextCli = installed.find((c) => c.id === e.target.value);
                             updateRole(role.id, {
                               cliId: e.target.value,
                               modelId: null,
                               effortId: null,
-                            })
-                          }
+                              permissionMode: permissiveModeFor(nextCli),
+                            });
+                          }}
                         >
                           {installed.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -410,6 +462,21 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                           {efforts.map((ef) => (
                             <option key={ef.id} value={ef.id}>
                               {ef.label}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          className={styles.select}
+                          aria-label={t('session.mode')}
+                          disabled={!cli || cli.permissionModes.length === 0}
+                          value={role.permissionMode ?? permissiveModeFor(cli) ?? ''}
+                          onChange={(e) =>
+                            updateRole(role.id, { permissionMode: e.target.value || null })
+                          }
+                        >
+                          {(cli?.permissionModes ?? []).map((pm) => (
+                            <option key={pm.id} value={pm.id}>
+                              {pm.label}
                             </option>
                           ))}
                         </select>

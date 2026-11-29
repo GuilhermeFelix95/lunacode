@@ -287,7 +287,10 @@
     "closeBody": "Your changes will be lost if you do not save them.",
     "save": "Save",
     "dontSave": "Don't save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "preview": "Preview",
+    "code": "Code",
+    "reloadPreview": "Reload preview"
   },
   "git": {
     "loading": "Reading repository",

@@ -205,6 +205,10 @@ export interface IpcContract {
     request: { sessionId: string };
     response: OrchestratorTaskRecord[];
   };
+  [IpcChannel.PreviewUrl]: {
+    request: { root: string; path: string };
+    response: string | null;
+  };
 }
 
 /** CSS colors for the window controls drawn over Luna's top bar. */
@@ -341,5 +345,8 @@ export interface LunaApi {
     listTasks(sessionId: string): Promise<OrchestratorTaskRecord[]>;
     onTaskChanged(listener: (task: OrchestratorTaskRecord) => void): () => void;
     onConfigChanged(listener: (event: OrchestratorConfigChangedEvent) => void): () => void;
+  };
+  preview: {
+    url(root: string, path: string): Promise<string | null>;
   };
 }
