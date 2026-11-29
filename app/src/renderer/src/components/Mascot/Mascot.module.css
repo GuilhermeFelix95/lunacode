@@ -3,19 +3,11 @@
   display: inline-block;
   flex: none;
   --mascot-cycle: 5s;
+  --mascot-blink: 5.5s;
 }
 .root[data-busy] {
   --mascot-cycle: 2.2s;
-}
-
-.art {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transform-origin: 50% 90%;
-  animation: breathe var(--mascot-cycle) ease-in-out infinite;
-  user-select: none;
+  --mascot-blink: 3.5s;
 }
 
 .glow {
@@ -27,33 +19,78 @@
   animation: glow var(--mascot-cycle) ease-in-out infinite;
 }
 
-/* Eye centers measured on the 1312x1199 artwork, then scaled to the box. */
+/* Same aspect ratio as the artwork (1312x1199), so the eye boxes below can use percentages of it. */
+.frame {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1312 / 1199;
+  transform: translateY(-50%);
+  animation: breathe var(--mascot-cycle) ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Eye boxes measured on the artwork. */
 .eye {
   position: absolute;
-  width: 12%;
+  overflow: hidden;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.eyeLeft {
+  left: 38.6%;
+  top: 25.6%;
+  width: 14%;
+  height: 10.4%;
+  transform: rotate(18deg);
+}
+.eyeRight {
+  left: 65.2%;
+  top: 31%;
+  width: 11.2%;
   height: 8%;
+  transform: rotate(-10deg);
+}
+
+.eye::before {
+  content: '';
+  position: absolute;
+  inset: 20%;
   border-radius: 50%;
   background: radial-gradient(circle, rgb(220 190 255 / 0.9), transparent 70%);
   mix-blend-mode: screen;
-  pointer-events: none;
   animation: shimmer var(--mascot-cycle) ease-in-out infinite;
 }
-.eyeLeft {
-  left: 38%;
-  top: 29%;
+
+/* Fur-colored eyelid that closes from the top. */
+.lid {
+  position: absolute;
+  inset: -4%;
+  background: linear-gradient(#1b1430, #241c3c 70%, #17112a);
+  box-shadow: inset 0 -3px 4px rgb(10 6 20 / 0.7);
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  animation: blink var(--mascot-blink) ease-in-out infinite;
 }
-.eyeRight {
-  left: 62%;
-  top: 31%;
+.eyeRight .lid {
+  animation-delay: 0.02s;
 }
 
 @keyframes breathe {
   0%,
   100% {
-    transform: translateY(0) scale(1);
+    transform: translateY(-50%) scale(1);
   }
   50% {
-    transform: translateY(-2%) scale(1.02);
+    transform: translateY(-52%) scale(1.02);
   }
 }
 @keyframes glow {
@@ -71,17 +108,31 @@
     opacity: 0;
   }
   50% {
-    opacity: 0.55;
+    opacity: 0.5;
+  }
+}
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(0);
+  }
+  95.5% {
+    transform: scaleY(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .art,
+  .frame,
   .glow,
-  .eye {
+  .eye::before,
+  .lid {
     animation: none;
   }
-  .eye {
+  .frame {
+    transform: translateY(-50%);
+  }
+  .eye::before {
     opacity: 0;
   }
 }

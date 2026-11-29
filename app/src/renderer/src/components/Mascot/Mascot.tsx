@@ -7,7 +7,7 @@ interface MascotProps {
   busy?: boolean;
 }
 
-/** Luna's panther. The motion is plain CSS over the artwork: breathing, a moon glow and eye shimmer. */
+/** Luna's panther. The motion is plain CSS over the artwork: breathing, moon glow, eye shimmer and blinking. */
 export function Mascot({ size, busy = false }: MascotProps) {
   return (
     <span
@@ -16,9 +16,15 @@ export function Mascot({ size, busy = false }: MascotProps) {
       style={{ width: size, height: size }}
     >
       <span className={styles.glow} aria-hidden="true" />
-      <img className={styles.art} src={mascot} alt="" draggable={false} />
-      <span className={`${styles.eye} ${styles.eyeLeft}`} aria-hidden="true" />
-      <span className={`${styles.eye} ${styles.eyeRight}`} aria-hidden="true" />
+      <span className={styles.frame}>
+        <img className={styles.art} src={mascot} alt="" draggable={false} />
+        <span className={`${styles.eye} ${styles.eyeLeft}`} aria-hidden="true">
+          <span className={styles.lid} />
+        </span>
+        <span className={`${styles.eye} ${styles.eyeRight}`} aria-hidden="true">
+          <span className={styles.lid} />
+        </span>
+      </span>
     </span>
   );
 }
