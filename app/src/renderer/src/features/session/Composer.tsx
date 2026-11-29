@@ -2,6 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Square } from 'lucide-react';
+import type { CommandInfo } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
@@ -9,6 +10,7 @@ import { EffortPicker } from './EffortPicker';
 import { ModePicker } from './ModePicker';
 import { ModelPicker } from './ModelPicker';
 import { SlashMenu } from './SlashMenu';
+import { BROWSER_COMMAND_NAME, browserPrompt, isBrowserCommand } from './browser-command';
 import { isPluginCommand, pluginPrompt } from './plugin-command';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { filterCommands, slashQuery } from './slash-menu';
@@ -89,7 +91,15 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     enabled: query !== null && !session.restoring && !session.restoreError,
     staleTime: 30_000,
   });
-  const matches = query === null ? [] : filterCommands(listed.data ?? [], query);
+  const browserCommand: CommandInfo = {
+    name: BROWSER_COMMAND_NAME,
+    insert: `/${BROWSER_COMMAND_NAME} `,
+    description: t('slash.browserDescription'),
+    argumentHint: t('slash.browserHint'),
+    origin: 'luna',
+  };
+  const matches =
+    query === null ? [] : filterCommands([...(listed.data ?? []), browserCommand], query);
   const menuOpen = matches.length > 0 && !dismissed;
   const pick = (insert: string): void => {
     setDraftText(session.localId, insert);
@@ -106,6 +116,10 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
       void luna.plugins
         .drafts()
         .then((r) => send(session.localId, value, pluginPrompt(value, r.dir, r.docs)));
+      return;
+    }
+    if (isBrowserCommand(value)) {
+      void send(session.localId, value, browserPrompt(value));
       return;
     }
     void send(session.localId, value);
