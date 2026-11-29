@@ -65,6 +65,25 @@ describe('buildSnapshot', () => {
     expect(refs.get('e2')).toBe(42);
   });
 
+  it('shows checked, disabled, expanded and selected states', () => {
+    const withProps = (id: string, role: string, props: Record<string, unknown>): AxNode => ({
+      ...node(id, role, id, [], Number(id.slice(1))),
+      properties: Object.entries(props).map(([name, value]) => ({ name, value: { value } })),
+    });
+    const root = node('r', 'RootWebArea', 'P', ['c1', 'c2', 'c3', 'b1']);
+    const { text } = buildSnapshot([
+      root,
+      withProps('c1', 'checkbox', { checked: true }),
+      withProps('c2', 'checkbox', { checked: false }),
+      withProps('c3', 'checkbox', { checked: 'mixed' }),
+      withProps('b1', 'button', { expanded: false, disabled: true }),
+    ]);
+    expect(text).toContain('checkbox "c1" (checked)');
+    expect(text).toContain('checkbox "c2" (unchecked)');
+    expect(text).toContain('checkbox "c3" (mixed)');
+    expect(text).toContain('button "b1" (collapsed disabled)');
+  });
+
   it('cuts very long pages', () => {
     const many = Array.from({ length: 700 }, (_, i) => node(`n${i}`, 'heading', `H${i}`));
     const root = node(
