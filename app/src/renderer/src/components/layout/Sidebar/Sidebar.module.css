@@ -30,9 +30,9 @@
     linear-gradient(
       to bottom,
       #fbf4ff 0%,
-      rgba(251, 244, 255, 0.94) 64%,
-      rgba(251, 244, 255, 0.38) 88%,
-      rgba(251, 244, 255, 0.72) 100%
+      rgba(251, 244, 255, 0.96) 62%,
+      rgba(251, 244, 255, 0.78) 84%,
+      rgba(251, 244, 255, 0.88) 100%
     ),
     url('../../../assets/themes/gta-vi/sidebar-bottom.webp') bottom center / 100% auto no-repeat,
     #fbf4ff;
