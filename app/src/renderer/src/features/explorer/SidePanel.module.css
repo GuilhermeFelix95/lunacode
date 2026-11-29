@@ -32,6 +32,7 @@
   flex-wrap: wrap;
 }
 .seg button {
+  position: relative;
   flex: 1;
   padding: 4px var(--space-2);
   border: 0;
@@ -43,6 +44,25 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 3px;
+}
+
+.badge {
+  font: 600 10px/14px var(--font-sans);
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-fill-3);
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge[data-running='true'] {
+  background: var(--color-accent);
+  color: #fff;
 }
 .seg button[aria-selected='true'] {
   background: var(--color-surface);

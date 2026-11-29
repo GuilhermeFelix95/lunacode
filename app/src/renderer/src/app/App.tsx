@@ -12,6 +12,7 @@ import { SidePanel } from '../features/explorer/SidePanel';
 import { StatusInfo } from '../features/session/StatusInfo';
 import { useSessionStore } from '../features/session/session.store';
 import { useSessionEvents } from '../features/session/use-session-events';
+import { usePreloadCliModels } from '../features/orchestrator/use-preload-cli-models';
 import { NewSession } from '../features/sidebar/NewSession';
 import { SessionList } from '../features/sidebar/SessionList';
 import { useSessionShortcuts } from '../features/sidebar/use-session-shortcuts';
@@ -35,6 +36,7 @@ export function App() {
   useCommandShortcuts();
   useTerminalShortcuts();
   useSessionEvents();
+  usePreloadCliModels();
   useSessionShortcuts();
   const initialized = useSessionStore((s) => s.initialized);
   const onboardingComplete = useSessionStore((s) => s.onboardingComplete);

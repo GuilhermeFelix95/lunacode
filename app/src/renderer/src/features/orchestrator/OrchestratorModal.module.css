@@ -1,0 +1,309 @@
+.backdrop {
+  position: fixed;
+  inset: env(titlebar-area-height, 0px) 0 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-overlay);
+  backdrop-filter: blur(8px);
+  animation: fade var(--motion-fast) var(--ease);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(680px, 88vh);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px var(--color-shadow-strong);
+  overflow: hidden;
+  animation: pop var(--motion-medium) var(--spring);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.headIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-fill-1);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font: 500 16px/24px var(--font-sans);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+  font: 400 13px/18px var(--font-sans);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  overflow-y: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 28px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font: 500 13px/18px var(--font-sans);
+  color: var(--color-text);
+}
+
+.saveBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.saveBar .field {
+  flex: 1;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip,
+.profileChip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-fill-1);
+  color: var(--color-text-muted);
+  font: 400 13px/18px var(--font-sans);
+  transition:
+    border-color var(--motion-quick) var(--ease),
+    background-color var(--motion-quick) var(--ease),
+    color var(--motion-quick) var(--ease);
+}
+
+.chip {
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.chip:hover,
+.profileChip:hover {
+  border-color: var(--color-border-hover);
+  color: var(--color-text);
+}
+
+.chip[data-on='true'],
+.profileChip[data-on='true'] {
+  background: var(--color-tint-selected);
+  color: var(--color-text);
+}
+
+.profileMain {
+  padding: 5px 8px 5px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profileDel {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.profileDel:hover {
+  background: var(--color-tint-hover-soft);
+  color: var(--color-text);
+}
+
+.maestroGrid {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(150px, 1.1fr) minmax(110px, 0.8fr) minmax(
+      130px,
+      0.9fr
+    );
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.cliField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cliField .select {
+  flex: 1;
+}
+
+.roles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.roleCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-fill-1);
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns:
+    minmax(100px, 1fr) minmax(105px, 0.85fr) minmax(120px, 1fr) minmax(90px, 0.75fr)
+    minmax(110px, 0.85fr) 28px;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.field,
+.select,
+.focusInput {
+  min-width: 0;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-fill-1);
+  color: var(--color-text);
+  font: 400 13px/18px var(--font-sans);
+  transition: border-color var(--motion-quick) var(--ease);
+}
+
+.roleCard .field,
+.roleCard .select,
+.roleCard .focusInput {
+  background: var(--color-surface);
+}
+
+.field:hover:not(:disabled),
+.select:hover:not(:disabled),
+.focusInput:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+
+.field:focus-visible,
+.select:focus-visible,
+.focusInput:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.select:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.focusInput {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.focusInput::placeholder,
+.field::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 400 12px/16px var(--font-sans);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-divider);
+}
+
+.footNote {
+  color: var(--color-text-muted);
+  font: 400 12px/16px var(--font-sans);
+}
+
+.footActs {
+  display: flex;
+  gap: var(--space-2);
+  flex: none;
+}

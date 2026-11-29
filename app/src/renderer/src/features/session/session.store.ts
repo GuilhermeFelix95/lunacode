@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { PermissionDecision, SessionEnvelope } from '@luna/shared';
 import { luna } from '../../ipc/luna';
+import { useOrchestratorStore } from '../orchestrator/orchestrator.store';
 import { useWorkspaceStore } from '../workspace/workspace.store';
 import {
   addUserMessage,
@@ -306,7 +307,10 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
           if (session.model) await luna.session.setModel(localId, session.model);
         }
         update(localId, (s) => ({ ...s, interrupted: true }));
-        await luna.session.send(localId, outgoing ?? text);
+        const finalText = useOrchestratorStore
+          .getState()
+          .decorateOutgoing(localId, outgoing ?? text);
+        await luna.session.send(localId, finalText);
       } catch {
         update(localId, (s) => ({ ...s, busy: false, restoreError: 'start' }));
       }
@@ -314,6 +318,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
 
     async respond(localId, requestId, decision) {
       await luna.session.respondToPermission(localId, requestId, decision);
+      useOrchestratorStore.getState().clearWorkerPermission(localId, requestId);
       const outcome = decision.behavior === 'allow' ? 'allowed' : 'denied';
       update(localId, (s) => ({ ...s, ...resolvePermission(s, requestId, outcome) }));
     },

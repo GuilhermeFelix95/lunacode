@@ -8,8 +8,10 @@ import {
   Globe,
   LayoutTemplate,
   Terminal,
+  Workflow,
   type LucideIcon,
 } from 'lucide-react';
+import type { OrchestratorTaskRecord } from '@luna/shared';
 import { ChangesPanel } from '../git/ChangesPanel';
 import { GitPanel } from '../git/GitPanel';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
@@ -18,6 +20,8 @@ import { emptyTabs } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
 import { luna } from '../../ipc/luna';
 import { BrowserPanel } from '../browser/BrowserPanel';
+import { OrchestratorPanel } from '../orchestrator/OrchestratorPanel';
+import { useOrchestratorStore } from '../orchestrator/orchestrator.store';
 import { artifactUrl } from '../visuals/artifact-url';
 import { VisualsPanel } from '../visuals/VisualsPanel';
 import { PluginPanelFrame } from '../plugins/PluginPanelFrame';
@@ -29,8 +33,18 @@ import { useTerminalStore } from '../terminal/terminal.store';
 import { FileTree } from './FileTree';
 import styles from './SidePanel.module.css';
 
-type Builtin = 'files' | 'changes' | 'git' | 'terminal' | 'browser' | 'visuals';
-const TABS: Builtin[] = ['files', 'changes', 'git', 'terminal', 'browser', 'visuals'];
+const EMPTY_ORCH_TASKS: OrchestratorTaskRecord[] = [];
+
+type Builtin = 'files' | 'changes' | 'git' | 'terminal' | 'browser' | 'visuals' | 'orchestrator';
+const TABS: Builtin[] = [
+  'files',
+  'changes',
+  'git',
+  'terminal',
+  'browser',
+  'visuals',
+  'orchestrator',
+];
 const ICONS: Record<Builtin, LucideIcon> = {
   files: FolderTree,
   changes: FileDiff,
@@ -38,6 +52,7 @@ const ICONS: Record<Builtin, LucideIcon> = {
   terminal: Terminal,
   browser: Globe,
   visuals: LayoutTemplate,
+  orchestrator: Workflow,
 };
 const panelKey = (p: PluginPanel): string => `plugin:${p.pluginId}:${p.id}`;
 
@@ -59,10 +74,46 @@ export function SidePanel() {
   useEffect(() => {
     if (focusRequest) setTab('terminal');
   }, [focusRequest]);
+  const panelOpen = useLayoutStore((s) => s.panelOpen);
   const openPanel = useLayoutStore((s) => s.openPanel);
+  const pendingBrowserUrl = useLayoutStore((s) => s.pendingBrowserUrl);
   const [shown, setShown] = useState<string | null>(null);
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!pendingBrowserUrl) return;
+    setBrowserUrl(pendingBrowserUrl.url);
+    setTab('browser');
+  }, [pendingBrowserUrl]);
   const sessionId = session?.localId;
+  const orchTasks = useOrchestratorStore((s) =>
+    sessionId ? (s.tasksBySession[sessionId] ?? EMPTY_ORCH_TASKS) : EMPTY_ORCH_TASKS,
+  );
+  const runningOrchCount = orchTasks.filter((task) => task.status === 'running').length;
+  // Auto-open the Orchestrator tab whenever a delegated task starts running for the active session.
+  useEffect(
+    () =>
+      luna.orchestrator.onTaskChanged((task) => {
+        if (task.status !== 'running' || task.parentSessionId !== sessionId) return;
+        setTab('orchestrator');
+        openPanel();
+      }),
+    [sessionId, openPanel],
+  );
+  // Auto-open the Browser tab whenever an agent navigates Luna's browser for this project.
+  const lastAgentBrowserUrl = useRef<{ cwd?: string; url: string }>({ url: '' });
+  const sessionCwd = session?.cwd;
+  useEffect(() => {
+    lastAgentBrowserUrl.current = { cwd: sessionCwd, url: '' };
+    if (!sessionCwd) return;
+    return luna.browser.onState((state) => {
+      if (state.cwd !== sessionCwd) return;
+      if (!state.url || !/^https?:\/\//i.test(state.url)) return;
+      if (lastAgentBrowserUrl.current.url === state.url) return;
+      lastAgentBrowserUrl.current = { cwd: sessionCwd, url: state.url };
+      setTab('browser');
+      openPanel();
+    });
+  }, [sessionCwd, openPanel]);
   // A page an agent just showed opens its tab, even when the panel was closed.
   useEffect(
     () =>
@@ -98,10 +149,14 @@ export function SidePanel() {
     }
   }, [items, sessionId, openPanel]);
   const setPanelWidth = useLayoutStore((s) => s.setPanelWidth);
-  // The browser opens wide (60% of the window); every other tab uses the default width.
+  // The browser/visuals open wide (60%), orchestrator uses 380px for the live stage, others default.
   useEffect(() => {
     setPanelWidth(
-      tab === 'browser' || tab === 'visuals' ? Math.round(window.innerWidth * 0.6) : null,
+      tab === 'browser' || tab === 'visuals'
+        ? Math.round(window.innerWidth * 0.6)
+        : tab === 'orchestrator'
+          ? 380
+          : null,
     );
   }, [tab, setPanelWidth]);
   const open = useWorkspaceStore((s) => s.open);
@@ -117,6 +172,8 @@ export function SidePanel() {
         <div className={styles.seg} role="tablist" aria-label={t('explorer.panel')}>
           {TABS.map((id) => {
             const Icon = ICONS[id];
+            const showOrchBadge =
+              id === 'orchestrator' && (runningOrchCount > 0 || orchTasks.length > 0);
             return (
               <button
                 key={id}
@@ -128,6 +185,15 @@ export function SidePanel() {
                 onClick={() => setTab(id)}
               >
                 <Icon size={15} aria-hidden="true" />
+                {showOrchBadge && (
+                  <span
+                    className={styles.badge}
+                    data-running={runningOrchCount > 0 || undefined}
+                    aria-hidden="true"
+                  >
+                    {runningOrchCount > 0 ? runningOrchCount : orchTasks.length}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -145,7 +211,11 @@ export function SidePanel() {
         </div>
         <div
           className={
-            pluginPanel || tab === 'terminal' || tab === 'browser' || tab === 'visuals'
+            pluginPanel ||
+            tab === 'terminal' ||
+            tab === 'browser' ||
+            tab === 'visuals' ||
+            tab === 'orchestrator'
               ? styles.panel
               : styles.tree
           }
@@ -171,7 +241,7 @@ export function SidePanel() {
           {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
           {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
           {tab === 'terminal' && <TerminalPanel key={session.cwd} cwd={session.cwd} />}
-          {tab === 'browser' && (
+          {tab === 'browser' && panelOpen && (
             <BrowserPanel key={session.cwd} cwd={session.cwd} openUrl={browserUrl} />
           )}
           {tab === 'visuals' && (
@@ -183,6 +253,13 @@ export function SidePanel() {
                 setBrowserUrl(url);
                 setTab('browser');
               }}
+            />
+          )}
+          {tab === 'orchestrator' && (
+            <OrchestratorPanel
+              key={session.localId}
+              sessionId={session.localId}
+              maestroCliId={session.cliId}
             />
           )}
         </div>

@@ -1,4 +1,6 @@
 .root {
+  position: relative;
+  z-index: 10;
   grid-area: status;
   display: flex;
   align-items: center;

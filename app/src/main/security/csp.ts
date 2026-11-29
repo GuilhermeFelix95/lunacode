@@ -31,6 +31,10 @@ export function buildCsp({ isDev }: { isDev: boolean }): string {
 export function applyCsp({ isDev }: { isDev: boolean }): void {
   const policy = buildCsp({ isDev });
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
+    if (/^http:\/\/127\.0\.0\.1:\d+\/preview\//.test(details.url)) {
+      callback({ responseHeaders: details.responseHeaders });
+      return;
+    }
     callback({
       responseHeaders: { ...details.responseHeaders, 'Content-Security-Policy': [policy] },
     });

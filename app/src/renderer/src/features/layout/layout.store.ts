@@ -12,6 +12,10 @@ interface LayoutState {
   reveal: { path: string } | null;
   /** Opens the right panel on the file tree with this folder expanded. */
   revealFolder(path: string): void;
+  /** Not persisted: URL to open next in the built-in browser panel. */
+  pendingBrowserUrl: { url: string; nonce: number } | null;
+  /** Opens the right panel on the browser tab and navigates to `url`. */
+  openBrowserUrl(url: string): void;
   /** Opens the right panel without changing its tab. */
   openPanel(): void;
   toggleSidebar(): void;
@@ -27,6 +31,9 @@ export const useLayoutStore = create<LayoutState>()(
       setPanelWidth: (panelWidth) => set({ panelWidth }),
       reveal: null,
       revealFolder: (path) => set({ panelOpen: true, reveal: { path } }),
+      pendingBrowserUrl: null,
+      openBrowserUrl: (url) =>
+        set({ panelOpen: true, pendingBrowserUrl: { url, nonce: Date.now() } }),
       openPanel: () => set({ panelOpen: true }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       togglePanel: () => set((s) => ({ panelOpen: !s.panelOpen })),

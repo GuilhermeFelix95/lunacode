@@ -111,6 +111,22 @@
   text-underline-offset: 3px;
 }
 
+.linkBtn {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  opacity: 0.82;
+}
+
 .md table {
   display: block;
   border-collapse: collapse;
