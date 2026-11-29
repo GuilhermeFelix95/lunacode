@@ -11,21 +11,21 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
 .ptr{position:fixed;left:0;top:0;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;
  filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
-.ptr svg{display:block;transform-origin:3px 2px;transition:transform .12s}
+.ptr svg{display:block;transform-origin:7px 5px;transition:transform .12s}
 .ptr.down svg{transform:scale(.82)}
-.ptr b{position:absolute;left:20px;top:22px;font:600 11px system-ui,sans-serif;color:#fff;background:#7c5cff;
+.ptr b{position:absolute;left:44px;top:52px;font:600 13px system-ui,sans-serif;color:#fff;background:#7c5cff;
  padding:2px 8px;border-radius:9px;white-space:nowrap}
-.ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #b9a6ff;border-radius:50%;
+.ring{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:2px solid #b9a6ff;border-radius:50%;
  opacity:0;pointer-events:none}
 .ring.go{animation:ring .5s ease-out}
 @keyframes ring{from{opacity:.95;transform:translate(var(--x),var(--y)) scale(.3)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.frame{animation:none}.ptr{transition:opacity .2s}.ring.go{animation:none}}
 </style><div class="frame"></div>
 <div class="ring" id="ring"></div>
-<div class="ptr" id="ptr"><svg width="26" height="30" viewBox="0 0 26 30"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a48bff"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs><path d="M3 2 L3 23 L8.6 18.2 L12.4 27 L16.2 25.3 L12.4 16.8 L19.8 16.6 Z" fill="url(#g)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Luna</b></div>
+<div class="ptr" id="ptr"><svg width="62" height="72" viewBox="0 0 26 30"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a48bff"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs><path d="M3 2 L3 23 L8.6 18.2 L12.4 27 L16.2 25.3 L12.4 16.8 L19.8 16.6 Z" fill="url(#g)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Luna</b></div>
 <script>
 const ptr=document.getElementById("ptr"),ring=document.getElementById("ring");
-const put=(x,y)=>{ptr.style.opacity=1;ptr.style.transform="translate("+x+"px,"+y+"px)"};
+const put=(x,y)=>{ptr.style.opacity=1;ptr.style.transform="translate("+(x-7)+"px,"+(y-5)+"px)"};
 window.__pointer=(x,y,kind,fx,fy)=>{
   if(kind==="drag"&&fx!==null){put(fx,fy);ptr.classList.add("down");setTimeout(()=>put(x,y),320);setTimeout(()=>ptr.classList.remove("down"),700);return}
   put(x,y);
