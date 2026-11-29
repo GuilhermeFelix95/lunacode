@@ -6,6 +6,6 @@ export interface CommandInfo {
   insert: string;
   description: string;
   argumentHint?: string;
-  /** `cli`: native command; `skill`: user or project skill; `plugin`: skill shipped by a plugin. */
-  origin: 'cli' | 'skill' | 'plugin';
+  /** `cli`: native command; `skill`: user or project skill; `plugin`: skill shipped by a plugin; `luna`: command handled by Luna itself. */
+  origin: 'cli' | 'skill' | 'plugin' | 'luna';
 }

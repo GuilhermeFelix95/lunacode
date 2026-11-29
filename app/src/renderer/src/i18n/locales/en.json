@@ -12,8 +12,10 @@
     "dark": "Dark"
   },
   "slash": {
+    "browserDescription": "Do a task in the Luna browser panel",
+    "browserHint": "<task>",
     "title": "Commands and skills",
-    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin" }
+    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin", "luna": "Luna" }
   },
   "usage": {
     "title": "Plan usage",
