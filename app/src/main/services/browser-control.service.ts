@@ -1,3 +1,5 @@
+import { realpathSync } from 'node:fs';
+import { isAbsolute, relative, resolve } from 'node:path';
 import type { BrowserNavAction } from '@luna/shared';
 import { buildSnapshot, type AxNode } from './browser-snapshot';
 import { MAX_TABS, normalizeUrl, type BrowserTabs, type ViewState } from './browser.service';
@@ -86,6 +88,8 @@ export class BrowserControl {
     private readonly sleep: (ms: number) => Promise<void> = (ms) =>
       new Promise((resolve) => setTimeout(resolve, ms)),
     private readonly tabs?: BrowserTabs,
+    /** The project folder: the only place an agent may pick files to upload from. */
+    private readonly root?: string,
   ) {}
 
   async navigate(input: string): Promise<ToolContent[]> {
@@ -266,6 +270,29 @@ export class BrowserControl {
         );
       },
     );
+  }
+
+  /** Fills a file input with a file of the project, as if it had been chosen in the dialog. */
+  async upload(ref: string, file: string): Promise<ToolContent[]> {
+    const path = this.projectFile(file);
+    const backendNodeId = this.resolve(ref);
+    await this.page.cdp('DOM.setFileInputFiles', { files: [path], backendNodeId });
+    return [{ type: 'text', text: `Chose ${file} in ${ref}.` }];
+  }
+
+  /** The real path of a file inside the project folder; anything else is refused. */
+  private projectFile(file: string): string {
+    if (!this.root) throw new Error('Uploads are not available.');
+    let path: string;
+    try {
+      path = realpathSync(resolve(this.root, file));
+    } catch {
+      throw new Error(`There is no file "${file}" in the project.`);
+    }
+    const inside = relative(realpathSync(this.root), path);
+    if (inside === '' || inside.startsWith('..') || isAbsolute(inside))
+      throw new Error('Only files inside the project folder can be uploaded.');
+    return path;
   }
 
   /** Picks an option of a dropdown (select) by its text or value. */

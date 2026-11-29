@@ -77,7 +77,7 @@ export class BrowserMcpServer {
     const page = this.pageFor(cwd);
     const known = this.controls.get(cwd);
     if (known?.page === page) return known.control;
-    const control = new BrowserControl(page, undefined, this.tabsFor?.(cwd));
+    const control = new BrowserControl(page, undefined, this.tabsFor?.(cwd), cwd);
     this.controls.set(cwd, { page, control });
     return control;
   }
