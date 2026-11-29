@@ -18,7 +18,10 @@ export interface BrowserTabs {
   select(id: number): Promise<boolean>;
   close(id: number): Promise<boolean>;
   /** The page of the active tab. */
-  page(): Pick<BrowserViewHandle, 'load' | 'navigate' | 'state' | 'cdp' | 'screenshot'>;
+  page(): Pick<
+    BrowserViewHandle,
+    'load' | 'navigate' | 'state' | 'cdp' | 'screenshot' | 'takeDialogs'
+  >;
 }
 
 /** One page in its own process. The Electron side implements it; the service only decides when it lives. */
@@ -35,6 +38,8 @@ export interface BrowserViewHandle {
   cdp(method: string, params?: Record<string, unknown>): Promise<unknown>;
   /** PNG of the visible page, base64. */
   screenshot(): Promise<string>;
+  /** Messages of the JavaScript dialogs (alert, confirm, prompt) answered since the last call. */
+  takeDialogs(): string[];
   destroy(): void;
 }
 
