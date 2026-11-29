@@ -35,7 +35,7 @@ Neutrals carry about 95% of the interface. The accent marks only live things (fo
 
 ## Type
 
-Geist for interface and prose, Geist Mono for code, commands and paths. Both are SIL OFL and are bundled with the app (Luna makes no network calls). Fallbacks: Segoe UI, Cascadia Mono.
+Geist for interface and prose, Geist Mono for code, commands and paths. Both are SIL OFL and are bundled with the app, so the fonts do not need network requests. Fallbacks: Segoe UI, Cascadia Mono.
 
 | Step    | Size / line  | Weight |
 | ------- | ------------ | ------ |
