@@ -207,6 +207,8 @@
     "actionFailed": "Isso não funcionou.",
     "detached": "Desanexado em {{head}}",
     "detachedShort": "desanexado",
+    "switchBranch": "Trocar de branch",
+    "searchBranch": "Buscar branch",
     "detachedWarning": "Você não está em uma branch. Novos commits podem se perder.",
     "merging": "Mesclando",
     "clean": "Limpo",
