@@ -7,7 +7,7 @@
 
 Luna é um orquestrador de CLIs, não substitui essas ferramentas e não é um provedor de modelos de IA.
 
-> **Estado do projeto:** o código do aplicativo declara a versão `1.0.0`, mas ainda não há uma release nem instaladores publicados. Consulte [Releases](https://github.com/GuilhermeFelix95/lunacode/releases) para verificar a disponibilidade atual.
+> **Estado do projeto:** o código do aplicativo declara a versão `1.0.0`, mas ainda não há uma release nem instaladores publicados. Consulte [Releases](https://github.com/GuilhermeFelix95/lunacode/releases) para verificar a disponibilidade atual. Os pacotes de macOS e Linux serão experimentais.
 
 ## O que você pode fazer
 
@@ -31,11 +31,19 @@ Instale, autentique e atualize cada CLI conforme as instruções do seu forneced
 
 ## Baixar e instalar
 
-Quando houver uma versão publicada, os instaladores oficiais estarão na página de [Releases](https://github.com/GuilhermeFelix95/lunacode/releases). No momento, ainda não há um instalador estável publicado. Para executar a versão de desenvolvimento, siga [Executar a partir do código-fonte](#executar-a-partir-do-código-fonte).
+Quando uma versão for publicada, os instaladores estarão na página de [Releases](https://github.com/GuilhermeFelix95/lunacode/releases). O workflow de release cria estes pacotes ao publicar uma tag `v*`:
+
+| Plataforma        | Pacotes       | Estado                                            |
+| ----------------- | ------------- | ------------------------------------------------- |
+| Windows x64       | NSIS          | Plataforma principal                              |
+| Linux x64         | AppImage, deb | Experimental                                      |
+| macOS arm64 e x64 | dmg, zip      | Experimental; sem assinatura ou notarização Apple |
+
+Ainda não há release publicada para baixar. Builds de macOS sem assinatura Apple podem exibir avisos de segurança do sistema. O recurso Computer Use está disponível somente no Windows. Para executar a versão de desenvolvimento, siga [Executar a partir do código-fonte](#executar-a-partir-do-código-fonte).
 
 ## Executar a partir do código-fonte
 
-O desenvolvimento e o suporte atual são focados em Windows; macOS e Linux ainda não são plataformas suportadas. Você precisa de:
+O desenvolvimento e a plataforma principal são Windows. Os pacotes de macOS e Linux são experimentais e não indicam suporte completo a esses sistemas. Você precisa de:
 
 - Windows;
 - [Node.js 20 ou posterior](https://nodejs.org/);
