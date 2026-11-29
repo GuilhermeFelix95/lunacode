@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, X } from 'lucide-react';
+import { ChevronDown, Plus, X } from 'lucide-react';
+import { Menu } from '../../components/Menu/Menu';
 import { attachTerminal, fitTerminal, focusTerminal } from './terminal-registry';
 import { useTerminalStore } from './terminal.store';
 import styles from './TerminalPanel.module.css';
@@ -18,6 +19,7 @@ export function TerminalPanel({ cwd }: { cwd: string }) {
   const tabs = allTabs.filter((tab) => tab.cwd === cwd);
   const active = tabs.find((tab) => tab.id === activeId);
   const body = useRef<HTMLDivElement>(null);
+  const [shellMenu, setShellMenu] = useState(false);
 
   useEffect(() => {
     void loadShells();
@@ -67,29 +69,48 @@ export function TerminalPanel({ cwd }: { cwd: string }) {
             </div>
           ))}
         </div>
-        {shells.length > 1 && (
-          <select
-            className={styles.shell}
-            aria-label={t('terminal.shell')}
-            value={shells.some((s) => s.id === shellId) ? shellId : shells[0]?.id}
-            onChange={(e) => setShell(e.target.value)}
+        <div className={styles.add}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label={t('terminal.new')}
+            title={t('terminal.new')}
+            onClick={() => void create(cwd)}
           >
-            {shells.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        )}
-        <button
-          type="button"
-          className={styles.iconButton}
-          aria-label={t('terminal.new')}
-          title={t('terminal.new')}
-          onClick={() => void create(cwd)}
-        >
-          <Plus size={14} aria-hidden="true" />
-        </button>
+            <Plus size={14} aria-hidden="true" />
+          </button>
+          {shells.length > 1 && (
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label={t('terminal.shell')}
+              title={t('terminal.shell')}
+              aria-haspopup="menu"
+              aria-expanded={shellMenu}
+              onClick={() => setShellMenu((o) => !o)}
+            >
+              <ChevronDown size={12} aria-hidden="true" />
+            </button>
+          )}
+          {shellMenu && (
+            <div className={styles.popup}>
+              <Menu
+                label={t('terminal.shell')}
+                onClose={() => setShellMenu(false)}
+                entries={shells.map((sh) => ({
+                  id: sh.id,
+                  label: sh.name,
+                  selected:
+                    sh.id === (shells.some((x) => x.id === shellId) ? shellId : shells[0]?.id),
+                  onSelect: () => {
+                    setShell(sh.id);
+                    void create(cwd);
+                  },
+                }))}
+              />
+            </div>
+          )}
+        </div>
       </div>
       {error && (
         <p className={styles.notice} role="alert">
