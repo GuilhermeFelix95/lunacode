@@ -176,6 +176,37 @@ describe('BrowserControl', () => {
     );
   });
 
+  it('drags from one ref to another with a pressed mouse', async () => {
+    const base = fakePage();
+    const calls: string[] = [];
+    const cdp = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+      if (method === 'Runtime.callFunctionOn') return { result: { value: { x: 50, y: 60 } } };
+      if (method === 'Input.dispatchMouseEvent') calls.push(String(params?.['type']));
+      return base.page.cdp(method, params);
+    });
+    const control = new BrowserControl({ ...base.page, cdp }, noWait);
+    await control.snapshot();
+    await control.drag('@e1', '@e2');
+    expect(calls[1]).toBe('mousePressed');
+    expect(calls.at(-1)).toBe('mouseReleased');
+    expect(calls.filter((t) => t === 'mouseMoved').length).toBeGreaterThan(2);
+  });
+
+  it('finds an element without a ref by its visible text', async () => {
+    const base = fakePage();
+    const cdp = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+      if (method === 'Runtime.evaluate') return { result: { objectId: 'by-text' } };
+      if (method === 'Runtime.callFunctionOn') return { result: { value: { x: 5, y: 6 } } };
+      return base.page.cdp(method, params);
+    });
+    const control = new BrowserControl({ ...base.page, cdp }, noWait);
+    await control.hover('Column A');
+    expect(cdp).toHaveBeenCalledWith(
+      'Runtime.callFunctionOn',
+      expect.objectContaining({ objectId: 'by-text' }),
+    );
+  });
+
   it('picks a dropdown option and refuses what is not a dropdown', async () => {
     const base = fakePage();
     let answer = 'ok';

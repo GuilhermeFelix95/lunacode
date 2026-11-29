@@ -68,6 +68,19 @@ export const TOOLS: Tool[] = [
     run: (c, a) => c.hover(arg(a, 'ref')),
   },
   {
+    name: 'browser_drag',
+    description:
+      'Drag one element onto another (press, move, release). Each end is a ref from browser_snapshot, or the visible text of an element that has no ref, such as a column header. Works while the Browser panel is open; then read the page with browser_snapshot.',
+    inputSchema: object(
+      {
+        from: text('Ref such as @e3, or the element text'),
+        to: text('Ref such as @e4, or the element text'),
+      },
+      ['from', 'to'],
+    ),
+    run: (c, a) => c.drag(arg(a, 'from'), arg(a, 'to')),
+  },
+  {
     name: 'browser_select',
     description:
       'Choose an option in a dropdown (select) by its ref, giving the option text or value.',

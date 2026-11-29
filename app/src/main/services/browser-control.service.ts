@@ -28,6 +28,7 @@ const POLL_MS = 100;
 const MOUSE_TIMEOUT_MS = 1_000;
 const WAIT_MAX_SECONDS = 30;
 const WAIT_POLL_MS = 200;
+const DRAG_STEPS = 8;
 
 /** Scrolls the element into view, listens for a click on it and returns where its centre is. */
 const ARM_AND_LOCATE = `function () {
@@ -195,10 +196,35 @@ export class BrowserControl {
 
   /** Moves the mouse over an element, so hover menus and tooltips show up. */
   async hover(ref: string): Promise<ToolContent[]> {
-    const backendNodeId = this.resolve(ref);
-    const node = obj(await this.page.cdp('DOM.resolveNode', { backendNodeId }));
-    const objectId = obj(node['object'])['objectId'];
-    if (typeof objectId !== 'string') throw new Error('That element is gone. Take a new snapshot.');
+    const { x, y } = await this.locate(ref);
+    await this.mouse({ type: 'mouseMoved', x, y, button: 'none' });
+    return [{ type: 'text', text: `Hovering ${ref}.` }];
+  }
+
+  /** Presses on one element, drags to another and lets go, like a person would. */
+  async drag(from: string, to: string): Promise<ToolContent[]> {
+    const start = await this.locate(from);
+    const end = await this.locate(to);
+    await this.mouse({ type: 'mouseMoved', ...start, button: 'none' });
+    await this.mouse({ type: 'mousePressed', ...start, button: 'left', buttons: 1, clickCount: 1 });
+    for (let step = 1; step <= DRAG_STEPS; step++)
+      await this.mouse({
+        type: 'mouseMoved',
+        x: Math.round(start.x + ((end.x - start.x) * step) / DRAG_STEPS),
+        y: Math.round(start.y + ((end.y - start.y) * step) / DRAG_STEPS),
+        button: 'left',
+        buttons: 1,
+      });
+    await this.mouse({ type: 'mouseReleased', ...end, button: 'left', buttons: 0, clickCount: 1 });
+    return this.withDialogs([{ type: 'text', text: `Dragged ${from} onto ${to}.` }]);
+  }
+
+  /** Scrolls an element into view and returns where its centre is. A target is a ref, or the visible text of a plain element. */
+  private async locate(target: string): Promise<{ x: number; y: number }> {
+    const ref = target;
+    const objectId = /^@?e\d+$/.test(target)
+      ? await this.refObject(target)
+      : await this.textObject(target);
     const located = obj(
       await this.page.cdp('Runtime.callFunctionOn', {
         objectId,
@@ -209,13 +235,37 @@ export class BrowserControl {
     const { x, y } = obj(obj(located['result'])['value']);
     if (typeof x !== 'number' || typeof y !== 'number' || x < 0 || y < 0)
       throw new Error(`${ref} is not on screen.`);
-    await withTimeout(
-      this.page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' }),
-      MOUSE_TIMEOUT_MS,
-    ).catch(() => {
-      throw new Error('The mouse could not reach the page. Open the Browser panel and try again.');
-    });
-    return [{ type: 'text', text: `Hovering ${ref}.` }];
+    return { x, y };
+  }
+
+  private async refObject(ref: string): Promise<string> {
+    const backendNodeId = this.resolve(ref);
+    const node = obj(await this.page.cdp('DOM.resolveNode', { backendNodeId }));
+    const objectId = obj(node['object'])['objectId'];
+    if (typeof objectId !== 'string') throw new Error('That element is gone. Take a new snapshot.');
+    return objectId;
+  }
+
+  /** The innermost element whose text is exactly this, for things the snapshot gives no ref. */
+  private async textObject(text: string): Promise<string> {
+    const found = obj(
+      await this.page.cdp('Runtime.evaluate', {
+        expression: `(() => { const t = ${JSON.stringify(text)}; return Array.from(document.body.querySelectorAll('*')).find((e) => e.children.length === 0 && (e.textContent || '').trim() === t) || null; })()`,
+      }),
+    );
+    const objectId = obj(found['result'])['objectId'];
+    if (typeof objectId !== 'string') throw new Error(`No element with the text "${text}".`);
+    return objectId;
+  }
+
+  private async mouse(params: Record<string, unknown>): Promise<void> {
+    await withTimeout(this.page.cdp('Input.dispatchMouseEvent', params), MOUSE_TIMEOUT_MS).catch(
+      () => {
+        throw new Error(
+          'The mouse could not reach the page. Open the Browser panel and try again.',
+        );
+      },
+    );
   }
 
   /** Picks an option of a dropdown (select) by its text or value. */
