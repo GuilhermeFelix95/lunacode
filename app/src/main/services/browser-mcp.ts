@@ -101,6 +101,16 @@ export const TOOLS: Tool[] = [
     run: (c, a) => c.select(arg(a, 'ref'), arg(a, 'option')),
   },
   {
+    name: 'browser_dialogs',
+    description:
+      'Choose how JavaScript dialogs (alert, confirm) are answered from now on in this page: accept (OK, the default) or dismiss (Cancel). Use dismiss to test the "No" path of a confirm. Each dialog is reported after the action that opened it.',
+    inputSchema: object(
+      { answer: { type: 'string', enum: ['accept', 'dismiss'], description: 'accept or dismiss' } },
+      ['answer'],
+    ),
+    run: async (c, a) => c.dialogs(a['answer'] === 'dismiss' ? 'dismiss' : 'accept'),
+  },
+  {
     name: 'browser_wait',
     description:
       'Wait until text appears (text) or disappears (textGone), or just wait some seconds (max 30), then read the page like browser_snapshot. Use it after actions that load content asynchronously.',
