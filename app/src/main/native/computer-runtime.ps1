@@ -209,6 +209,7 @@ public static class LunaRt
     static void Focus(IntPtr h)
     {
         if (h == IntPtr.Zero) return;
+        if (!IsIconic(h) && GetForegroundWindow() == h) return;
         if (IsIconic(h)) ShowWindow(h, 9);
         keybd_event(0x12, 0, 0, UIntPtr.Zero);
         keybd_event(0x12, 0, 2, UIntPtr.Zero);
