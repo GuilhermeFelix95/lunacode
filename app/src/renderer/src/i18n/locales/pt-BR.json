@@ -20,7 +20,9 @@
       "skill": "Skill",
       "plugin": "Plugin",
       "luna": "Luna"
-    }
+    },
+    "computerDescription": "Fazer uma tarefa no computador com o computer use",
+    "visualsDescription": "Mostrar uma página no painel Visuais da Luna"
   },
   "usage": {
     "title": "Uso do plano",
