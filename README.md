@@ -7,7 +7,7 @@
 
 Luna é um orquestrador de CLIs, não substitui essas ferramentas e não é um provedor de modelos de IA.
 
-> **Estado do projeto:** Luna está em desenvolvimento ativo. A versão declarada pelo aplicativo ainda é `0.0.0` e a página de Releases não tem instaladores publicados. Consulte [Releases](https://github.com/GuilhermeFelix95/lunacode/releases) para verificar a disponibilidade atual.
+> **Estado do projeto:** o código do aplicativo declara a versão `1.0.0`, mas ainda não há uma release nem instaladores publicados. Consulte [Releases](https://github.com/GuilhermeFelix95/lunacode/releases) para verificar a disponibilidade atual.
 
 ## O que você pode fazer
 
