@@ -263,9 +263,34 @@ describe('AntigravitySession', () => {
       type: 'error',
       message: 'Antigravity is not logged in. Run `agy` in a terminal to sign in.',
     });
-    expect(() => new AntigravitySession('agy', { cwd: '.', permissionMode: 'bypass' })).toThrow(
+    expect(() => new AntigravitySession('agy', { cwd: '.', permissionMode: 'nope' })).toThrow(
       'Unknown',
     );
+  });
+
+  it('relaunches with the skip flag for Allow all and reloads the session silently', async () => {
+    const { session, events } = await start();
+    emit({ id: 2, result: NEW });
+    await events.next();
+    const first = child;
+    const change = session.setPermissionMode('bypass');
+    await tick();
+    expect(first.kill).toHaveBeenCalled();
+    expect(spawn).toHaveBeenLastCalledWith(
+      'agy',
+      ['acp', '--dangerously-skip-permissions'],
+      expect.objectContaining({ cwd: '.' }),
+    );
+    expect(sent.at(-1)?.method).toBe('initialize');
+    emit({ id: 3, result: {} });
+    await tick();
+    expect(sent.at(-1)).toMatchObject({ method: 'session/load', params: { sessionId: 's1' } });
+    update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'old' } });
+    emit({ id: 4, result: {} });
+    await change;
+    void session.setPermissionMode('plan');
+    await tick();
+    expect(spawn).toHaveBeenLastCalledWith('agy', ['acp'], expect.anything());
   });
 
   it('cancels the turn and kills the process on close', async () => {

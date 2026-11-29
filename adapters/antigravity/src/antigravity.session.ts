@@ -13,7 +13,10 @@ import type {
   UsageInfo,
 } from '@luna/shared';
 
-/** Permission modes exactly as `agy acp` lists them in `session/new`. */
+/** Not an ACP mode: it mirrors the `--dangerously-skip-permissions` flag, which only applies at launch. */
+const BYPASS_MODE = 'bypass';
+
+/** Permission modes as as `agy acp` lists them in `session/new`. */
 export const ANTIGRAVITY_MODES: readonly PermissionModeInfo[] = [
   {
     id: 'default',
@@ -39,6 +42,13 @@ export const ANTIGRAVITY_MODES: readonly PermissionModeInfo[] = [
     description: 'Plan carefully before executing a task.',
     skipsApproval: false,
   },
+  {
+    id: BYPASS_MODE,
+    label: 'Allow all',
+    description:
+      'Run every tool without asking, including commands (agy --dangerously-skip-permissions). Switching restarts the session.',
+    skipsApproval: true,
+  },
 ];
 
 /** Values of the `thought_level` option in `agy acp`. */
@@ -55,6 +65,11 @@ const object = (value: unknown): JsonObject =>
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 const AUTH_REQUIRED = -32000;
+const INITIALIZE = {
+  protocolVersion: 1,
+  clientCapabilities: {},
+  clientInfo: { name: 'luna', title: 'Luna', version: '0.0.0' },
+};
 
 /**
  * Gives the diff view what it expects for a whole-file write; every other tool
@@ -83,7 +98,7 @@ function toolOutput(update: JsonObject): string {
 
 export class AntigravitySession implements CliSession {
   private readonly out = new AsyncQueue<SessionEvent>();
-  private readonly child: ChildProcessWithoutNullStreams;
+  private child: ChildProcessWithoutNullStreams;
   private readonly pending = new Map<
     number,
     { resolve(value: JsonObject): void; reject(error: Error & { code?: number }): void }
@@ -104,27 +119,36 @@ export class AntigravitySession implements CliSession {
   private history: SessionHistoryEntry[] | undefined;
 
   constructor(
-    executablePath: string,
+    private readonly executablePath: string,
     private readonly options: StartSessionOptions,
   ) {
     this.permissionMode = options.permissionMode;
     if (this.permissionMode && !ANTIGRAVITY_MODES.some((mode) => mode.id === this.permissionMode)) {
       throw new Error('Unknown Antigravity permission mode.');
     }
-    this.child = spawn(executablePath, ['acp'], {
-      cwd: options.cwd,
-      windowsHide: true,
-      stdio: 'pipe',
-    });
-    this.child.stderr.resume();
-    this.child.stdin.on('error', () => this.fail('Antigravity input stream failed.'));
-    createInterface({ input: this.child.stdout }).on('line', (line) => this.onLine(line));
-    this.child.on('error', () => this.fail('Could not start Antigravity.'));
-    this.child.on('exit', () => this.fail('Antigravity exited.'));
+    this.child = this.launch();
     this.ready = this.initialize();
     void this.ready.catch((error: unknown) =>
       this.fail(error instanceof Error ? error.message : 'Antigravity initialization failed.'),
     );
+  }
+
+  /** Spawns `agy acp`; the skip-permissions flag is only honoured at launch. */
+  private launch(): ChildProcessWithoutNullStreams {
+    const args =
+      this.permissionMode === BYPASS_MODE ? ['acp', '--dangerously-skip-permissions'] : ['acp'];
+    const child = spawn(this.executablePath, args, {
+      cwd: this.options.cwd,
+      windowsHide: true,
+      stdio: 'pipe',
+    });
+    const current = (): boolean => child === this.child;
+    child.stderr.resume();
+    child.stdin.on('error', () => current() && this.fail('Antigravity input stream failed.'));
+    createInterface({ input: child.stdout }).on('line', (line) => current() && this.onLine(line));
+    child.on('error', () => current() && this.fail('Could not start Antigravity.'));
+    child.on('exit', () => current() && this.fail('Antigravity exited.'));
+    return child;
   }
 
   events(): AsyncIterable<SessionEvent> {
@@ -184,8 +208,42 @@ export class AntigravitySession implements CliSession {
     if (!ANTIGRAVITY_MODES.some((mode) => mode.id === modeId))
       throw new Error('Unknown Antigravity permission mode.');
     await this.ready;
-    await this.request('session/set_mode', { sessionId: this.sessionId, modeId });
+    if ((modeId === BYPASS_MODE) !== (this.permissionMode === BYPASS_MODE)) {
+      try {
+        await this.restart(modeId);
+      } catch (error) {
+        this.fail('Could not restart Antigravity.');
+        throw error;
+      }
+      return;
+    }
+    if (modeId !== BYPASS_MODE)
+      await this.request('session/set_mode', { sessionId: this.sessionId, modeId });
     this.permissionMode = modeId;
+  }
+
+  /** Relaunches `agy acp` with or without the skip flag and reloads the same session silently. */
+  private async restart(modeId: string): Promise<void> {
+    const old = this.child;
+    this.permissionMode = modeId;
+    this.approvals.clear();
+    for (const pending of this.pending.values()) pending.reject(new Error('Session restarted.'));
+    this.pending.clear();
+    this.child = this.launch();
+    old.kill();
+    await this.request('initialize', INITIALIZE);
+    this.history = [];
+    try {
+      await this.request('session/load', {
+        sessionId: this.sessionId,
+        cwd: this.options.cwd,
+        mcpServers: [],
+      });
+    } finally {
+      this.history = undefined;
+    }
+    if (modeId !== BYPASS_MODE)
+      await this.request('session/set_mode', { sessionId: this.sessionId, modeId });
   }
 
   async setEffort(effortId: string): Promise<void> {
@@ -230,11 +288,7 @@ export class AntigravitySession implements CliSession {
   }
 
   private async initialize(): Promise<void> {
-    await this.request('initialize', {
-      protocolVersion: 1,
-      clientCapabilities: {},
-      clientInfo: { name: 'luna', title: 'Luna', version: '0.0.0' },
-    });
+    await this.request('initialize', INITIALIZE);
     const resuming = this.options.resumeSessionId;
     if (resuming) this.history = [];
     let result: JsonObject;
@@ -256,7 +310,11 @@ export class AntigravitySession implements CliSession {
     this.readModels(result);
     const modes = object(result.modes);
     const current = text(modes.currentModeId);
-    if (this.permissionMode && this.permissionMode !== current) {
+    if (
+      this.permissionMode &&
+      this.permissionMode !== BYPASS_MODE &&
+      this.permissionMode !== current
+    ) {
       await this.request('session/set_mode', {
         sessionId: this.sessionId,
         modeId: this.permissionMode,
