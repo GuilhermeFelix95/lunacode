@@ -22,6 +22,7 @@ public static class LunaRt
     [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, EnumProc p, IntPtr l);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
@@ -94,6 +95,7 @@ public static class LunaRt
             case "list_apps": return ListApps();
             case "list_windows": return Windows();
             case "open_app": return OpenApp(a, guard);
+            case "close_window": return CloseWindow(a, guard);
             case "state": return State(a, guard);
             case "screenshot": return Screenshot(a, guard);
             case "click": return Click(a, guard);
@@ -370,6 +372,15 @@ public static class LunaRt
             }
             child = TreeWalker.ControlViewWalker.GetNextSibling(child);
         }
+    }
+
+    static object CloseWindow(Dictionary<string, object> a, string guard)
+    {
+        IntPtr h = Hwnd(a);
+        Guard(h, guard);
+        PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero);
+        for (int i = 0; i < 20 && IsWindow(h); i++) Thread.Sleep(100);
+        return new Dictionary<string, object> { { "closed", !IsWindow(h) } };
     }
 
     static object State(Dictionary<string, object> a, string guard)

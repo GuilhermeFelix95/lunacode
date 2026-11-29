@@ -58,6 +58,12 @@ describe('ComputerControl', () => {
     expect((out[0] as { text: string }).text).toContain('hwnd 9 - CalculatorApp');
   });
 
+  it('closes a window and says when it stays open', async () => {
+    const { control } = setup({}, { closed: false });
+    const out = await control.closeWindow(5);
+    expect((out[0] as { text: string }).text).toContain('still open');
+  });
+
   it('refuses every action while switched off', async () => {
     const { control, runtime } = setup({ enabled: false });
     await expect(control.listApps()).rejects.toThrow('turned off');
