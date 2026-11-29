@@ -160,7 +160,10 @@
     "shell": "Shell dos novos terminais",
     "empty": "Nenhum terminal aberto nesta pasta.",
     "error": "Não foi possível iniciar um shell. Confira se PowerShell, cmd ou outro shell está no PATH.",
-    "exited": "Este shell terminou com o código {{code}}."
+    "exited": "Este shell terminou com o código {{code}}.",
+    "confirmClose": "Há um programa rodando neste terminal. Fechar mesmo assim?",
+    "keepOpen": "Manter aberto",
+    "closeAnyway": "Fechar"
   },
   "explorer": {
     "panel": "Painel do projeto",

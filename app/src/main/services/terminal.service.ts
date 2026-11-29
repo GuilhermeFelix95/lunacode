@@ -130,8 +130,10 @@ export class TerminalService {
     pty.kill();
   }
 
-  async hasRunningProcess(): Promise<boolean> {
-    const checks = [...this.terminals.values()].map((pty) => this.deps.hasChildren(pty.pid));
+  /** Whether one terminal (or, without an id, any of them) runs a program besides its shell. */
+  async hasRunningProcess(id?: string): Promise<boolean> {
+    const ptys = id === undefined ? [...this.terminals.values()] : [this.terminals.get(id)];
+    const checks = ptys.flatMap((pty) => (pty ? [this.deps.hasChildren(pty.pid)] : []));
     return (await Promise.all(checks)).some(Boolean);
   }
 

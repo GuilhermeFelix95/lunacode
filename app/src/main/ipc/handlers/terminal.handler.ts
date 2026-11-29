@@ -9,5 +9,5 @@ export function registerTerminalHandlers({ terminal }: IpcServices, trusted: Tru
   handle(IpcChannel.TerminalWrite, trusted, (r) => terminal.write(r.id, r.data));
   handle(IpcChannel.TerminalResize, trusted, (r) => terminal.resize(r.id, r.cols, r.rows));
   handle(IpcChannel.TerminalKill, trusted, (r) => terminal.kill(r.id));
-  handle(IpcChannel.TerminalBusy, trusted, () => terminal.hasRunningProcess());
+  handle(IpcChannel.TerminalBusy, trusted, (r) => terminal.hasRunningProcess(r.id));
 }
