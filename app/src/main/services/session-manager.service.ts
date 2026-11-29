@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type {
   CliSession,
   CommandInfo,
+  McpServerConfig,
   ModelInfo,
   PermissionDecision,
   SessionEnvelope,
@@ -19,6 +20,7 @@ export class SessionManager {
   constructor(
     private readonly registry: AdapterRegistry,
     private readonly emit: (envelope: SessionEnvelope) => void,
+    private readonly mcpFor: (cwd: string) => McpServerConfig[] = () => [],
   ) {}
 
   async start(request: StartSessionRequest): Promise<{ localId: string }> {
@@ -28,8 +30,10 @@ export class SessionManager {
     this.starting.add(localId);
     try {
       const adapter = this.registry.get(request.cliId);
+      const mcpServers = this.mcpFor(request.cwd);
       const session = await adapter.startSession({
         cwd: request.cwd,
+        ...(mcpServers.length > 0 && { mcpServers }),
         ...(request.permissionMode !== undefined && { permissionMode: request.permissionMode }),
         ...(request.resumeSessionId !== undefined && { resumeSessionId: request.resumeSessionId }),
       });

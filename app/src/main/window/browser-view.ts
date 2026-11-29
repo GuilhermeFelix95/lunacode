@@ -21,6 +21,7 @@ export function createBrowserView(window: BrowserWindow, partition: string): Bro
   window.contentView.addChildView(view);
 
   let failed = false;
+  let attached = false;
   let pendingScroll = 0;
   let listener: () => void = () => undefined;
   const notify = (): void => listener();
@@ -84,8 +85,17 @@ export function createBrowserView(window: BrowserWindow, partition: string): Bro
     onChange: (next) => {
       listener = next;
     },
+    cdp: async (method, params) => {
+      if (!attached) {
+        contents.debugger.attach('1.3');
+        attached = true;
+      }
+      return contents.debugger.sendCommand(method, params);
+    },
+    screenshot: async () => (await contents.capturePage()).toPNG().toString('base64'),
     destroy: () => {
       listener = () => undefined;
+      if (attached && contents.debugger.isAttached()) contents.debugger.detach();
       if (!window.isDestroyed()) window.contentView.removeChildView(view);
       contents.close();
     },

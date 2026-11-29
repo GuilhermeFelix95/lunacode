@@ -13,6 +13,7 @@ import {
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
+import { BrowserMcpServer } from './services/browser-mcp-server';
 import { BrowserService } from './services/browser.service';
 import { ConversationLayoutService } from './services/conversation-layout.service';
 import { GitService } from './services/git.service';
@@ -61,11 +62,30 @@ export async function bootstrap(): Promise<void> {
     createAntigravityAdapter(),
     createOpenCodeAdapter(),
   ]);
-  const sessions = new SessionManager(registry, (envelope) => {
-    for (const win of BrowserWindow.getAllWindows()) {
-      win.webContents.send(IpcEvent.SessionEvent, envelope);
-    }
+  const browser = new BrowserService({
+    createView: (partition) => {
+      const [win] = BrowserWindow.getAllWindows();
+      if (!win) throw new Error('No window to draw the browser in');
+      return createBrowserView(win, partition);
+    },
+    onState: (state: BrowserState) => {
+      for (const win of BrowserWindow.getAllWindows())
+        win.webContents.send(IpcEvent.BrowserState, state);
+    },
   });
+  app.on('will-quit', () => browser.hideAll());
+  const browserMcp = new BrowserMcpServer((cwd) => browser.pageForAgent(cwd));
+  void browserMcp.start().catch(() => undefined);
+  app.on('will-quit', () => browserMcp.stop());
+  const sessions = new SessionManager(
+    registry,
+    (envelope) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IpcEvent.SessionEvent, envelope);
+      }
+    },
+    (cwd) => browserMcp.configFor(cwd),
+  );
   app.on('before-quit', () => sessions.closeAll());
   const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send(channel, payload);
@@ -79,18 +99,6 @@ export async function bootstrap(): Promise<void> {
     onExit: (event) => broadcast(IpcEvent.TerminalExit, event),
   });
   app.on('will-quit', () => terminal.killAll());
-  const browser = new BrowserService({
-    createView: (partition) => {
-      const [win] = BrowserWindow.getAllWindows();
-      if (!win) throw new Error('No window to draw the browser in');
-      return createBrowserView(win, partition);
-    },
-    onState: (state: BrowserState) => {
-      for (const win of BrowserWindow.getAllWindows())
-        win.webContents.send(IpcEvent.BrowserState, state);
-    },
-  });
-  app.on('will-quit', () => browser.hideAll());
   const plugins = new PluginService(app.getPath('userData'), app.getVersion());
   void plugins.installDocs(pluginDocs);
   handlePluginScheme(plugins);

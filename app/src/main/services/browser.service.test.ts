@@ -41,13 +41,15 @@ function fakeView(initial: Partial<ViewState> = {}): FakeView {
       onChange: (next: () => void) => {
         listener = next;
       },
+      cdp: vi.fn(async () => ({})),
+      screenshot: vi.fn(async () => ''),
       destroy: vi.fn(),
     },
   };
   return view;
 }
 
-function setup() {
+function setup(now: () => number = () => 0) {
   const views: FakeView[] = [];
   const createView = vi.fn(() => {
     const view = fakeView();
@@ -55,7 +57,7 @@ function setup() {
     return view.handle;
   });
   const onState = vi.fn();
-  return { service: new BrowserService({ createView, onState }), views, createView, onState };
+  return { service: new BrowserService({ createView, onState, now }), views, createView, onState };
 }
 
 describe('normalizeUrl', () => {
@@ -131,6 +133,33 @@ describe('BrowserService', () => {
     expect(onState).toHaveBeenLastCalledWith(
       expect.objectContaining({ cwd: '/b', url: 'http://localhost:1/' }),
     );
+  });
+
+  it('keeps a page an agent just used when the panel closes, out of sight', async () => {
+    let clock = 0;
+    const { service, views } = setup(() => clock);
+    service.show('/p', BOUNDS);
+    service.pageForAgent('/p');
+    await service.hide('/p');
+    expect(views[0]?.handle.destroy).not.toHaveBeenCalled();
+    expect(views[0]?.handle.setBounds).toHaveBeenLastCalledWith({
+      x: -4000,
+      y: 0,
+      width: 1000,
+      height: 700,
+    });
+
+    clock = 10 * 60_000;
+    await service.hide('/p');
+    expect(views[0]?.handle.destroy).toHaveBeenCalled();
+  });
+
+  it('opens a page out of sight for an agent when the panel was never shown', () => {
+    const { service, createView, views } = setup();
+    const page = service.pageForAgent('/p');
+    expect(createView).toHaveBeenCalledTimes(1);
+    expect(page).toBe(views[0]?.handle);
+    expect(service.pageForAgent('/p')).toBe(page);
   });
 
   it('destroys every page when asked to hide all', () => {
