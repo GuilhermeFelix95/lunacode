@@ -36,6 +36,33 @@ describe('CodexSession', () => {
     await new Promise((resolve) => setImmediate(resolve));
   };
 
+  it('hands MCP servers to the thread as config overrides', () => {
+    new CodexSession('codex', {
+      cwd: '.',
+      mcpServers: [
+        {
+          name: 'luna-browser',
+          url: 'http://127.0.0.1:1/mcp',
+          headers: { Authorization: 'Bearer t' },
+        },
+      ],
+    });
+    expect(sent[0]?.method).toBe('initialize');
+    emit(child, { id: 1, result: {} });
+    return tick().then(() => {
+      expect(sent[2]?.params).toMatchObject({
+        config: {
+          mcp_servers: {
+            luna_browser: {
+              url: 'http://127.0.0.1:1/mcp',
+              http_headers: { Authorization: 'Bearer t' },
+            },
+          },
+        },
+      });
+    });
+  });
+
   it('starts a thread, streams a turn, and relays approval decisions', async () => {
     const session = new CodexSession('codex', { cwd: '.' });
     const events = session.events()[Symbol.asyncIterator]();
@@ -86,6 +113,19 @@ describe('CodexSession', () => {
     if (approval?.type !== 'permission_request') throw new Error('Expected approval');
     session.respondToPermission(approval.request.id, { behavior: 'deny' });
     expect(sent.at(-1)).toEqual({ id: 'approval-1', result: { decision: 'decline' } });
+    emit(child, {
+      id: 'mcp-1',
+      method: 'mcpServer/elicitation/request',
+      params: { threadId: 'thread-1', serverName: 'luna_browser', message: 'Allow?' },
+    });
+    const mcp = (await events.next()).value;
+    expect(mcp).toMatchObject({
+      type: 'permission_request',
+      request: { toolName: 'mcp:luna_browser' },
+    });
+    if (mcp?.type !== 'permission_request') throw new Error('Expected approval');
+    session.respondToPermission(mcp.request.id, { behavior: 'allow' });
+    expect(sent.at(-1)).toEqual({ id: 'mcp-1', result: { action: 'accept', content: null } });
     emit(child, {
       method: 'turn/completed',
       params: { threadId: 'thread-1', turn: { status: 'completed' } },
