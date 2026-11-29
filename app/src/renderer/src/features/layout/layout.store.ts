@@ -12,6 +12,8 @@ interface LayoutState {
   reveal: { path: string } | null;
   /** Opens the right panel on the file tree with this folder expanded. */
   revealFolder(path: string): void;
+  /** Opens the right panel without changing its tab. */
+  openPanel(): void;
   toggleSidebar(): void;
   togglePanel(): void;
 }
@@ -25,6 +27,7 @@ export const useLayoutStore = create<LayoutState>()(
       setPanelWidth: (panelWidth) => set({ panelWidth }),
       reveal: null,
       revealFolder: (path) => set({ panelOpen: true, reveal: { path } }),
+      openPanel: () => set({ panelOpen: true }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       togglePanel: () => set((s) => ({ panelOpen: !s.panelOpen })),
     }),

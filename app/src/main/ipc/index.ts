@@ -22,6 +22,9 @@ import { registerFsHandlers } from './handlers/fs.handler';
 import { registerGitHandlers } from './handlers/git.handler';
 import { registerPluginsHandlers } from './handlers/plugins.handler';
 import { registerSessionHandlers } from './handlers/session.handler';
+import { registerVisualsHandlers } from './handlers/visuals.handler';
+import type { VisualsMcpServer } from '../services/visuals-mcp-server';
+import type { VisualsService } from '../services/visuals.service';
 import { registerTerminalHandlers } from './handlers/terminal.handler';
 import { registerWorkspaceHandlers } from './handlers/workspace.handler';
 import { registerConversationLayoutHandlers } from './handlers/conversation-layout.handler';
@@ -40,6 +43,8 @@ export interface IpcServices {
   registry: AdapterRegistry;
   sessions: SessionManager;
   terminal: TerminalService;
+  visuals: VisualsService;
+  visualsServer: VisualsMcpServer;
   workspace: WorkspaceService;
 }
 
@@ -55,6 +60,7 @@ export function registerIpcHandlers(services: IpcServices, trusted: TrustedOrigi
   registerPluginsHandlers(services, trusted);
   registerSessionHandlers(services, trusted);
   registerTerminalHandlers(services, trusted);
+  registerVisualsHandlers(services, trusted);
   registerWorkspaceHandlers(services, trusted);
   registerConversationLayoutHandlers(services, trusted);
 }

@@ -52,6 +52,19 @@ const api: LunaApi = {
     get: () => ipcRenderer.invoke(IpcChannel.ComputerGet),
     set: (patch) => ipcRenderer.invoke(IpcChannel.ComputerSet, patch),
   },
+  visuals: {
+    list: (sessionId) => ipcRenderer.invoke(IpcChannel.VisualsList, { sessionId }),
+    get: (sessionId, id) => ipcRenderer.invoke(IpcChannel.VisualsGet, { sessionId, id }),
+    remove: (sessionId, id) => ipcRenderer.invoke(IpcChannel.VisualsRemove, { sessionId, id }),
+    viewUrl: (sessionId, id) => ipcRenderer.invoke(IpcChannel.VisualsViewUrl, { sessionId, id }),
+    onChanged: (listener) => {
+      const wrapped = (_event: unknown, e: Parameters<typeof listener>[0]): void => listener(e);
+      ipcRenderer.on(IpcEvent.VisualsChanged, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.VisualsChanged, wrapped);
+      };
+    },
+  },
   app: {
     getInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
     setTitleBar: (colors) => ipcRenderer.invoke(IpcChannel.AppSetTitleBar, colors),
