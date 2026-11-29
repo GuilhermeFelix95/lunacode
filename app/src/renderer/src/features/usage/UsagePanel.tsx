@@ -5,6 +5,7 @@ import { Gauge } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CliSummary, UsageWindow } from '@luna/shared';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
+import { useOverlay } from '../../components/overlay/overlay';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
 import { useLayoutStore } from '../layout/layout.store';
@@ -22,6 +23,7 @@ export function UsagePanel() {
   const [pos, setPos] = useState<{ left: number; bottom: number }>({ left: 0, bottom: 0 });
   const ref = useRef<HTMLDivElement>(null);
   const balloonRef = useRef<HTMLDivElement>(null);
+  useOverlay(open);
   const shown = clis.filter(
     (c) => c.detection.status === 'installed' && c.detection.auth !== 'logged-out',
   );

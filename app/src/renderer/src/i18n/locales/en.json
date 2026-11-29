@@ -175,7 +175,7 @@
     "invalid": "Enter an http or https address.",
     "failed": "Couldn't load this page.",
     "agents": "Let agents use the browser",
-    "agentsOn": "Agents can use this browser (applies to new sessions)",
+    "agentsOn": "Agents can use this browser",
     "agentsOff": "Agents cannot use this browser"
   },
   "explorer": {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
+import { useOverlay } from '../overlay/overlay';
 import styles from './Menu.module.css';
 
 export interface MenuEntry {
@@ -27,6 +28,7 @@ interface MenuProps {
 
 /** Floating list. Closes on Escape, outside click, or after a selection. */
 export function Menu({ entries, label, onClose, searchPlaceholder, numbered }: MenuProps) {
+  useOverlay();
   const ref = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const shown = query

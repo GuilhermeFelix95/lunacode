@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { Button } from '../../components/Button/Button';
+import { useOverlay } from '../../components/overlay/overlay';
 import { PluginsSection } from '../plugins/PluginsSection';
 import { AppearanceSection } from '../theme/AppearanceSection';
 import { ThemeToggle } from '../theme/ThemeToggle';
@@ -20,6 +21,7 @@ export function SettingsModal() {
   const select = useSettingsStore((s) => s.select);
   const hide = useSettingsStore((s) => s.hide);
   const dialog = useRef<HTMLDivElement>(null);
+  useOverlay(open);
 
   useEffect(() => {
     if (!open) return;

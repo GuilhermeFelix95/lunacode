@@ -175,7 +175,7 @@
     "invalid": "Digite um endereço http ou https.",
     "failed": "Não foi possível carregar esta página.",
     "agents": "Permitir que agentes usem o navegador",
-    "agentsOn": "Agentes podem usar este navegador (vale para novas sessões)",
+    "agentsOn": "Agentes podem usar este navegador",
     "agentsOff": "Agentes não podem usar este navegador"
   },
   "explorer": {
