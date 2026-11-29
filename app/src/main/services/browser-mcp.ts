@@ -61,6 +61,16 @@ export const TOOLS: Tool[] = [
     run: (c, a) => c.type(arg(a, 'ref'), arg(a, 'text'), a['submit'] === true),
   },
   {
+    name: 'browser_select',
+    description:
+      'Choose an option in a dropdown (select) by its ref, giving the option text or value.',
+    inputSchema: object({ ref: text('Ref such as @e3'), option: text('Option text or value') }, [
+      'ref',
+      'option',
+    ]),
+    run: (c, a) => c.select(arg(a, 'ref'), arg(a, 'option')),
+  },
+  {
     name: 'browser_wait',
     description:
       'Wait until text appears (text) or disappears (textGone), or just wait some seconds (max 30), then read the page like browser_snapshot. Use it after actions that load content asynchronously.',

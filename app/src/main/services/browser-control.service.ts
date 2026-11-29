@@ -38,6 +38,15 @@ const ARM_AND_LOCATE = `function () {
   return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
 }`;
 const DISARM_AND_CHECK = `function () { const hit = this.__lunaHit === true; delete this.__lunaHit; return hit; }`;
+const SELECT_OPTION = `function (wanted) {
+  if (!(this instanceof HTMLSelectElement)) return 'not-select';
+  const option = Array.from(this.options).find((o) => o.label.trim() === wanted || o.value === wanted);
+  if (!option) return 'no-option';
+  this.value = option.value;
+  this.dispatchEvent(new Event('input', { bubbles: true }));
+  this.dispatchEvent(new Event('change', { bubbles: true }));
+  return 'ok';
+}`;
 const DOM_CLICK = `function () { this.click(); }`;
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
@@ -156,6 +165,26 @@ export class BrowserControl {
     return await this.withDialogs([
       { type: 'text', text: `Typed into ${ref}${submit ? ' and pressed Enter' : ''}.` },
     ]);
+  }
+
+  /** Picks an option of a dropdown (select) by its text or value. */
+  async select(ref: string, option: string): Promise<ToolContent[]> {
+    const backendNodeId = this.resolve(ref);
+    const node = obj(await this.page.cdp('DOM.resolveNode', { backendNodeId }));
+    const objectId = obj(node['object'])['objectId'];
+    if (typeof objectId !== 'string') throw new Error('That element is gone. Take a new snapshot.');
+    const out = obj(
+      await this.page.cdp('Runtime.callFunctionOn', {
+        objectId,
+        functionDeclaration: SELECT_OPTION,
+        arguments: [{ value: option }],
+        returnByValue: true,
+      }),
+    );
+    const status = obj(out['result'])['value'];
+    if (status === 'not-select') throw new Error(`${ref} is not a dropdown.`);
+    if (status === 'no-option') throw new Error(`The dropdown has no option "${option}".`);
+    return this.withDialogs([{ type: 'text', text: `Selected "${option}" in ${ref}.` }]);
   }
 
   /** Waits for text to show up or disappear, or just for some seconds, then reads the page. */
