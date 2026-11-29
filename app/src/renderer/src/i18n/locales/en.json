@@ -149,7 +149,12 @@
         "failed": "Allowed, but failed"
       }
     },
-    "scrollToEnd": "Go to latest"
+    "scrollToEnd": "Go to latest",
+    "queue": {
+      "title": "Queued messages",
+      "sendNow": "Send now",
+      "remove": "Remove from queue"
+    }
   },
   "layout": {
     "sidebar": "Minimize or expand sidebar",
