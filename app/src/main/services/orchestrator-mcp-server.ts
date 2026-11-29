@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { McpServerConfig } from '@luna/shared';
+import type { McpServerConfig, OrchestratorRole } from '@luna/shared';
 import { arg, handleMcp, object, text, type Tool } from './browser-mcp';
 import { readBody } from './browser-mcp-server';
 import type { OrchestratorService } from './orchestrator.service';
@@ -13,6 +13,69 @@ interface Scope {
 }
 
 const TOOLS: Tool<Scope>[] = [
+  {
+    name: 'list_available_agents',
+    description:
+      'List all coding CLIs currently installed on the user machine and the models each CLI offers. Call this before interviewing the user so you can present real CLI and model options.',
+    inputSchema: object({}, []),
+    run: async ({ sessionId, orchestrator }) => {
+      const agents = await orchestrator.listAvailableAgents(sessionId);
+      return [{ type: 'text', text: JSON.stringify({ agents }, null, 2) }];
+    },
+  },
+  {
+    name: 'configure_roles',
+    description:
+      'Save the specialist roles for this orchestrator session after interviewing the user (or whenever the user updates their preferences in chat).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        enabled: {
+          type: 'boolean',
+          description: 'Whether orchestrator mode is enabled (default true)',
+        },
+        roles: {
+          type: 'array',
+          description: 'List of specialist roles to configure',
+          items: {
+            type: 'object',
+            properties: {
+              id: text('Short unique role id, e.g. planner, executor, reviewer, frontend, backend'),
+              name: text('Display name of the role'),
+              cliId: text('CLI id from list_available_agents'),
+              modelId: text(
+                'Optional model id from list_available_agents, or empty for CLI default',
+              ),
+              instructions: text('Optional focus/instructions for this role'),
+            },
+            required: ['id', 'name', 'cliId'],
+          },
+        },
+      },
+      required: ['roles'],
+    },
+    run: async ({ sessionId, orchestrator }, args) => {
+      const rawRoles = Array.isArray(args['roles']) ? args['roles'] : [];
+      const roles: OrchestratorRole[] = rawRoles
+        .filter((r): r is Record<string, unknown> => typeof r === 'object' && r !== null)
+        .map((r) => ({
+          id: typeof r['id'] === 'string' ? r['id'] : 'role',
+          name: typeof r['name'] === 'string' ? r['name'] : 'Specialist',
+          cliId: typeof r['cliId'] === 'string' ? r['cliId'] : 'claude-code',
+          modelId: typeof r['modelId'] === 'string' && r['modelId'] ? r['modelId'] : null,
+          ...(typeof r['instructions'] === 'string' &&
+            r['instructions'] && { instructions: r['instructions'] }),
+        }));
+      const enabled = args['enabled'] !== false;
+      orchestrator.setConfig(sessionId, { enabled, roles });
+      return [
+        {
+          type: 'text',
+          text: JSON.stringify({ ok: true, enabled, rolesCount: roles.length, roles }, null, 2),
+        },
+      ];
+    },
+  },
   {
     name: 'list_roles',
     description:

@@ -52,33 +52,10 @@
   },
   "orchestrator": {
     "title": "Orquestrador",
-    "subtitle": "Escolha o agente Maestro e configure os papéis especialistas para cada tarefa.",
-    "newSessionHint": "Combine várias CLIs e modelos (Planejamento, Execução, Review…)",
-    "badge": "multi-agente",
-    "maestro": "Agente Maestro",
-    "enableToggle": "Ativar modo Orquestrador nesta sessão",
-    "addPreset": "Sugestões de papéis:",
-    "customRole": "Papel personalizado",
-    "customRoleName": "Especialista {{index}}",
-    "roleName": "Nome do papel",
-    "roleCli": "CLI do agente",
-    "roleModel": "Modelo",
-    "defaultModel": "Padrão da CLI",
-    "removeRole": "Remover papel",
-    "instructionsPlaceholder": "Foco ou instruções opcionais para este papel…",
-    "noRoles": "Adicione pelo menos um papel especialista acima.",
-    "cancel": "Cancelar",
-    "save": "Salvar",
-    "startSession": "Iniciar Orquestrador",
+    "startPrompt": "Configurar modo Orquestrador",
+    "reconfigure": "Reconfigurar papéis do Orquestrador",
     "tasksLabel": "Tarefas delegadas",
-    "brief": "Brief",
-    "presets": {
-      "planner": "Planejamento",
-      "executor": "Execução",
-      "reviewer": "Review / Bugfix",
-      "frontend": "Frontend",
-      "backend": "Backend"
-    }
+    "brief": "Brief"
   },
   "cli": {
     "notInstalled": "Não encontrada no PATH",

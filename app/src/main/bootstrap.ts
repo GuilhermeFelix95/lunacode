@@ -159,6 +159,7 @@ export async function bootstrap(): Promise<void> {
         win.webContents.send(IpcEvent.OrchestratorConfigChanged, event);
       }
     },
+    registry,
   );
   const orchestratorMcp = new OrchestratorMcpServer(orchestrator);
   orchestratorMcpRef.current = orchestratorMcp;

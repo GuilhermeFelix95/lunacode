@@ -10,59 +10,30 @@ import { luna } from '../../ipc/luna';
 const EMPTY_CONFIG: OrchestratorSessionConfig = { enabled: false, roles: [] };
 const EMPTY_TASKS: OrchestratorTaskRecord[] = [];
 
-export interface RolePreset {
-  id: string;
-  labelKey: string;
-  defaultCliId: string;
-  instructions: string;
-}
-
-export const ROLE_PRESETS: RolePreset[] = [
-  {
-    id: 'planner',
-    labelKey: 'orchestrator.presets.planner',
-    defaultCliId: 'antigravity',
-    instructions: 'Analyze the codebase and produce a concise, step-by-step implementation plan.',
-  },
-  {
-    id: 'executor',
-    labelKey: 'orchestrator.presets.executor',
-    defaultCliId: 'claude-code',
-    instructions: 'Implement the planned changes cleanly and verify with tests.',
-  },
-  {
-    id: 'reviewer',
-    labelKey: 'orchestrator.presets.reviewer',
-    defaultCliId: 'codex',
-    instructions: 'Review the changes for bugs, edge cases, and regressions, and fix any issues.',
-  },
-  {
-    id: 'frontend',
-    labelKey: 'orchestrator.presets.frontend',
-    defaultCliId: 'claude-code',
-    instructions: 'Handle UI components, styling, accessibility, and frontend state.',
-  },
-  {
-    id: 'backend',
-    labelKey: 'orchestrator.presets.backend',
-    defaultCliId: 'codex',
-    instructions: 'Handle main-process services, APIs, IPC contracts, and unit tests.',
-  },
-];
-
 interface OrchestratorStore {
   configBySession: Record<string, OrchestratorSessionConfig>;
   tasksBySession: Record<string, OrchestratorTaskRecord[]>;
   pendingPermissions: Record<string, PermissionRequest[]>;
   injectedSnapshot: Record<string, string>;
-  pendingDraftConfig: OrchestratorSessionConfig | null;
-  setPendingDraftConfig(config: OrchestratorSessionConfig | null): void;
   setConfig(sessionId: string, config: OrchestratorSessionConfig): Promise<void>;
   applyConfigEvent(sessionId: string, config: OrchestratorSessionConfig): void;
   upsertTask(task: OrchestratorTaskRecord): void;
   pushWorkerPermission(workerSessionId: string, request: PermissionRequest): void;
   clearWorkerPermission(workerSessionId: string, requestId: string): void;
   decorateOutgoing(sessionId: string, text: string): string;
+}
+
+export function buildOrchestratorInterviewPrompt(): string {
+  return [
+    '[Luna Orchestrator — Setup Interview]',
+    'The user wants to set up multi-agent Orchestrator mode for this session.',
+    '1. First call `list_available_agents` from `luna-orchestrator` to see which CLIs and models are installed.',
+    '2. Interview the user concisely in their language (one short round at a time, using your interactive question/selector tool if available, or clear numbered options so they can either pick or dismiss and type freely) to decide:',
+    '   - Which specialist roles they want (suggest Planner, Executor, Review/Bugfix, Frontend, Backend, or custom).',
+    '   - Which CLI and model should handle each role.',
+    '3. Once the user confirms (either via the selector or by typing their preferences), call `configure_roles` from `luna-orchestrator` with `enabled: true` and the chosen roles.',
+    '4. From then on, act as the Maestro: use `delegate_task` with focused briefs (`title`, `brief`, `files`, `acceptance`, and `worktree: true` only for parallel tasks) and synthesize the results.',
+  ].join('\n');
 }
 
 export function buildOrchestratorPreamble(roles: OrchestratorRole[]): string {
@@ -72,10 +43,10 @@ export function buildOrchestratorPreamble(roles: OrchestratorRole[]): string {
   );
   return [
     '[Luna Orchestrator Active]',
-    'You are the Maestro for this session. You have MCP tools `list_roles` and `delegate_task` from `luna-orchestrator`.',
+    'You are the Maestro for this session. You have MCP tools `list_available_agents`, `configure_roles`, `list_roles`, and `delegate_task` from `luna-orchestrator`.',
     'Configured specialist roles:',
     ...lines,
-    'Delegate planning, implementation, or review/bugfix subtasks to the matching role with a focused brief (`title`, `brief`, `files`, `acceptance`), and synthesize the returned results for the user.',
+    'Delegate planning, implementation, or review/bugfix subtasks to the matching role with a focused brief (`title`, `brief`, `files`, `acceptance`), and synthesize the returned results for the user. If the user asks to change roles/models, call `configure_roles`.',
   ].join('\n');
 }
 
@@ -84,9 +55,6 @@ export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
   tasksBySession: {},
   pendingPermissions: {},
   injectedSnapshot: {},
-  pendingDraftConfig: null,
-
-  setPendingDraftConfig: (config) => set({ pendingDraftConfig: config }),
 
   setConfig: async (sessionId, config) => {
     await luna.orchestrator.setConfig(sessionId, config);
@@ -123,6 +91,7 @@ export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
     }),
 
   decorateOutgoing: (sessionId, text) => {
+    if (text.startsWith('[Luna Orchestrator')) return text;
     const config = get().configBySession[sessionId] ?? EMPTY_CONFIG;
     if (!config.enabled || config.roles.length === 0) return text;
     const snapshot = JSON.stringify(config.roles);

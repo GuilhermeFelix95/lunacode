@@ -1,12 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { basename, dirname, join } from 'node:path';
 import type {
+  ModelInfo,
   OrchestratorConfigChangedEvent,
   OrchestratorSessionConfig,
   OrchestratorTaskRecord,
 } from '@luna/shared';
+import type { AdapterRegistry } from './adapter-registry.service';
 import type { GitService } from './git.service';
 import type { SessionManager } from './session-manager.service';
+
+export interface AvailableAgentInfo {
+  cliId: string;
+  displayName: string;
+  auth: string;
+  models: ModelInfo[];
+}
 
 export interface DelegateTaskInput {
   roleId: string;
@@ -34,7 +43,31 @@ export class OrchestratorService {
     private readonly onTaskChanged: (task: OrchestratorTaskRecord) => void = () => undefined,
     private readonly onConfigChanged: (event: OrchestratorConfigChangedEvent) => void = () =>
       undefined,
+    private readonly registry?: AdapterRegistry,
   ) {}
+
+  async listAvailableAgents(sessionId: string): Promise<AvailableAgentInfo[]> {
+    if (!this.registry) return [];
+    const cwd = this.sessions.getMeta(sessionId)?.cwd ?? process.cwd();
+    const clis = await this.registry.list();
+    const installed = clis.filter((c) => c.detection.status === 'installed');
+    return Promise.all(
+      installed.map(async (c) => {
+        let models: ModelInfo[] = [];
+        try {
+          models = await this.sessions.listModelsFor(c.id, cwd);
+        } catch {
+          models = [];
+        }
+        return {
+          cliId: c.id,
+          displayName: c.displayName,
+          auth: c.detection.auth,
+          models,
+        };
+      }),
+    );
+  }
 
   isWorker(sessionId: string): boolean {
     return this.workerIds.has(sessionId);

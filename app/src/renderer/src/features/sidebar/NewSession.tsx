@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Folder, FolderPlus, House, Workflow } from 'lucide-react';
+import { Folder, FolderPlus, House } from 'lucide-react';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { ChoiceDialog, type ChoiceOption } from '../../components/ChoiceDialog/ChoiceDialog';
 import { luna } from '../../ipc/luna';
 import { useLayoutStore } from '../layout/layout.store';
-import { OrchestratorSetupModal } from '../orchestrator/OrchestratorSetupModal';
-import { useOrchestratorStore } from '../orchestrator/orchestrator.store';
 import { useSessionStore } from '../session/session.store';
 import { useClis } from '../cli/use-clis';
 import styles from './NewSession.module.css';
@@ -19,15 +17,9 @@ export function NewSession() {
   const collapsed = useLayoutStore((s) => !s.sidebarOpen);
   const [folder, setFolder] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
-  const [configuringOrch, setConfiguringOrch] = useState(false);
-  const setPendingDraftConfig = useOrchestratorStore((s) => s.setPendingDraftConfig);
-  const close = useCallback(() => {
-    setFolder(null);
-    setConfiguringOrch(false);
-  }, []);
+  const close = useCallback(() => setFolder(null), []);
   const closeChoice = useCallback(() => setChoosing(false), []);
   const { data: clis } = useClis();
-  const hasInstalled = (clis ?? []).some((c) => c.detection.status === 'installed');
   const sourceOptions: ChoiceOption[] = [
     {
       id: 'pick',
@@ -44,41 +36,30 @@ export function NewSession() {
       onSelect: () => void (async () => setFolder(await luna.workspace.defaultFolder()))(),
     },
   ];
-  const agentOptions: ChoiceOption[] = [
-    {
-      id: 'orchestrator',
-      icon: <Workflow size={20} strokeWidth={1.75} aria-hidden="true" />,
-      label: t('orchestrator.title'),
-      description: t('orchestrator.newSessionHint'),
-      badge: { text: t('orchestrator.badge'), tone: 'ok' },
-      disabled: !hasInstalled,
-      onSelect: () => setConfiguringOrch(true),
-    },
-    ...(clis ?? []).map((cli): ChoiceOption => {
-      const { detection } = cli;
-      const installed = detection.status === 'installed';
-      return {
-        id: cli.id,
-        icon: <AgentIcon cliId={cli.id} size={22} />,
-        label: cli.displayName,
-        description: installed
-          ? detection.version
-            ? `v${detection.version}`
-            : undefined
-          : t('cli.notInstalled'),
-        badge: installed
-          ? {
-              text: t(`cli.auth.${detection.auth}`),
-              tone: detection.auth === 'logged-in' ? 'ok' : 'warn',
-            }
-          : { text: t('cli.unavailable'), tone: 'warn' },
-        disabled: !installed,
-        onSelect: () => {
-          if (folder) void start(cli.id, folder);
-        },
-      };
-    }),
-  ];
+  const agentOptions: ChoiceOption[] = (clis ?? []).map((cli) => {
+    const { detection } = cli;
+    const installed = detection.status === 'installed';
+    return {
+      id: cli.id,
+      icon: <AgentIcon cliId={cli.id} size={22} />,
+      label: cli.displayName,
+      description: installed
+        ? detection.version
+          ? `v${detection.version}`
+          : undefined
+        : t('cli.notInstalled'),
+      badge: installed
+        ? {
+            text: t(`cli.auth.${detection.auth}`),
+            tone: detection.auth === 'logged-in' ? 'ok' : 'warn',
+          }
+        : { text: t('cli.unavailable'), tone: 'warn' },
+      disabled: !installed,
+      onSelect: () => {
+        if (folder) void start(cli.id, folder);
+      },
+    };
+  });
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
@@ -112,28 +93,13 @@ export function NewSession() {
           onClose={closeChoice}
         />
       )}
-      {folder && !configuringOrch && (
+      {folder && (
         <ChoiceDialog
           title={t('cli.chooseAgent')}
           subtitle={t('cli.chooseAgentFor', {
             folder: folder.split(/[\\/]/).filter(Boolean).pop(),
           })}
           options={agentOptions}
-          onClose={close}
-        />
-      )}
-      {folder && configuringOrch && (
-        <OrchestratorSetupModal
-          cwd={folder}
-          showMaestroPicker
-          initialConfig={{ enabled: true, roles: [] }}
-          onConfirm={(config, maestroCliId) => {
-            if (maestroCliId) {
-              setPendingDraftConfig(config);
-              void start(maestroCliId, folder);
-            }
-            close();
-          }}
           onClose={close}
         />
       )}

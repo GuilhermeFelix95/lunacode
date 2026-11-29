@@ -229,11 +229,6 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
         queue: [],
       };
       set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
-      const pendingOrch = useOrchestratorStore.getState().pendingDraftConfig;
-      if (pendingOrch) {
-        useOrchestratorStore.getState().setPendingDraftConfig(null);
-        void useOrchestratorStore.getState().setConfig(localId, pendingOrch);
-      }
     },
 
     select(localId) {
