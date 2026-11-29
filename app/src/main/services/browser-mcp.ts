@@ -61,6 +61,22 @@ export const TOOLS: Tool[] = [
     run: (c, a) => c.type(arg(a, 'ref'), arg(a, 'text'), a['submit'] === true),
   },
   {
+    name: 'browser_wait',
+    description:
+      'Wait until text appears (text) or disappears (textGone), or just wait some seconds (max 30), then read the page like browser_snapshot. Use it after actions that load content asynchronously.',
+    inputSchema: object({
+      text: text('Text to wait for'),
+      textGone: text('Text to wait to disappear'),
+      seconds: { type: 'number', description: 'Longest wait, default 10 with text, 1 without' },
+    }),
+    run: (c, a) =>
+      c.wait({
+        ...(typeof a['text'] === 'string' && { text: a['text'] }),
+        ...(typeof a['textGone'] === 'string' && { textGone: a['textGone'] }),
+        ...(typeof a['seconds'] === 'number' && { seconds: a['seconds'] }),
+      }),
+  },
+  {
     name: 'browser_tabs',
     description: 'List the tabs of the browser panel. The active one is marked with *.',
     inputSchema: noArgs,

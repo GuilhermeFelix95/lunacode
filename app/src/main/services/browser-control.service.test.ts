@@ -170,6 +170,38 @@ describe('BrowserControl', () => {
   });
 });
 
+describe('BrowserControl wait', () => {
+  /** A page whose text becomes "Done" after `after` reads. */
+  function slowPage(after: number) {
+    const base = fakePage();
+    let reads = 0;
+    const cdp = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+      if (method === 'Runtime.evaluate') {
+        reads += 1;
+        return { result: { value: reads > after ? 'Done' : 'Loading...' } };
+      }
+      return base.page.cdp(method, params);
+    });
+    return { ...base.page, cdp };
+  }
+
+  it('waits for text to appear and then reads the page', async () => {
+    const control = new BrowserControl(slowPage(3), noWait);
+    const out = await control.wait({ text: 'Done' });
+    expect(JSON.stringify(out)).toContain('Page:');
+  });
+
+  it('waits for text to disappear', async () => {
+    const control = new BrowserControl(slowPage(2), noWait);
+    await expect(control.wait({ textGone: 'Loading...' })).resolves.toBeDefined();
+  });
+
+  it('times out when the text never shows up', async () => {
+    const control = new BrowserControl(slowPage(1000), noWait);
+    await expect(control.wait({ text: 'Done', seconds: 1 })).rejects.toThrow(/Timed out/);
+  });
+});
+
 describe('BrowserControl tabs', () => {
   it('lists, opens and switches tabs, then acts on the new page', async () => {
     const first = fakePage();
