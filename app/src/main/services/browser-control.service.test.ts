@@ -78,16 +78,43 @@ describe('buildSnapshot', () => {
 });
 
 describe('BrowserControl', () => {
-  it('clicks the element behind a ref from the last snapshot', async () => {
-    const { page, cdp } = fakePage();
+  /** A page where the element sits at (50, 60) and the mouse either lands or is ignored. */
+  function clickPage(landed: boolean) {
+    const calls: string[] = [];
+    const base = fakePage();
+    const cdp = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+      calls.push(
+        method === 'Input.dispatchMouseEvent' ? `mouse:${String(params?.['type'])}` : method,
+      );
+      if (method === 'Runtime.callFunctionOn') {
+        const fn = String(params?.['functionDeclaration']);
+        if (fn.includes('getBoundingClientRect')) return { result: { value: { x: 50, y: 60 } } };
+        if (fn.includes('__lunaHit === true')) return { result: { value: landed } };
+        calls.push('dom-click');
+        return { result: {} };
+      }
+      return base.page.cdp(method, params);
+    });
+    return { page: { ...base.page, cdp }, calls };
+  }
+
+  it('clicks the element behind a ref with a real mouse click', async () => {
+    const { page, calls } = clickPage(true);
     const control = new BrowserControl(page, noWait);
     await control.snapshot();
     await control.click('@e1');
-    expect(cdp).toHaveBeenCalledWith('DOM.resolveNode', { backendNodeId: 41 });
-    expect(cdp).toHaveBeenCalledWith(
-      'Runtime.callFunctionOn',
-      expect.objectContaining({ objectId: 'obj-1' }),
+    expect(calls).toEqual(
+      expect.arrayContaining(['mouse:mouseMoved', 'mouse:mousePressed', 'mouse:mouseReleased']),
     );
+    expect(calls).not.toContain('dom-click');
+  });
+
+  it('falls back to a DOM click when the mouse did not land', async () => {
+    const { page, calls } = clickPage(false);
+    const control = new BrowserControl(page, noWait);
+    await control.snapshot();
+    await control.click('@e1');
+    expect(calls).toContain('dom-click');
   });
 
   it('refuses refs before a snapshot, unknown refs and refs from an older page', async () => {

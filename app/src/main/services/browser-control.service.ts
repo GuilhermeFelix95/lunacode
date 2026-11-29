@@ -23,6 +23,34 @@ interface Remembered {
 
 const LOAD_TIMEOUT_MS = 15_000;
 const POLL_MS = 100;
+const MOUSE_TIMEOUT_MS = 1_000;
+
+/** Scrolls the element into view, listens for a click on it and returns where its centre is. */
+const ARM_AND_LOCATE = `function () {
+  this.scrollIntoView({ block: 'center', inline: 'center' });
+  this.__lunaHit = false;
+  this.addEventListener('click', () => { this.__lunaHit = true; }, { once: true, capture: true });
+  const r = this.getBoundingClientRect();
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+}`;
+const DISARM_AND_CHECK = `function () { const hit = this.__lunaHit === true; delete this.__lunaHit; return hit; }`;
+const DOM_CLICK = `function () { this.click(); }`;
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('timeout')), ms);
+    work.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e: unknown) => {
+        clearTimeout(timer);
+        reject(e instanceof Error ? e : new Error(String(e)));
+      },
+    );
+  });
+}
 
 const obj = (v: unknown): Record<string, unknown> =>
   typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : {};
@@ -67,11 +95,41 @@ export class BrowserControl {
     const node = obj(await this.page.cdp('DOM.resolveNode', { backendNodeId }));
     const objectId = obj(node['object'])['objectId'];
     if (typeof objectId !== 'string') throw new Error('That element is gone. Take a new snapshot.');
-    // A DOM click works even while the panel is closed, where mouse input would be ignored.
-    await this.page.cdp('Runtime.callFunctionOn', {
-      objectId,
-      functionDeclaration: `function () { this.scrollIntoView({ block: 'center', inline: 'center' }); this.click(); }`,
-    });
+    const call = async (functionDeclaration: string): Promise<unknown> =>
+      obj(
+        obj(
+          await this.page.cdp('Runtime.callFunctionOn', {
+            objectId,
+            functionDeclaration,
+            returnByValue: true,
+          }),
+        )['result'],
+      )['value'];
+
+    // A real mouse click (trusted event), like a person would make. It only reaches the page
+    // while the panel is open, so it is checked and a DOM click stands in when it did not land.
+    const at = obj(await call(ARM_AND_LOCATE));
+    const { x, y } = at;
+    if (typeof x === 'number' && typeof y === 'number' && x >= 0 && y >= 0) {
+      try {
+        for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased'] as const)
+          await withTimeout(
+            this.page.cdp('Input.dispatchMouseEvent', {
+              type,
+              x,
+              y,
+              button: type === 'mouseMoved' ? 'none' : 'left',
+              buttons: type === 'mousePressed' ? 1 : 0,
+              clickCount: type === 'mouseMoved' ? 0 : 1,
+            }),
+            MOUSE_TIMEOUT_MS,
+          );
+      } catch {
+        // Falls through to the DOM click below.
+      }
+    }
+    const landed = (await call(DISARM_AND_CHECK)) === true;
+    if (!landed) await call(DOM_CLICK);
     return [{ type: 'text', text: `Clicked ${ref}.` }];
   }
 
