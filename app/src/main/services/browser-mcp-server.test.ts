@@ -65,12 +65,24 @@ describe('BrowserMcpServer', () => {
     expect(res.status).toBe(401);
   });
 
-  it('offers nothing and refuses calls while switched off', async () => {
+  it('keeps offering the endpoint but fails tool calls while switched off', async () => {
     const { url, headers } = await started();
     server?.setEnabled(false);
-    expect(server?.configFor('/proj')).toEqual([]);
-    const res = await fetch(url, { method: 'POST', headers, body: call(1, 'tools/list') });
-    expect(res.status).toBe(403);
+    expect(server?.configFor('/proj')).toHaveLength(1);
+    const body = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: { name: 'browser_snapshot', arguments: {} },
+    });
+    const res = await fetch(url, { method: 'POST', headers, body });
+    expect(res.status).toBe(200);
+    const reply = (await res.json()) as { result: { isError: boolean } };
+    expect(reply.result.isError).toBe(true);
+    server?.setEnabled(true);
+    const again = await fetch(url, { method: 'POST', headers, body });
+    const ok = (await again.json()) as { result: { isError?: boolean } };
+    expect(ok.result.isError).not.toBe(true);
   });
 
   it('answers 202 to notifications and 405 to GET', async () => {

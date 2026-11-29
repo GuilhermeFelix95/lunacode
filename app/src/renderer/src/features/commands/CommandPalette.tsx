@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Kbd } from '../../components/Kbd/Kbd';
+import { useOverlay } from '../../components/overlay/overlay';
 import { luna } from '../../ipc/luna';
 import { usePluginContributions } from '../plugins/use-plugin-contributions';
 import { useCommandPaletteStore } from './command-palette.store';
@@ -27,6 +28,7 @@ export function CommandPalette() {
 
 function PaletteDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
+  useOverlay();
   const { data } = usePluginContributions();
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);

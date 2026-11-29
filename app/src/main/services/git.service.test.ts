@@ -59,7 +59,7 @@ describe('GitService (real git)', () => {
   let dir: string;
   const git = new GitService();
   const sh = (...args: string[]): string =>
-    execFileSync('git', args, { cwd: dir, encoding: 'utf8' });
+    execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), 'luna-git-'));

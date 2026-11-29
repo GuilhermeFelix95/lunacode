@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PluginPanel } from '@luna/shared';
 import { useTranslation } from 'react-i18next';
+import { FileDiff, FolderTree, GitBranch, Globe, Terminal, type LucideIcon } from 'lucide-react';
 import { ChangesPanel } from '../git/ChangesPanel';
 import { GitPanel } from '../git/GitPanel';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
@@ -19,6 +20,13 @@ import styles from './SidePanel.module.css';
 
 type Builtin = 'files' | 'changes' | 'git' | 'terminal' | 'browser';
 const TABS: Builtin[] = ['files', 'changes', 'git', 'terminal', 'browser'];
+const ICONS: Record<Builtin, LucideIcon> = {
+  files: FolderTree,
+  changes: FileDiff,
+  git: GitBranch,
+  terminal: Terminal,
+  browser: Globe,
+};
 const panelKey = (p: PluginPanel): string => `plugin:${p.pluginId}:${p.id}`;
 
 /** Right panel of the active session: files, changes and git (branches, worktrees). */
@@ -55,17 +63,22 @@ export function SidePanel() {
       </div>
       <aside className={styles.root} aria-label={t('explorer.panel')}>
         <div className={styles.seg} role="tablist" aria-label={t('explorer.panel')}>
-          {TABS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              onClick={() => setTab(id)}
-            >
-              {t(`explorer.${id}`)}
-            </button>
-          ))}
+          {TABS.map((id) => {
+            const Icon = ICONS[id];
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                aria-label={t(`explorer.${id}`)}
+                title={t(`explorer.${id}`)}
+                onClick={() => setTab(id)}
+              >
+                <Icon size={15} aria-hidden="true" />
+              </button>
+            );
+          })}
           {panels.map((p) => (
             <button
               key={panelKey(p)}

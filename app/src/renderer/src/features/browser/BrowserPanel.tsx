@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BrowserState } from '@luna/shared';
 import { ArrowLeft, ArrowRight, Bot, RotateCw } from 'lucide-react';
+import { useOverlayOpen } from '../../components/overlay/overlay';
 import { luna } from '../../ipc/luna';
 import styles from './BrowserPanel.module.css';
 
@@ -27,6 +28,9 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
   const [editing, setEditing] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [agents, setAgents] = useState(true);
+  const covered = useOverlayOpen();
+  const coveredRef = useRef(covered);
+  const syncRef = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     void luna.browser.getAgentControl().then(setAgents);
@@ -42,6 +46,8 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
     const el = viewport.current;
     if (!el) return;
     const bounds = () => {
+      // The native page paints over the interface: step aside while a menu or dialog is open.
+      if (coveredRef.current) return { x: -4000, y: 0, width: 1000, height: 700 };
       const { x, y, width, height } = el.getBoundingClientRect();
       return { x, y, width, height };
     };
@@ -50,6 +56,7 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
     });
     void luna.browser.show(cwd, bounds()).then(setState);
     const sync = () => void luna.browser.setBounds(cwd, bounds());
+    syncRef.current = sync;
     const observer = new ResizeObserver(sync);
     observer.observe(el);
     window.addEventListener('resize', sync);
@@ -60,6 +67,11 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
       void luna.browser.hide(cwd);
     };
   }, [cwd]);
+
+  useEffect(() => {
+    coveredRef.current = covered;
+    syncRef.current();
+  }, [covered]);
 
   useEffect(() => {
     if (!editing) setDraft(state.url);

@@ -40,6 +40,9 @@
   color: var(--color-text-muted);
   font: 400 12.5px/18px var(--font-sans);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .seg button[aria-selected='true'] {
   background: var(--color-surface);
