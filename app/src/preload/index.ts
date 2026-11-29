@@ -14,6 +14,7 @@ const api: LunaApi = {
     write: (id, data) => ipcRenderer.invoke(IpcChannel.TerminalWrite, { id, data }),
     resize: (id, cols, rows) => ipcRenderer.invoke(IpcChannel.TerminalResize, { id, cols, rows }),
     kill: (id) => ipcRenderer.invoke(IpcChannel.TerminalKill, { id }),
+    busy: (id) => ipcRenderer.invoke(IpcChannel.TerminalBusy, { id }),
     onData: (listener) => {
       const wrapped = (_event: unknown, e: Parameters<typeof listener>[0]): void => listener(e);
       ipcRenderer.on(IpcEvent.TerminalData, wrapped);

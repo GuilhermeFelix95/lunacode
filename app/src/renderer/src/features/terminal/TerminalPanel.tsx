@@ -14,8 +14,10 @@ export function TerminalPanel({ cwd }: { cwd: string }) {
   const shells = useTerminalStore((s) => s.shells);
   const shellId = useTerminalStore((s) => s.shellId);
   const error = useTerminalStore((s) => s.error);
+  const pendingClose = useTerminalStore((s) => s.pendingClose);
   const focusRequest = useTerminalStore((s) => s.focusRequest);
-  const { create, ensure, close, setActive, setShell, loadShells } = useTerminalStore.getState();
+  const { create, ensure, close, requestClose, cancelClose, setActive, setShell, loadShells } =
+    useTerminalStore.getState();
   const tabs = allTabs.filter((tab) => tab.cwd === cwd);
   const active = tabs.find((tab) => tab.id === activeId);
   const body = useRef<HTMLDivElement>(null);
@@ -62,7 +64,7 @@ export function TerminalPanel({ cwd }: { cwd: string }) {
                 type="button"
                 className={styles.iconButton}
                 aria-label={t('terminal.close', { name: tab.title })}
-                onClick={() => close(tab.id)}
+                onClick={() => void requestClose(tab.id)}
               >
                 <X size={12} aria-hidden="true" />
               </button>
@@ -116,6 +118,22 @@ export function TerminalPanel({ cwd }: { cwd: string }) {
         <p className={styles.notice} role="alert">
           {t('terminal.error')}
         </p>
+      )}
+      {pendingClose && tabs.some((tab) => tab.id === pendingClose) && (
+        <div className={styles.confirm} role="alertdialog" aria-label={t('terminal.confirmClose')}>
+          <span>{t('terminal.confirmClose')}</span>
+          <button type="button" className={styles.confirmButton} onClick={cancelClose}>
+            {t('terminal.keepOpen')}
+          </button>
+          <button
+            type="button"
+            className={styles.confirmButton}
+            data-danger="true"
+            onClick={() => close(pendingClose)}
+          >
+            {t('terminal.closeAnyway')}
+          </button>
+        </div>
       )}
       {active?.exitCode != null && (
         <p className={styles.notice} role="status">
