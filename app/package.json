@@ -1,6 +1,6 @@
 {
   "name": "@luna/app",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "license": "Apache-2.0",
   "main": "./out/main/index.js",
@@ -22,6 +22,10 @@
       "out/**/*",
       "resources/**/*"
     ],
+    "asarUnpack": [
+      "**/node_modules/node-pty/**"
+    ],
+    "npmRebuild": false,
     "publish": [
       {
         "provider": "github",

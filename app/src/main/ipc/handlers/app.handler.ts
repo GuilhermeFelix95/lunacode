@@ -1,4 +1,5 @@
-import { BrowserWindow } from 'electron';
+import { join } from 'node:path';
+import { BrowserWindow, Notification } from 'electron';
 import { IpcChannel } from '@luna/shared';
 import type { AppInfoService } from '../../services/app-info.service';
 import type { TrustedOrigins } from '../../security/trusted-origins';
@@ -14,5 +15,25 @@ export function registerAppHandlers(
     if (process.platform === 'darwin') return;
     for (const win of BrowserWindow.getAllWindows())
       win.setTitleBarOverlay({ color, symbolColor, height: TITLE_BAR_HEIGHT });
+  });
+  handle(IpcChannel.AppNotify, trusted, ({ title, body }) => {
+    const [win] = BrowserWindow.getAllWindows();
+    if (win && !win.isFocused()) {
+      win.flashFrame(true);
+    }
+    if (!Notification.isSupported()) return;
+    const isDev = services.appInfo.getInfo().isDev;
+    const icon = join(
+      __dirname,
+      isDev ? '../../resources/icon-dev.png' : '../../resources/icon.png',
+    );
+    const toast = new Notification({ title, body, silent: true, icon });
+    toast.on('click', () => {
+      const [target] = BrowserWindow.getAllWindows();
+      if (!target) return;
+      if (target.isMinimized()) target.restore();
+      target.focus();
+    });
+    toast.show();
   });
 }
