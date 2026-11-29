@@ -1,6 +1,6 @@
 {
   "name": "@luna/app",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Luna — Agentic Development Environment for orchestrating coding CLIs",
   "author": "Guilherme Felix <guilhermefelix@users.noreply.github.com>",
@@ -94,6 +94,10 @@
       "icon": "resources/icon-512.png",
       "category": "Development",
       "maintainer": "Guilherme Felix <guilhermefelix@users.noreply.github.com>"
+    },
+    "deb": {
+      "packageName": "luna",
+      "artifactName": "Luna-${version}-${arch}.${ext}"
     }
   },
   "devDependencies": {
