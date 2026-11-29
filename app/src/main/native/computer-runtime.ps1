@@ -34,6 +34,7 @@ public static class LunaRt
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
     [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr h, uint f);
@@ -99,6 +100,7 @@ public static class LunaRt
             case "state": return State(a, guard);
             case "screenshot": return Screenshot(a, guard);
             case "click": return Click(a, guard);
+            case "move": return Move(a, guard);
             case "type": return TypeText(a, guard);
             case "key": return Key(a, guard);
             case "scroll": return Scroll(a, guard);
@@ -458,10 +460,32 @@ public static class LunaRt
         Focus(h);
         uint down, up; ButtonFlags(Has(a, "button") ? Str(a, "button") : "left", out down, out up);
         int count = Math.Max(1, Math.Min(3, Int(a, "count", 1)));
-        SetCursorPos(x, y);
+        Glide(x, y);
         Thread.Sleep(40);
         for (int i = 0; i < count; i++) { Send(MouseEv(down, 0)); Send(MouseEv(up, 0)); Thread.Sleep(30); }
-        return Ok();
+        return At(x, y);
+    }
+
+    static object Move(Dictionary<string, object> a, string guard)
+    {
+        int x, y; IntPtr h;
+        ResolvePoint(a, out x, out y, out h);
+        h = GuardPoint(x, y, h, guard);
+        Focus(h);
+        Glide(x, y);
+        return At(x, y);
+    }
+
+    // Moves the cursor in small steps so the movement can be followed, instead of jumping.
+    static void Glide(int x, int y)
+    {
+        POINT from;
+        if (!GetCursorPos(out from)) { SetCursorPos(x, y); return; }
+        for (int i = 1; i <= 10; i++)
+        {
+            SetCursorPos(from.X + (x - from.X) * i / 10, from.Y + (y - from.Y) * i / 10);
+            Thread.Sleep(12);
+        }
     }
 
     static object Drag(Dictionary<string, object> a, string guard)
@@ -480,7 +504,9 @@ public static class LunaRt
         for (int i = 1; i <= 12; i++) { SetCursorPos(x1 + (x2 - x1) * i / 12, y1 + (y2 - y1) * i / 12); Thread.Sleep(15); }
         Thread.Sleep(60);
         Send(MouseEv(0x4, 0));
-        return Ok();
+        Dictionary<string, object> end = (Dictionary<string, object>)At(x2, y2);
+        end["fromX"] = x1; end["fromY"] = y1;
+        return end;
     }
 
     static object Scroll(Dictionary<string, object> a, string guard)
@@ -492,7 +518,7 @@ public static class LunaRt
         int dy = Int(a, "dy", 0), dx = Int(a, "dx", 0);
         if (dy != 0) Send(MouseEv(0x800, unchecked((uint)(dy * -120))));
         if (dx != 0) Send(MouseEv(0x1000, unchecked((uint)(dx * 120))));
-        return Ok();
+        return At(x, y);
     }
 
     static object TypeText(Dictionary<string, object> a, string guard)
@@ -606,6 +632,7 @@ public static class LunaRt
         throw new Exception("Started " + found + " but no new window appeared yet. Call computer_list_windows in a moment.");
     }
 
+    static object At(int x, int y) { Dictionary<string, object> r = new Dictionary<string, object>(); r["done"] = true; r["x"] = x; r["y"] = y; return r; }
     static object Ok() { Dictionary<string, object> r = new Dictionary<string, object>(); r["done"] = true; return r; }
 }
 '@
