@@ -4,6 +4,7 @@ import type {
   OrchestratorSessionConfig,
   OrchestratorTaskRecord,
 } from '../orchestrator';
+import type { UpdateState } from '../updater';
 import type { IpcChannel } from './channels';
 import type {
   AppInfo,
@@ -209,6 +210,11 @@ export interface IpcContract {
     request: { root: string; path: string };
     response: string | null;
   };
+  [IpcChannel.UpdaterGetState]: { request: void; response: UpdateState };
+  [IpcChannel.UpdaterCheck]: { request: void; response: UpdateState };
+  [IpcChannel.UpdaterDownload]: { request: void; response: void };
+  [IpcChannel.UpdaterInstall]: { request: void; response: void };
+  [IpcChannel.UpdaterOpenRelease]: { request: void; response: void };
 }
 
 /** CSS colors for the window controls drawn over Luna's top bar. */
@@ -348,5 +354,13 @@ export interface LunaApi {
   };
   preview: {
     url(root: string, path: string): Promise<string | null>;
+  };
+  updater: {
+    getState(): Promise<UpdateState>;
+    check(): Promise<UpdateState>;
+    download(): Promise<void>;
+    install(): Promise<void>;
+    openRelease(): Promise<void>;
+    onChanged(listener: (state: UpdateState) => void): () => void;
   };
 }

@@ -12,6 +12,7 @@ import type { PreviewServer } from '../services/preview-server';
 import type { PluginRuntime } from '../services/plugin-runtime.service';
 import type { PluginService } from '../services/plugin.service';
 import type { TerminalService } from '../services/terminal.service';
+import type { UpdaterService } from '../services/updater.service';
 import type { SessionManager } from '../services/session-manager.service';
 import type { WorkspaceService } from '../services/workspace.service';
 import type { TrustedOrigins } from '../security/trusted-origins';
@@ -30,6 +31,7 @@ import { registerVisualsHandlers } from './handlers/visuals.handler';
 import type { VisualsMcpServer } from '../services/visuals-mcp-server';
 import type { VisualsService } from '../services/visuals.service';
 import { registerTerminalHandlers } from './handlers/terminal.handler';
+import { registerUpdaterHandlers } from './handlers/updater.handler';
 import { registerWorkspaceHandlers } from './handlers/workspace.handler';
 import { registerConversationLayoutHandlers } from './handlers/conversation-layout.handler';
 
@@ -49,6 +51,7 @@ export interface IpcServices {
   registry: AdapterRegistry;
   sessions: SessionManager;
   terminal: TerminalService;
+  updater: UpdaterService;
   visuals: VisualsService;
   visualsServer: VisualsMcpServer;
   workspace: WorkspaceService;
@@ -68,6 +71,7 @@ export function registerIpcHandlers(services: IpcServices, trusted: TrustedOrigi
   registerPluginsHandlers(services, trusted);
   registerSessionHandlers(services, trusted);
   registerTerminalHandlers(services, trusted);
+  registerUpdaterHandlers(services, trusted);
   registerVisualsHandlers(services, trusted);
   registerWorkspaceHandlers(services, trusted);
   registerConversationLayoutHandlers(services, trusted);
