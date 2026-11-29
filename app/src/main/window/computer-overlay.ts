@@ -9,12 +9,17 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 .frame{position:fixed;inset:0;border:4px solid #7c5cff;box-sizing:border-box;
  box-shadow:inset 0 0 28px 6px rgba(124,92,255,.55);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-.ptr{position:fixed;left:0;top:0;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;
+.ptr{position:fixed;left:0;top:0;opacity:0;z-index:2;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;
  filter:drop-shadow(0 3px 5px rgba(0,0,0,.45))}
 .ptr svg{display:block;transform-origin:7px 5px;transition:transform .12s}
 .ptr.down svg{transform:scale(.82)}
 .ptr b{position:absolute;left:44px;top:52px;font:600 13px system-ui,sans-serif;color:#fff;background:#7c5cff;
  padding:2px 8px;border-radius:9px;white-space:nowrap}
+.halo{position:fixed;left:0;top:0;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;opacity:0;pointer-events:none;
+ transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;border:3px solid #a48bff;
+ background:radial-gradient(circle,rgba(124,92,255,.38) 0,rgba(124,92,255,.14) 60%,rgba(124,92,255,0) 72%);
+ box-shadow:0 0 18px 4px rgba(124,92,255,.7);animation:halo 1.2s ease-in-out infinite}
+@keyframes halo{0%,100%{box-shadow:0 0 14px 2px rgba(124,92,255,.55)}50%{box-shadow:0 0 26px 8px rgba(164,139,255,.9)}}
 .ring{position:fixed;left:0;top:0;width:56px;height:56px;margin:-28px 0 0 -28px;border:2px solid #b9a6ff;border-radius:50%;
  opacity:0;pointer-events:none}
 .ring.go{animation:ring .5s ease-out}
@@ -22,10 +27,12 @@ html,body{margin:0;height:100%;background:transparent;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.frame{animation:none}.ptr{transition:opacity .2s}.ring.go{animation:none}}
 </style><div class="frame"></div>
 <div class="ring" id="ring"></div>
+<div class="halo" id="halo"></div>
 <div class="ptr" id="ptr"><svg width="62" height="72" viewBox="0 0 26 30"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a48bff"/><stop offset="1" stop-color="#5b3df5"/></linearGradient></defs><path d="M3 2 L3 23 L8.6 18.2 L12.4 27 L16.2 25.3 L12.4 16.8 L19.8 16.6 Z" fill="url(#g)" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg><b>Luna</b></div>
 <script>
 const ptr=document.getElementById("ptr"),ring=document.getElementById("ring");
-const put=(x,y)=>{ptr.style.opacity=1;ptr.style.transform="translate("+(x-7)+"px,"+(y-5)+"px)"};
+const halo=document.getElementById("halo");
+const put=(x,y)=>{halo.style.opacity=1;halo.style.transform="translate("+x+"px,"+y+"px)";ptr.style.opacity=1;ptr.style.transform="translate("+(x-7)+"px,"+(y-5)+"px)"};
 window.__pointer=(x,y,kind,fx,fy)=>{
   if(kind==="drag"&&fx!==null){put(fx,fy);ptr.classList.add("down");setTimeout(()=>put(x,y),320);setTimeout(()=>ptr.classList.remove("down"),700);return}
   put(x,y);
@@ -118,11 +125,17 @@ export function createComputerOverlay(onStop: () => void): {
     const to = dip(event.x, event.y);
     const from = event.fromX === undefined ? null : dip(event.fromX, event.fromY ?? 0);
     const args = [to.x, to.y, event.kind, from?.x ?? null, from?.y ?? null];
-    void border.webContents
-      .executeJavaScript(
-        `window.__pointer&&window.__pointer(${args.map((a) => JSON.stringify(a)).join(',')})`,
-      )
-      .catch(() => undefined);
+    const contents = border.webContents;
+    const run = (): void => {
+      void contents
+        .executeJavaScript(
+          `window.__pointer&&window.__pointer(${args.map((a) => JSON.stringify(a)).join(',')})`,
+        )
+        .catch(() => undefined);
+    };
+    // The first action can arrive while the overlay page is still loading.
+    if (contents.isLoading()) contents.once('did-finish-load', run);
+    else run();
   };
 
   return { show, hide, pointer };
