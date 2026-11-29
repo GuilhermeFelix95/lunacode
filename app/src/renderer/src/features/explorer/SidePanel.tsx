@@ -60,8 +60,14 @@ export function SidePanel() {
     if (focusRequest) setTab('terminal');
   }, [focusRequest]);
   const openPanel = useLayoutStore((s) => s.openPanel);
+  const pendingBrowserUrl = useLayoutStore((s) => s.pendingBrowserUrl);
   const [shown, setShown] = useState<string | null>(null);
   const [browserUrl, setBrowserUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!pendingBrowserUrl) return;
+    setBrowserUrl(pendingBrowserUrl.url);
+    setTab('browser');
+  }, [pendingBrowserUrl]);
   const sessionId = session?.localId;
   // A page an agent just showed opens its tab, even when the panel was closed.
   useEffect(

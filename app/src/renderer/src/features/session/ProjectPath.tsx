@@ -15,7 +15,8 @@ export function ProjectPath({
   localId: string;
   cwd: string;
 }) {
-  const path = toProjectPath(cwd, text);
+  const isHttpUrl = /^https?:\/\/\S+$/i.test(text.trim());
+  const path = isHttpUrl ? null : toProjectPath(cwd, text);
   const kind = useQuery({
     queryKey: ['path-kind', cwd, path],
     queryFn: async () => {
@@ -26,6 +27,19 @@ export function ProjectPath({
     staleTime: 10_000,
   });
   const open = useWorkspaceStore((s) => s.open);
+  if (isHttpUrl) {
+    const url = text.trim();
+    return (
+      <button
+        type="button"
+        className={styles.path}
+        title={url}
+        onClick={() => useLayoutStore.getState().openBrowserUrl(url)}
+      >
+        <code>{text}</code>
+      </button>
+    );
+  }
   if (!path || !kind.data) return <code>{text}</code>;
   return (
     <button
