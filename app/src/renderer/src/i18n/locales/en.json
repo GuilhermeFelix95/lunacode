@@ -582,5 +582,19 @@
     "copy": "Copy HTML",
     "copied": "Copied",
     "remove": "Delete"
+  },
+  "updater": {
+    "badge": "Update available",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "available": "Version v{{version}} is available.",
+    "downloading": "Downloading update… {{percent}}%",
+    "downloaded": "Version v{{version}} is ready to install.",
+    "upToDate": "You are on the latest version.",
+    "error": "Could not check for updates: {{message}}",
+    "download": "Download update",
+    "install": "Restart & install",
+    "openRelease": "Open release",
+    "notes": "Release notes"
   }
 }
