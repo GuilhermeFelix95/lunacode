@@ -1,0 +1,19 @@
+{
+  "name": "@luna/adapter-antigravity",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@luna/adapter-core": "workspace:*",
+    "@luna/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11"
+  }
+}
