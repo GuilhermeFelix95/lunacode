@@ -6,11 +6,12 @@ Luna ships a built-in plugin that lets the agent in a session see and control ap
 
 - Luna runs a local MCP server named `luna-app-computer` (loopback only, random token per run, rejects requests that carry an `Origin` header) and hands it to each session.
 - A PowerShell/.NET runtime started on demand reads windows through UI Automation and sends input with `SendInput`. Luna adds no native addon and makes no network calls.
-- Tools: `computer_list_apps`, `computer_open_app`, `computer_close_window`, `computer_list_windows`, `computer_get_state`, `computer_screenshot`, `computer_click`, `computer_type`, `computer_key`, `computer_scroll`, `computer_drag`. `computer_open_app` launches an installed app by its Start menu name (for example "Calculator") and returns its window, so the agent never has to type into the Start menu. Windows Store apps are listed under their real name, not `ApplicationFrameHost`. Element numbers are valid only until the next `computer_get_state` of the same window.
+- Tools: `computer_list_apps`, `computer_open_app`, `computer_close_window`, `computer_list_windows`, `computer_get_state`, `computer_screenshot`, `computer_move`, `computer_click`, `computer_type`, `computer_key`, `computer_scroll`, `computer_drag`. `computer_open_app` launches an installed app by its Start menu name (for example "Calculator") and returns its window, so the agent never has to type into the Start menu. Windows Store apps are listed under their real name, not `ApplicationFrameHost`. Element numbers are valid only until the next `computer_get_state` of the same window.
 
 ## What you see and control
 
 - While an agent controls the computer, a purple animated border and a **Stop** button appear on the main screen. Press **Ctrl+Alt+Esc** to stop from the keyboard.
+- Luna draws its own animated cursor (a purple pointer labelled Luna, with a ripple on clicks) that glides to each target. The real Windows cursor moves with it, because it is the one that clicks.
 - After a stop the agent is refused until you send a new message.
 - Settings > Plugins: turn the plugin off (it is built in, so it is never uninstalled) and pick a safety level.
 

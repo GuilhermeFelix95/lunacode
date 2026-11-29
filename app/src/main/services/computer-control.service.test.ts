@@ -21,8 +21,9 @@ function setup(settings: Partial<ComputerSettings> = {}, result: unknown = SHOT)
     noticeSeen: true,
     ...settings,
   };
-  const control = new ComputerControl(runtime, () => current, onActive);
-  return { control, runtime, onActive };
+  const onPointer = vi.fn();
+  const control = new ComputerControl(runtime, () => current, onActive, onPointer);
+  return { control, runtime, onActive, onPointer };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -56,6 +57,13 @@ describe('ComputerControl', () => {
     const out = await control.openApp('calc');
     expect(runtime.request).toHaveBeenCalledWith('open_app', { name: 'calc', guard: 'balanced' });
     expect((out[0] as { text: string }).text).toContain('hwnd 9 - CalculatorApp');
+  });
+
+  it('moves the pointer and tells the overlay where it landed', async () => {
+    const { control, runtime, onPointer } = setup({}, { done: true, x: 40, y: 50 });
+    await control.move({ x: 40, y: 50 });
+    expect(runtime.request).toHaveBeenCalledWith('move', expect.objectContaining({ x: 40, y: 50 }));
+    expect(onPointer).toHaveBeenCalledWith({ x: 40, y: 50, kind: 'move' });
   });
 
   it('closes a window and says when it stays open', async () => {
