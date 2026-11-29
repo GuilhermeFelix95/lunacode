@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueries } from '@tanstack/react-query';
 import { Gauge } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,9 @@ export function UsagePanel() {
   const collapsed = useLayoutStore((s) => !s.sidebarOpen);
   const clis = useClis().data ?? [];
   const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ left: number; bottom: number }>({ left: 0, bottom: 0 });
   const ref = useRef<HTMLDivElement>(null);
+  const balloonRef = useRef<HTMLDivElement>(null);
   const shown = clis.filter(
     (c) => c.detection.status === 'installed' && c.detection.auth !== 'logged-out',
   );
@@ -44,7 +47,8 @@ export function UsagePanel() {
       if (e.key === 'Escape') setOpen(false);
     };
     const onPointer = (e: MouseEvent): void => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (!ref.current?.contains(target) && !balloonRef.current?.contains(target)) setOpen(false);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('mousedown', onPointer);
@@ -64,23 +68,35 @@ export function UsagePanel() {
         aria-haspopup="dialog"
         data-collapsed={collapsed || undefined}
         title={collapsed ? t('usage.title') : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={(e) => {
+          // The balloon is portaled out of the sidebar (it clips overflow), so place it by hand.
+          const r = e.currentTarget.getBoundingClientRect();
+          setPos(
+            collapsed
+              ? { left: r.right + 8, bottom: window.innerHeight - r.bottom }
+              : { left: r.left, bottom: window.innerHeight - r.top + 8 },
+          );
+          setOpen((v) => !v);
+        }}
       >
         <Gauge size={15} strokeWidth={1.75} aria-hidden="true" />
         {!collapsed && <span>{t('usage.title')}</span>}
       </button>
-      {open && (
-        <div
-          className={styles.balloon}
-          role="dialog"
-          aria-label={t('usage.title')}
-          data-collapsed={collapsed || undefined}
-        >
-          {loaded.map(({ cli, windows }) => (
-            <CliUsage key={cli.id} cli={cli} windows={windows} />
-          ))}
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={balloonRef}
+            className={styles.balloon}
+            style={pos}
+            role="dialog"
+            aria-label={t('usage.title')}
+          >
+            {loaded.map(({ cli, windows }) => (
+              <CliUsage key={cli.id} cli={cli} windows={windows} />
+            ))}
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
