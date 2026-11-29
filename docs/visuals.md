@@ -12,7 +12,7 @@ Luna Visuals shows a page an agent builds (a UI mockup, prototype, diagram or re
 ## The panel
 
 - A list with the title and time of each visual, and a live preview of the selected one.
-- Toggle a light or dark preview, and a phone-width frame.
+- Toggle a light or dark preview, and a phone view: the page renders in a 390 px viewport with a device-width `viewport` meta and touch media queries (`hover: none`, `pointer: coarse`) matching.
 - **Open in the Luna browser** loads the page in the Browser tab. **Copy HTML** and **Delete** act on the selected visual.
 
 ## Safety

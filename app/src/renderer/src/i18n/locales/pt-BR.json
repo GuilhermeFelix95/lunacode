@@ -161,7 +161,8 @@
       "title": "Mensagens na fila",
       "sendNow": "Enviar agora",
       "remove": "Remover da fila"
-    }
+    },
+    "removeCommand": "Remover comando"
   },
   "layout": {
     "sidebar": "Minimizar ou expandir barra lateral",

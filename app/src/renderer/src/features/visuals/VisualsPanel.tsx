@@ -46,12 +46,15 @@ export function VisualsPanel({ sessionId, shown, onOpenInBrowser }: Props) {
     if (!currentId) return;
     let alive = true;
     void luna.visuals.viewUrl(sessionId, currentId).then((url) => {
-      if (alive && url) setSrc(`${url}?theme=${dark ? 'dark' : 'light'}&v=${stamp ?? 0}`);
+      if (alive && url) {
+        const device = phone ? '&device=mobile' : '';
+        setSrc(`${url}?theme=${dark ? 'dark' : 'light'}${device}&v=${stamp ?? 0}`);
+      }
     });
     return () => {
       alive = false;
     };
-  }, [sessionId, currentId, stamp, dark]);
+  }, [sessionId, currentId, stamp, dark, phone]);
 
   if (!current) {
     return (

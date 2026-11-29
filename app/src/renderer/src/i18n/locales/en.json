@@ -161,7 +161,8 @@
       "title": "Queued messages",
       "sendNow": "Send now",
       "remove": "Remove from queue"
-    }
+    },
+    "removeCommand": "Remove command"
   },
   "layout": {
     "sidebar": "Minimize or expand sidebar",

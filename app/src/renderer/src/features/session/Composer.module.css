@@ -25,6 +25,97 @@
   border-color: var(--color-focus);
 }
 
+.field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.field .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 21px;
+  padding: 0 4px 0 7px;
+  border-radius: var(--radius-md);
+  background: var(--color-tint-selected);
+  color: var(--color-text);
+  font: 500 12.5px/18px var(--font-sans);
+}
+.chip[data-luna] svg:first-child {
+  color: var(--color-accent);
+  animation: chip-breathe 2s var(--ease) infinite;
+}
+.chipName {
+  white-space: nowrap;
+}
+.chipRemove {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.chipRemove:hover {
+  background: var(--color-tint-hover-soft);
+  color: var(--color-text);
+}
+
+@keyframes chip-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* A soft highlight runs around the chip's border, like the focused session card. */
+@property --chip-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--chip-angle),
+    transparent 0 70%,
+    color-mix(in srgb, var(--color-text) 55%, transparent) 90%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: chip-orbit 3.5s linear infinite;
+}
+@keyframes chip-orbit {
+  to {
+    --chip-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip::before,
+  .chip[data-luna] svg:first-child {
+    animation: none;
+  }
+}
+
 .input {
   max-height: 200px;
   padding: 0;
