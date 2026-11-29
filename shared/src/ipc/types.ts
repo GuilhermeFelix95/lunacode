@@ -10,6 +10,8 @@ export interface AppInfo {
   name: string;
   version: string;
   platform: string;
+  /** Running from source instead of a packaged build. */
+  isDev: boolean;
 }
 
 /** A CLI adapter as shown to the UI: static info plus the current detection result. */
