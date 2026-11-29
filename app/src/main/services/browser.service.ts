@@ -181,6 +181,7 @@ export class BrowserService {
   hideAll(): void {
     for (const view of this.live.values()) view.destroy();
     this.live.clear();
+    this.visible.clear();
   }
 
   private now(): number {

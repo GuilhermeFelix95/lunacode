@@ -53,13 +53,16 @@ export class CodexSession implements CliSession {
     ) {
       throw new Error('Unknown Codex approval policy.');
     }
-    const shell = process.platform === 'win32' && /\.(cmd|bat)$/i.test(executablePath);
-    this.child = spawn(shell ? `"${executablePath}"` : executablePath, ['app-server'], {
-      cwd: options.cwd,
-      windowsHide: true,
-      shell,
-      stdio: 'pipe',
-    });
+    const isBatch = process.platform === 'win32' && /\.(cmd|bat)$/i.test(executablePath);
+    this.child = spawn(
+      isBatch ? (process.env['ComSpec'] ?? 'cmd.exe') : executablePath,
+      isBatch ? ['/d', '/c', executablePath, 'app-server'] : ['app-server'],
+      {
+        cwd: options.cwd,
+        windowsHide: true,
+        stdio: 'pipe',
+      },
+    );
     this.child.stderr.resume();
     this.child.stdin.on('error', () => this.fail('Codex input stream failed.'));
     createInterface({ input: this.child.stdout }).on('line', (line) => this.onLine(line));
@@ -76,12 +79,15 @@ export class CodexSession implements CliSession {
   }
 
   send(text: string): void {
+    const sandboxPolicy =
+      this.permissionMode === 'never' ? { type: 'dangerFullAccess' } : undefined;
     void this.ready
       .then(() =>
         this.request('turn/start', {
           threadId: this.threadId,
           input: [{ type: 'text', text, text_elements: [] }],
           ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
+          ...(sandboxPolicy && { sandboxPolicy }),
           ...(this.effort && { effort: this.effort }),
           ...(this.model && { model: this.model }),
         }),
@@ -204,6 +210,12 @@ export class CodexSession implements CliSession {
       clientInfo: { name: 'luna', title: 'Luna', version: '0.0.0' },
     });
     this.write({ method: 'initialized' });
+    const sandbox =
+      this.permissionMode === 'never'
+        ? 'danger-full-access'
+        : this.permissionMode
+          ? 'workspace-write'
+          : undefined;
     const result = await this.request(
       this.options.resumeSessionId ? 'thread/resume' : 'thread/start',
       {
@@ -221,6 +233,7 @@ export class CodexSession implements CliSession {
           },
         }),
         ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
+        ...(sandbox && { sandbox }),
       },
     );
     this.threadId = String(object(result.thread).id ?? '');

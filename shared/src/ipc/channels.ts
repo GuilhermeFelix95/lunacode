@@ -68,6 +68,10 @@ export const IpcChannel = {
   VisualsGet: 'visuals:get',
   VisualsRemove: 'visuals:remove',
   VisualsViewUrl: 'visuals:view-url',
+  OrchestratorGetConfig: 'orchestrator:get-config',
+  OrchestratorSetConfig: 'orchestrator:set-config',
+  OrchestratorListTasks: 'orchestrator:list-tasks',
+  PreviewUrl: 'preview:url',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
@@ -81,6 +85,8 @@ export const IpcEvent = {
   TerminalExit: 'terminal:exit',
   BrowserState: 'browser:state',
   VisualsChanged: 'visuals:changed',
+  OrchestratorTaskChanged: 'orchestrator:task-changed',
+  OrchestratorConfigChanged: 'orchestrator:config-changed',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */

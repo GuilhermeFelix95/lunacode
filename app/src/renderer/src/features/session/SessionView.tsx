@@ -10,13 +10,17 @@ import { Composer } from './Composer';
 import { DecisionRow } from './DecisionRow';
 import { HandoffButton } from './HandoffButton';
 import { NewAgentButton } from './NewAgentButton';
+import { OrchestratorButton } from '../orchestrator/OrchestratorButton';
 import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { Markdown } from '../../components/Markdown/Markdown';
+import { useLayoutStore } from '../layout/layout.store';
+import { useWorkspaceStore } from '../workspace/workspace.store';
 import { GtaEditionTag } from '../theme/GtaEditionTag';
 import { isGtaViTheme } from '../theme/resolve-theme';
 import { useResolvedTheme } from '../theme/use-resolved-theme';
+import { toProjectPath } from './path-link';
 import { ProjectPath } from './ProjectPath';
 import { ToolRow } from './ToolRow';
 import styles from './SessionView.module.css';
@@ -46,12 +50,36 @@ export function SessionView({
       },
     [localId, cwd],
   );
+  const handleLink = useMemo(
+    () => (href: string) => {
+      if (/^https?:\/\//i.test(href)) {
+        useLayoutStore.getState().openBrowserUrl(href);
+        return;
+      }
+      if (/^file:\/\//i.test(href)) {
+        const cleaned = decodeURIComponent(href.replace(/^file:\/\/\/?/i, '').split('#')[0] ?? '');
+        const rel = toProjectPath(cwd, cleaned);
+        if (!rel) return;
+        void luna.fs.stat(cwd, rel).then((stat) => {
+          if (!stat.exists) return;
+          if (stat.isDirectory) {
+            useLayoutStore.getState().revealFolder(rel);
+          } else {
+            useLayoutStore.setState({ panelOpen: true });
+            void useWorkspaceStore.getState().open(localId, cwd, rel);
+          }
+        });
+      }
+    },
+    [cwd, localId],
+  );
 
   return (
     <section className={styles.root}>
       <header className={showToggles ? `${styles.header} ${styles.top}` : styles.header}>
         {isGtaVi && <GtaEditionTag cliName={cliName} />}
         <AgentTabs cwd={session.cwd} />
+        <OrchestratorButton session={session} />
         <HandoffButton session={session} cliName={cliName} />
         <NewAgentButton cwd={session.cwd} />
       </header>
@@ -129,7 +157,7 @@ export function SessionView({
                 case 'assistant':
                   return (
                     <div key={item.id} className={styles.assistant}>
-                      <Markdown text={item.text} codeSpan={codeSpan} />
+                      <Markdown text={item.text} codeSpan={codeSpan} onLink={handleLink} />
                     </div>
                   );
                 case 'tool':
@@ -146,7 +174,7 @@ export function SessionView({
             })}
             {session.streaming && (
               <div className={styles.assistant}>
-                <Markdown text={session.streaming} codeSpan={codeSpan} />
+                <Markdown text={session.streaming} codeSpan={codeSpan} onLink={handleLink} />
               </div>
             )}
             {session.permissions.map((request) => (

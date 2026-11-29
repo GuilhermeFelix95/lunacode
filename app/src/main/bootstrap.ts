@@ -26,6 +26,9 @@ import { spawnPowerShellRuntime } from './services/computer-runtime-process';
 import { ComputerSettingsStore } from './services/computer-settings.service';
 import { ConversationLayoutService } from './services/conversation-layout.service';
 import { GitService } from './services/git.service';
+import { OrchestratorMcpServer } from './services/orchestrator-mcp-server';
+import { OrchestratorService } from './services/orchestrator.service';
+import { PreviewServer } from './services/preview-server';
 import { FileService } from './services/file.service';
 import { PluginRuntime } from './services/plugin-runtime.service';
 import computerRuntimeSource from './native/computer-runtime.ps1?raw';
@@ -52,6 +55,8 @@ export async function bootstrap(): Promise<void> {
 
   registerPluginScheme();
   await app.whenReady();
+  // Expose the renderer DOM to OS accessibility APIs (screen readers & desktop automation).
+  app.setAccessibilitySupportEnabled(true);
 
   const isDev = !app.isPackaged;
   const trustedOrigins = createTrustedOrigins({
@@ -128,6 +133,8 @@ export async function bootstrap(): Promise<void> {
     computerRuntime.stop();
     overlay.hide();
   });
+  const git = new GitService();
+  const orchestratorMcpRef: { current?: OrchestratorMcpServer } = {};
   const sessions = new SessionManager(
     registry,
     (envelope) => {
@@ -139,8 +146,33 @@ export async function bootstrap(): Promise<void> {
       ...browserMcp.configFor(cwd),
       ...computerMcp.configFor(),
       ...visualsServer.configFor(localId),
+      ...(orchestratorMcpRef.current?.configFor(localId) ?? []),
     ],
   );
+  const orchestrator = new OrchestratorService(
+    sessions,
+    git,
+    (task) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IpcEvent.OrchestratorTaskChanged, task);
+      }
+    },
+    (event) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IpcEvent.OrchestratorConfigChanged, event);
+      }
+    },
+    registry,
+  );
+  const orchestratorMcp = new OrchestratorMcpServer(orchestrator);
+  orchestratorMcpRef.current = orchestratorMcp;
+  void orchestratorMcp.start().catch(() => undefined);
+  const previewServer = new PreviewServer();
+  void previewServer.start().catch(() => undefined);
+  app.on('will-quit', () => {
+    orchestratorMcp.stop();
+    previewServer.stop();
+  });
   app.on('before-quit', () => sessions.closeAll());
   const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send(channel, payload);
@@ -198,7 +230,9 @@ export async function bootstrap(): Promise<void> {
         join(app.getPath('userData'), 'conversation-layout.json'),
       ),
       files: new FileService(),
-      git: new GitService(),
+      git,
+      orchestrator,
+      previewServer,
       plugins,
       pluginRuntime,
       registry,
@@ -211,6 +245,12 @@ export async function bootstrap(): Promise<void> {
 
   const open = (): BrowserWindow => {
     const win = createMainWindow({ trustedOrigins, isDev });
+    // Clear any native browser views when the renderer reloads (e.g. HMR) or closes so no blank box lingers.
+    win.webContents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
+      if (isMainFrame && !isInPlace) browser.hideAll();
+    });
+    win.webContents.on('render-process-gone', () => browser.hideAll());
+    win.on('closed', () => browser.hideAll());
     guardClose(win, () => terminal.hasRunningProcess());
     return win;
   };

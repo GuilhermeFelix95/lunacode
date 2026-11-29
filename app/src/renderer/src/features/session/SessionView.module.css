@@ -6,6 +6,8 @@
 }
 
 .header {
+  position: relative;
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -149,7 +151,7 @@
 
 .agentPopup {
   position: absolute;
-  z-index: 2;
+  z-index: 20;
   top: calc(100% + var(--space-1));
   left: 0;
   min-width: 240px;

@@ -25,23 +25,30 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
-/** Links never navigate the app window: they are shown as text with the target on hover. */
-function InertLink({ href, children }: ComponentProps<'a'>) {
-  return (
-    <span className={styles.link} title={href}>
-      {children}
-    </span>
-  );
-}
-
 /** Renders an agent's markdown. Raw HTML is not interpreted. `codeSpan` replaces single-line inline code. */
 export function Markdown({
   text,
   codeSpan: CodeSpan,
+  onLink,
 }: {
   text: string;
   codeSpan?: ComponentType<{ text: string }>;
+  onLink?: (href: string) => void;
 }) {
+  const link = ({ href, children }: ComponentProps<'a'>) => {
+    if (onLink && href) {
+      return (
+        <button type="button" className={styles.linkBtn} title={href} onClick={() => onLink(href)}>
+          {children}
+        </button>
+      );
+    }
+    return (
+      <span className={styles.link} title={href}>
+        {children}
+      </span>
+    );
+  };
   const code = ({ className, children }: ComponentProps<'code'>) => {
     const raw = typeof children === 'string' ? children : '';
     if (CodeSpan && !className && raw && !raw.includes('\n')) return <CodeSpan text={raw} />;
@@ -51,7 +58,7 @@ export function Markdown({
     <div className={styles.md}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        components={{ pre: CodeBlock, a: InertLink, code }}
+        components={{ pre: CodeBlock, a: link, code }}
         skipHtml
       >
         {text}

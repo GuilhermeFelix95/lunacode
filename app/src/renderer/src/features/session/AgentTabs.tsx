@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { useClis } from '../cli/use-clis';
+import { useOrchestratorStore } from '../orchestrator/orchestrator.store';
 import { deriveSessionStatus } from './session-state';
 import { useSessionStore } from './session.store';
 import styles from './AgentTabs.module.css';
@@ -14,12 +15,27 @@ export function AgentTabs({ cwd }: { cwd: string }) {
   const activeId = useSessionStore((s) => s.activeId);
   const select = useSessionStore((s) => s.select);
   const close = useSessionStore((s) => s.close);
+  const orchConfigs = useOrchestratorStore((s) => s.configBySession);
   const siblings = Object.values(sessions).filter((s) => s.cwd === cwd);
 
   return (
-    <div className={styles.tabs} role="tablist">
+    <div
+      className={styles.tabs}
+      role="tablist"
+      onWheel={(e) => {
+        if (e.currentTarget.scrollWidth <= e.currentTarget.clientWidth) return;
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (delta !== 0) {
+          e.preventDefault();
+          e.currentTarget.scrollLeft += delta;
+        }
+      }}
+    >
       {siblings.map((session) => {
-        const name = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
+        const isOrch = !!orchConfigs[session.localId]?.enabled;
+        const name = isOrch
+          ? t('orchestrator.title')
+          : (data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId);
         return (
           <div
             key={session.localId}
@@ -38,7 +54,11 @@ export function AgentTabs({ cwd }: { cwd: string }) {
                 data-status={deriveSessionStatus(session)}
                 aria-hidden="true"
               >
-                <AgentIcon cliId={session.cliId} size={14} />
+                {isOrch ? (
+                  <span className={styles.lunaMark}>L</span>
+                ) : (
+                  <AgentIcon cliId={session.cliId} size={14} />
+                )}
               </span>
               <span className={styles.label}>{name}</span>
             </button>
