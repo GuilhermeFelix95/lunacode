@@ -42,6 +42,12 @@
     "needsYou_one": "{{count}} needs you",
     "needsYou_other": "{{count}} need you"
   },
+  "handoff": {
+    "title": "Hand off to another agent",
+    "choose": "Continue in",
+    "empty": "Nothing to hand off yet",
+    "shown": "Continuing the work from {{from}}"
+  },
   "cli": {
     "notInstalled": "Not found on PATH",
     "newSession": "New session",
