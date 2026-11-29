@@ -176,6 +176,9 @@
     "empty": "Type an address to preview your app.",
     "invalid": "Enter an http or https address.",
     "failed": "Couldn't load this page.",
+    "tabs": "Tabs",
+    "newTab": "New tab",
+    "closeTab": "Close tab",
     "agents": "Let agents use the browser",
     "agentsOn": "Agents can use this browser",
     "agentsOff": "Agents cannot use this browser"

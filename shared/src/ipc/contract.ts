@@ -5,6 +5,7 @@ import type {
   BrowserBounds,
   BrowserNavAction,
   BrowserState,
+  BrowserTabAction,
   CliSummary,
   ConversationLayout,
   FileEntry,
@@ -164,6 +165,11 @@ export interface IpcContract {
   [IpcChannel.BrowserNav]: { request: { cwd: string; action: BrowserNavAction }; response: void };
   /** Frees the page's process, keeping its address and scroll for the next show. */
   [IpcChannel.BrowserHide]: { request: { cwd: string }; response: void };
+  /** Opens, switches to or closes a tab. `new` takes an optional address. False when refused (8 tabs at most). */
+  [IpcChannel.BrowserTab]: {
+    request: { cwd: string; action: BrowserTabAction; id?: number; url?: string };
+    response: boolean;
+  };
   [IpcChannel.BrowserAgentGet]: { request: void; response: boolean };
   [IpcChannel.BrowserAgentSet]: { request: { enabled: boolean }; response: void };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
@@ -196,6 +202,11 @@ export interface LunaApi {
     navigate(cwd: string, url: string): Promise<boolean>;
     nav(cwd: string, action: BrowserNavAction): Promise<void>;
     hide(cwd: string): Promise<void>;
+    tab(
+      cwd: string,
+      action: BrowserTabAction,
+      options?: { id?: number; url?: string },
+    ): Promise<boolean>;
     getAgentControl(): Promise<boolean>;
     setAgentControl(enabled: boolean): Promise<void>;
     onState(listener: (state: BrowserState) => void): () => void;

@@ -75,7 +75,10 @@ export async function bootstrap(): Promise<void> {
     },
   });
   app.on('will-quit', () => browser.hideAll());
-  const browserMcp = new BrowserMcpServer((cwd) => browser.pageForAgent(cwd));
+  const browserMcp = new BrowserMcpServer(
+    (cwd) => browser.pageForAgent(cwd),
+    (cwd) => browser.tabsFor(cwd),
+  );
   void browserMcp.start().catch(() => undefined);
   app.on('will-quit', () => browserMcp.stop());
   const browserAgent = new BrowserAgentControl(

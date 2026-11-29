@@ -1,8 +1,25 @@
 import { createHash } from 'node:crypto';
-import type { BrowserBounds, BrowserNavAction, BrowserState } from '@luna/shared';
+import type {
+  BrowserBounds,
+  BrowserNavAction,
+  BrowserState,
+  BrowserTab,
+  BrowserTabAction,
+} from '@luna/shared';
 
 /** What a live page reports; the service adds the project it belongs to. */
-export type ViewState = Omit<BrowserState, 'cwd'>;
+export type ViewState = Omit<BrowserState, 'cwd' | 'tabs' | 'activeTab'>;
+
+/** What the agent tools need to manage a project's tabs. */
+export interface BrowserTabs {
+  list(): { tabs: BrowserTab[]; active: number };
+  /** Opens a tab (blank without an address) and switches to it. False at the limit or for a bad address. */
+  open(url?: string): Promise<boolean>;
+  select(id: number): Promise<boolean>;
+  close(id: number): Promise<boolean>;
+  /** The page of the active tab. */
+  page(): Pick<BrowserViewHandle, 'load' | 'navigate' | 'state' | 'cdp' | 'screenshot'>;
+}
 
 /** One page in its own process. The Electron side implements it; the service only decides when it lives. */
 export interface BrowserViewHandle {
@@ -32,9 +49,19 @@ const AGENT_GRACE_MS = 5 * 60_000;
 // Real size, so clicks and screenshots work, placed beyond the window edge so nothing shows.
 const OFFSCREEN: BrowserBounds = { x: -4000, y: 0, width: 1000, height: 700 };
 
-interface Saved {
-  url: string;
+const SCROLL_TIMEOUT_MS = 1_000;
+
+/** At most this many tabs per project; only the active one has a live page. */
+export const MAX_TABS = 8;
+
+interface TabRec extends BrowserTab {
   scrollY: number;
+}
+
+interface TabGroup {
+  list: TabRec[];
+  active: number;
+  next: number;
 }
 
 const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
@@ -62,12 +89,14 @@ export function partitionFor(cwd: string): string {
 }
 
 /**
- * One page per project. A page only exists while its panel is shown: hiding it frees the
- * renderer process and keeps the address and scroll, so showing it again resumes there.
+ * Tabs per project, of which only the active one has a page. A page only exists while its
+ * panel is shown or an agent uses it: hiding or switching away frees the renderer process
+ * and keeps the address and scroll, so coming back resumes there.
  */
 export class BrowserService {
   private readonly live = new Map<string, BrowserViewHandle>();
-  private readonly saved = new Map<string, Saved>();
+  private readonly groups = new Map<string, TabGroup>();
+  private readonly bounds = new Map<string, BrowserBounds>();
   private readonly agentUse = new Map<string, number>();
   private readonly visible = new Set<string>();
 
@@ -75,6 +104,7 @@ export class BrowserService {
 
   show(cwd: string, bounds: BrowserBounds): BrowserState {
     this.visible.add(cwd);
+    this.bounds.set(cwd, bounds);
     this.open(cwd).setBounds(bounds);
     return this.stateOf(cwd);
   }
@@ -86,6 +116,7 @@ export class BrowserService {
   }
 
   setBounds(cwd: string, bounds: BrowserBounds): void {
+    this.bounds.set(cwd, bounds);
     this.live.get(cwd)?.setBounds(bounds);
   }
 
@@ -109,11 +140,27 @@ export class BrowserService {
       view.setBounds(OFFSCREEN);
       return;
     }
-    this.live.delete(cwd);
-    const url = view.state().url;
-    const scrollY = await view.getScroll().catch(() => 0);
-    view.destroy();
-    if (url) this.saved.set(cwd, { url, scrollY });
+    await this.park(cwd);
+  }
+
+  async tab(cwd: string, action: BrowserTabAction, id?: number, url?: string): Promise<boolean> {
+    if (action === 'new') return this.newTab(cwd, url);
+    if (id === undefined) return false;
+    return action === 'select' ? this.selectTab(cwd, id) : this.closeTab(cwd, id);
+  }
+
+  /** Tab operations for the agent tools of one project. */
+  tabsFor(cwd: string): BrowserTabs {
+    return {
+      list: () => {
+        const state = this.stateOf(cwd);
+        return { tabs: state.tabs, active: state.activeTab };
+      },
+      open: (url) => this.newTab(cwd, url),
+      select: (id) => this.selectTab(cwd, id),
+      close: (id) => this.closeTab(cwd, id),
+      page: () => this.pageForAgent(cwd),
+    };
   }
 
   /** Forgets agent use and frees every page that was only kept alive for an agent. */
@@ -131,6 +178,87 @@ export class BrowserService {
     return (this.deps.now ?? Date.now)();
   }
 
+  private group(cwd: string): TabGroup {
+    let group = this.groups.get(cwd);
+    if (!group) {
+      group = { list: [{ id: 1, url: '', title: '', scrollY: 0 }], active: 1, next: 2 };
+      this.groups.set(cwd, group);
+    }
+    return group;
+  }
+
+  private activeRec(cwd: string): TabRec {
+    const group = this.group(cwd);
+    return group.list.find((t) => t.id === group.active) ?? group.list[0]!;
+  }
+
+  /** Frees the active tab's page, remembering where it stopped. */
+  private async park(cwd: string): Promise<void> {
+    const view = this.live.get(cwd);
+    if (!view) return;
+    this.live.delete(cwd);
+    const rec = this.activeRec(cwd);
+    const { url, title } = view.state();
+    // A page that never loaded cannot answer, so do not wait on it for long.
+    const scrollY = url
+      ? await Promise.race([
+          view.getScroll().catch(() => 0),
+          new Promise<number>((resolve) => setTimeout(() => resolve(0), SCROLL_TIMEOUT_MS)),
+        ])
+      : 0;
+    view.destroy();
+    if (url) Object.assign(rec, { url, title, scrollY });
+  }
+
+  private boundsFor(cwd: string): BrowserBounds {
+    return this.visible.has(cwd) ? (this.bounds.get(cwd) ?? OFFSCREEN) : OFFSCREEN;
+  }
+
+  private async newTab(cwd: string, input?: string): Promise<boolean> {
+    const group = this.group(cwd);
+    const url = input ? normalizeUrl(input) : '';
+    if (url === null || group.list.length >= MAX_TABS) return false;
+    await this.park(cwd);
+    const rec: TabRec = { id: group.next++, url: '', title: '', scrollY: 0 };
+    group.list.push(rec);
+    group.active = rec.id;
+    const view = this.open(cwd, this.boundsFor(cwd));
+    if (url) view.load(url);
+    this.deps.onState(this.stateOf(cwd));
+    return true;
+  }
+
+  private async selectTab(cwd: string, id: number): Promise<boolean> {
+    const group = this.group(cwd);
+    if (!group.list.some((t) => t.id === id)) return false;
+    if (group.active !== id) {
+      await this.park(cwd);
+      group.active = id;
+      this.open(cwd, this.boundsFor(cwd));
+      this.deps.onState(this.stateOf(cwd));
+    }
+    return true;
+  }
+
+  private async closeTab(cwd: string, id: number): Promise<boolean> {
+    const group = this.group(cwd);
+    const at = group.list.findIndex((t) => t.id === id);
+    if (at < 0) return false;
+    if (group.active === id) {
+      await this.park(cwd);
+      group.list.splice(at, 1);
+      // The last tab is replaced by a blank one: a project always has a tab.
+      if (group.list.length === 0)
+        group.list.push({ id: group.next++, url: '', title: '', scrollY: 0 });
+      group.active = (group.list[Math.min(at, group.list.length - 1)] ?? group.list[0]!).id;
+      this.open(cwd, this.boundsFor(cwd));
+    } else {
+      group.list.splice(at, 1);
+    }
+    this.deps.onState(this.stateOf(cwd));
+    return true;
+  }
+
   private open(cwd: string, bounds?: BrowserBounds): BrowserViewHandle {
     let view = this.live.get(cwd);
     if (!view) {
@@ -138,8 +266,8 @@ export class BrowserService {
       view.onChange(() => this.deps.onState(this.stateOf(cwd)));
       this.live.set(cwd, view);
       if (bounds) view.setBounds(bounds);
-      const saved = this.saved.get(cwd);
-      if (saved) {
+      const saved = this.activeRec(cwd);
+      if (saved.url) {
         view.setScroll(saved.scrollY);
         view.load(saved.url);
       }
@@ -148,17 +276,26 @@ export class BrowserService {
   }
 
   private stateOf(cwd: string): BrowserState {
+    const group = this.group(cwd);
+    const rec = this.activeRec(cwd);
     const view = this.live.get(cwd);
+    const current: ViewState = view?.state() ?? {
+      url: rec.url,
+      title: rec.title,
+      canGoBack: false,
+      canGoForward: false,
+      loading: false,
+      failed: false,
+    };
     return {
       cwd,
-      ...(view?.state() ?? {
-        url: '',
-        title: '',
-        canGoBack: false,
-        canGoForward: false,
-        loading: false,
-        failed: false,
-      }),
+      ...current,
+      activeTab: group.active,
+      tabs: group.list.map((t) =>
+        t.id === group.active
+          ? { id: t.id, title: current.title, url: current.url }
+          : { id: t.id, title: t.title, url: t.url },
+      ),
     };
   }
 }

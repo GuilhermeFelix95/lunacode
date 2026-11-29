@@ -59,6 +59,7 @@ export const IpcChannel = {
   BrowserNavigate: 'browser:navigate',
   BrowserNav: 'browser:nav',
   BrowserHide: 'browser:hide',
+  BrowserTab: 'browser:tab',
   BrowserAgentGet: 'browser:agent-get',
   BrowserAgentSet: 'browser:agent-set',
 } as const;
