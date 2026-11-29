@@ -11,6 +11,8 @@ export interface ControlledPage {
   cdp(method: string, params?: Record<string, unknown>): Promise<unknown>;
   /** PNG of the visible page, base64. */
   screenshot(): Promise<string>;
+  /** Messages of the JavaScript dialogs answered since the last call. */
+  takeDialogs(): string[];
 }
 
 export type ToolContent =
@@ -133,7 +135,7 @@ export class BrowserControl {
     }
     const landed = (await call(DISARM_AND_CHECK)) === true;
     if (!landed) await call(DOM_CLICK);
-    return [{ type: 'text', text: `Clicked ${ref}.` }];
+    return await this.withDialogs([{ type: 'text', text: `Clicked ${ref}.` }]);
   }
 
   async type(ref: string, text: string, submit: boolean): Promise<ToolContent[]> {
@@ -151,7 +153,9 @@ export class BrowserControl {
         });
       }
     }
-    return [{ type: 'text', text: `Typed into ${ref}${submit ? ' and pressed Enter' : ''}.` }];
+    return await this.withDialogs([
+      { type: 'text', text: `Typed into ${ref}${submit ? ' and pressed Enter' : ''}.` },
+    ]);
   }
 
   /** Waits for text to show up or disappear, or just for some seconds, then reads the page. */
@@ -218,6 +222,14 @@ export class BrowserControl {
 
   async screenshot(): Promise<ToolContent[]> {
     return [{ type: 'image', data: await this.page.screenshot(), mimeType: 'image/png' }];
+  }
+
+  /** Dialogs are accepted for the agent so the page never stays blocked; this tells it what they said. */
+  private async withDialogs(content: ToolContent[]): Promise<ToolContent[]> {
+    await this.sleep(POLL_MS);
+    const dialogs = this.page.takeDialogs();
+    if (dialogs.length === 0) return content;
+    return [...content, { type: 'text', text: `Dialogs accepted: ${dialogs.join(' | ')}` }];
   }
 
   private tabsApi(): BrowserTabs {

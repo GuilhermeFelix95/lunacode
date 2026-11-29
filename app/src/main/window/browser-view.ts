@@ -23,6 +23,7 @@ export function createBrowserView(window: BrowserWindow, partition: string): Bro
   let failed = false;
   let attached = false;
   let pendingScroll = 0;
+  let dialogs: string[] = [];
   let listener: () => void = () => undefined;
   const notify = (): void => listener();
 
@@ -89,8 +90,24 @@ export function createBrowserView(window: BrowserWindow, partition: string): Bro
       if (!attached) {
         contents.debugger.attach('1.3');
         attached = true;
+        // A native dialog would freeze the page and every command after it: answer it here.
+        contents.debugger.on('message', (_event, method, params: Record<string, unknown>) => {
+          if (method !== 'Page.javascriptDialogOpening') return;
+          dialogs.push(`${String(params['type'])} "${String(params['message'])}"`);
+          const promptText =
+            typeof params['defaultPrompt'] === 'string' ? params['defaultPrompt'] : '';
+          void contents.debugger
+            .sendCommand('Page.handleJavaScriptDialog', { accept: true, promptText })
+            .catch(() => undefined);
+        });
+        await contents.debugger.sendCommand('Page.enable');
       }
       return contents.debugger.sendCommand(method, params);
+    },
+    takeDialogs: () => {
+      const taken = dialogs;
+      dialogs = [];
+      return taken;
     },
     screenshot: async () => (await contents.capturePage()).toPNG().toString('base64'),
     destroy: () => {
