@@ -2,6 +2,9 @@ import type { CommandInfo, ModelInfo, PermissionDecision, UsageInfo } from '../a
 import type { IpcChannel } from './channels';
 import type {
   AppInfo,
+  BrowserBounds,
+  BrowserNavAction,
+  BrowserState,
   CliSummary,
   ConversationLayout,
   FileEntry,
@@ -150,6 +153,17 @@ export interface IpcContract {
   [IpcChannel.TerminalKill]: { request: { id: string }; response: void };
   /** True when the terminal (or, without an id, any terminal) runs a program besides its shell. */
   [IpcChannel.TerminalBusy]: { request: { id?: string }; response: boolean };
+  /** Shows the project's page over the given area, restoring where it stopped. */
+  [IpcChannel.BrowserShow]: {
+    request: { cwd: string; bounds: BrowserBounds };
+    response: BrowserState;
+  };
+  [IpcChannel.BrowserBounds]: { request: { cwd: string; bounds: BrowserBounds }; response: void };
+  /** False when the address is not an http(s) one. */
+  [IpcChannel.BrowserNavigate]: { request: { cwd: string; url: string }; response: boolean };
+  [IpcChannel.BrowserNav]: { request: { cwd: string; action: BrowserNavAction }; response: void };
+  /** Frees the page's process, keeping its address and scroll for the next show. */
+  [IpcChannel.BrowserHide]: { request: { cwd: string }; response: void };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
 }
 
@@ -173,6 +187,14 @@ export interface LunaApi {
     busy(id: string): Promise<boolean>;
     onData(listener: (event: TerminalDataEvent) => void): () => void;
     onExit(listener: (event: TerminalExitEvent) => void): () => void;
+  };
+  browser: {
+    show(cwd: string, bounds: BrowserBounds): Promise<BrowserState>;
+    setBounds(cwd: string, bounds: BrowserBounds): Promise<void>;
+    navigate(cwd: string, url: string): Promise<boolean>;
+    nav(cwd: string, action: BrowserNavAction): Promise<void>;
+    hide(cwd: string): Promise<void>;
+    onState(listener: (state: BrowserState) => void): () => void;
   };
   app: {
     getInfo(): Promise<AppInfo>;

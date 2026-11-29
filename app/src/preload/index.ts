@@ -30,6 +30,20 @@ const api: LunaApi = {
       };
     },
   },
+  browser: {
+    show: (cwd, bounds) => ipcRenderer.invoke(IpcChannel.BrowserShow, { cwd, bounds }),
+    setBounds: (cwd, bounds) => ipcRenderer.invoke(IpcChannel.BrowserBounds, { cwd, bounds }),
+    navigate: (cwd, url) => ipcRenderer.invoke(IpcChannel.BrowserNavigate, { cwd, url }),
+    nav: (cwd, action) => ipcRenderer.invoke(IpcChannel.BrowserNav, { cwd, action }),
+    hide: (cwd) => ipcRenderer.invoke(IpcChannel.BrowserHide, { cwd }),
+    onState: (listener) => {
+      const wrapped = (_event: unknown, e: Parameters<typeof listener>[0]): void => listener(e);
+      ipcRenderer.on(IpcEvent.BrowserState, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.BrowserState, wrapped);
+      };
+    },
+  },
   app: {
     getInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
     setTitleBar: (colors) => ipcRenderer.invoke(IpcChannel.AppSetTitleBar, colors),

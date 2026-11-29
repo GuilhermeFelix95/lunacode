@@ -290,3 +290,25 @@ export interface TerminalExitEvent {
   id: string;
   exitCode: number;
 }
+
+/** Pixels of the renderer area a browser view is drawn over. */
+export interface BrowserBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** What the browser toolbar shows for a project's page. */
+export interface BrowserState {
+  cwd: string;
+  url: string;
+  title: string;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  loading: boolean;
+  /** True when the last navigation failed. */
+  failed: boolean;
+}
+
+export type BrowserNavAction = 'back' | 'forward' | 'reload';
