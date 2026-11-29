@@ -45,6 +45,12 @@ export function DecisionRow({ item }: { item: DecisionItem }) {
           {result.output}
         </p>
       )}
+      {open && !change && !failed && outcome === 'allowed' && (
+        <div className={styles.detail}>
+          <pre>{JSON.stringify(request.input, null, 2)}</pre>
+          {result?.output ? <pre>{result.output}</pre> : null}
+        </div>
+      )}
       {open && change && (
         <div className={styles.diff}>
           <Diff
