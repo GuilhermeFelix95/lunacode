@@ -1,14 +1,19 @@
 import { IpcChannel } from '@luna/shared';
 import type { ComputerControl } from '../../services/computer-control.service';
+import type { OrchestratorService } from '../../services/orchestrator.service';
 import type { SessionManager } from '../../services/session-manager.service';
 import type { TrustedOrigins } from '../../security/trusted-origins';
 import { handle } from '../registry';
 
 export function registerSessionHandlers(
-  services: { sessions: SessionManager; computerControl: ComputerControl },
+  services: {
+    sessions: SessionManager;
+    computerControl: ComputerControl;
+    orchestrator: OrchestratorService;
+  },
   trusted: TrustedOrigins,
 ): void {
-  const { sessions, computerControl } = services;
+  const { sessions, computerControl, orchestrator } = services;
   handle(IpcChannel.SessionStart, trusted, (req) => sessions.start(req));
   handle(IpcChannel.SessionSend, trusted, (req) => {
     // A new message from the user ends a stop: they are back in charge of what the agent may do.
@@ -35,5 +40,8 @@ export function registerSessionHandlers(
     sessions.listModelsFor(req.cliId, req.cwd),
   );
   handle(IpcChannel.SessionSetModel, trusted, (req) => sessions.setModel(req.localId, req.modelId));
-  handle(IpcChannel.SessionClose, trusted, (req) => sessions.close(req.localId));
+  handle(IpcChannel.SessionClose, trusted, (req) => {
+    sessions.close(req.localId);
+    orchestrator.clearSession(req.localId);
+  });
 }

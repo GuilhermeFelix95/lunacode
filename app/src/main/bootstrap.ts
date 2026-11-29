@@ -55,6 +55,8 @@ export async function bootstrap(): Promise<void> {
 
   registerPluginScheme();
   await app.whenReady();
+  // Expose the renderer DOM to OS accessibility APIs (screen readers & desktop automation).
+  app.setAccessibilitySupportEnabled(true);
 
   const isDev = !app.isPackaged;
   const trustedOrigins = createTrustedOrigins({

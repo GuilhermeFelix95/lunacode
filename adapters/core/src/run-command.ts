@@ -15,11 +15,11 @@ export type RunCommand = (
 /** Runs a short probe command (e.g. `--version`). Output is returned, never logged. */
 export const runCommand: RunCommand = (file, args, timeoutMs = 5000) =>
   new Promise((resolve) => {
-    const useShell = /\.(cmd|bat)$/i.test(file);
+    const isBatch = process.platform === 'win32' && /\.(cmd|bat)$/i.test(file);
     execFile(
-      useShell ? `"${file}"` : file,
-      [...args],
-      { timeout: timeoutMs, windowsHide: true, shell: useShell },
+      isBatch ? (process.env['ComSpec'] ?? 'cmd.exe') : file,
+      isBatch ? ['/d', '/c', file, ...args] : [...args],
+      { timeout: timeoutMs, windowsHide: true },
       (error, stdout) => {
         const err = error as (NodeJS.ErrnoException & { killed?: boolean }) | null;
         resolve({

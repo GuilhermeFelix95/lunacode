@@ -38,6 +38,7 @@ function createHarness(
         emit({ type: 'turn_completed', isError: false });
       });
     }),
+    close: vi.fn(),
   } as unknown as SessionManager;
 
   const git = {
@@ -92,7 +93,7 @@ describe('OrchestratorService', () => {
     expect(models).toEqual([{ localId: result.workerSessionId, modelId: 'gemini-pro' }]);
     expect(sent[0]?.text).toContain('Design auth flow');
     expect(sent[0]?.text).toContain('src/auth.ts');
-    expect(service.isWorker(result.workerSessionId)).toBe(true);
+    expect(service.isWorker(result.workerSessionId)).toBe(false);
     expect(taskEvents.some((e) => e.endsWith(':running'))).toBe(true);
     expect(taskEvents.some((e) => e.endsWith(':completed'))).toBe(true);
   });
@@ -179,6 +180,7 @@ describe('OrchestratorService', () => {
       start: vi.fn(async ({ localId }: { localId?: string }) => ({ localId: localId ?? 'w1' })),
       setModel: vi.fn(async () => undefined),
       setEffort: vi.fn(async () => undefined),
+      close: vi.fn(),
       send: vi.fn((localId: string) => {
         queueMicrotask(() => {
           for (const l of listeners) {
@@ -210,5 +212,10 @@ describe('OrchestratorService', () => {
     expect(rec.maxTokens).toBe(200_000);
     expect(rec.costUsd).toBe(0.042);
     expect(rec.durationMs).toBe(3200);
+    expect(sessions.close).toHaveBeenCalledWith(rec.workerSessionId);
+
+    svc.clearSession('parent-1');
+    expect(svc.getConfig('parent-1').enabled).toBe(false);
+    expect(svc.listTasks('parent-1')).toEqual([]);
   });
 });

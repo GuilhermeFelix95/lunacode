@@ -155,6 +155,12 @@ export class OrchestratorService {
     return this.tasks.get(sessionId) ?? [];
   }
 
+  /** Releases per-session orchestrator state when a parent session tab is closed. */
+  clearSession(sessionId: string): void {
+    this.configs.delete(sessionId);
+    this.tasks.delete(sessionId);
+  }
+
   async delegateTask(
     parentSessionId: string,
     input: DelegateTaskInput,
@@ -254,6 +260,10 @@ export class OrchestratorService {
       };
       this.replaceTask(parentSessionId, failed);
       return failed;
+    } finally {
+      // Always close the worker CLI process once its delegated turn finishes or fails.
+      this.sessions.close(workerSessionId);
+      this.workerIds.delete(workerSessionId);
     }
   }
 
