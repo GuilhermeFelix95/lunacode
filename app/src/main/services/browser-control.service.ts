@@ -1,6 +1,6 @@
 import type { BrowserNavAction } from '@luna/shared';
 import { buildSnapshot, type AxNode } from './browser-snapshot';
-import { normalizeUrl, type ViewState } from './browser.service';
+import { MAX_TABS, normalizeUrl, type BrowserTabs, type ViewState } from './browser.service';
 
 /** What the agent tools need from a live page. */
 export interface ControlledPage {
@@ -63,9 +63,10 @@ export class BrowserControl {
   private remembered: Remembered | null = null;
 
   constructor(
-    private readonly page: ControlledPage,
+    private page: ControlledPage,
     private readonly sleep: (ms: number) => Promise<void> = (ms) =>
       new Promise((resolve) => setTimeout(resolve, ms)),
+    private readonly tabs?: BrowserTabs,
   ) {}
 
   async navigate(input: string): Promise<ToolContent[]> {
@@ -151,8 +152,53 @@ export class BrowserControl {
     return [{ type: 'text', text: `Typed into ${ref}${submit ? ' and pressed Enter' : ''}.` }];
   }
 
+  async listTabs(): Promise<ToolContent[]> {
+    const { tabs, active } = this.tabsApi().list();
+    const lines = tabs.map(
+      (t) =>
+        `${t.id === active ? '*' : '-'} Tab ${t.id}: ${t.title || '(untitled)'} <${t.url || 'blank'}>`,
+    );
+    return [{ type: 'text', text: lines.join('\n') }];
+  }
+
+  async openTab(url?: string): Promise<ToolContent[]> {
+    const tabs = this.tabsApi();
+    if (!(await tabs.open(url)))
+      throw new Error(
+        `Could not open a tab: at most ${MAX_TABS} tabs, and only http(s) addresses.`,
+      );
+    return this.switched('Opened a new tab', Boolean(url));
+  }
+
+  async selectTab(id: number): Promise<ToolContent[]> {
+    if (!(await this.tabsApi().select(id))) throw new Error(`There is no tab ${id}.`);
+    return this.switched(`Switched to tab ${id}`, false);
+  }
+
+  async closeTab(id: number): Promise<ToolContent[]> {
+    const tabs = this.tabsApi();
+    if (!(await tabs.close(id))) throw new Error(`There is no tab ${id}.`);
+    this.page = tabs.page();
+    this.remembered = null;
+    return [{ type: 'text', text: `Closed tab ${id}.` }];
+  }
+
   async screenshot(): Promise<ToolContent[]> {
     return [{ type: 'image', data: await this.page.screenshot(), mimeType: 'image/png' }];
+  }
+
+  private tabsApi(): BrowserTabs {
+    if (!this.tabs) throw new Error('Tabs are not available.');
+    return this.tabs;
+  }
+
+  /** The active page changed: act on it from now on and drop refs of the old one. */
+  private async switched(what: string, loading: boolean): Promise<ToolContent[]> {
+    this.page = this.tabsApi().page();
+    this.remembered = null;
+    if (loading) return this.afterLoad();
+    const { url, title } = this.page.state();
+    return [{ type: 'text', text: `${what}: ${title || '(untitled)'} <${url || 'blank'}>.` }];
   }
 
   private resolve(ref: string): number {

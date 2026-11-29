@@ -299,9 +299,18 @@ export interface BrowserBounds {
   height: number;
 }
 
+/** One tab of a project's browser panel. */
+export interface BrowserTab {
+  id: number;
+  title: string;
+  url: string;
+}
+
 /** What the browser toolbar shows for a project's page. */
 export interface BrowserState {
   cwd: string;
+  tabs: BrowserTab[];
+  activeTab: number;
   url: string;
   title: string;
   canGoBack: boolean;
@@ -310,5 +319,7 @@ export interface BrowserState {
   /** True when the last navigation failed. */
   failed: boolean;
 }
+
+export type BrowserTabAction = 'new' | 'select' | 'close';
 
 export type BrowserNavAction = 'back' | 'forward' | 'reload';

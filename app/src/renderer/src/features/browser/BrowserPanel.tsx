@@ -1,13 +1,25 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BrowserState } from '@luna/shared';
-import { ArrowLeft, ArrowRight, Bot, RotateCw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bot, Plus, RotateCw, X } from 'lucide-react';
 import { useOverlayOpen } from '../../components/overlay/overlay';
 import { luna } from '../../ipc/luna';
 import styles from './BrowserPanel.module.css';
+const MAX_TABS = 8;
+
+function tabLabel(url: string, title: string, blank: string): string {
+  if (title) return title;
+  try {
+    return new URL(url).host || blank;
+  } catch {
+    return blank;
+  }
+}
 
 const IDLE: BrowserState = {
   cwd: '',
+  tabs: [],
+  activeTab: 0,
   url: '',
   title: '',
   canGoBack: false,
@@ -84,6 +96,44 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
 
   return (
     <div className={styles.root}>
+      <div className={styles.tabs} role="tablist" aria-label={t('browser.tabs')}>
+        {state.tabs.map((tab) => (
+          <div
+            key={tab.id}
+            className={styles.tab}
+            data-active={tab.id === state.activeTab || undefined}
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab.id === state.activeTab}
+              className={styles.tabLabel}
+              title={tab.url || undefined}
+              onClick={() => void luna.browser.tab(cwd, 'select', { id: tab.id })}
+            >
+              {tabLabel(tab.url, tab.title, t('browser.newTab'))}
+            </button>
+            <button
+              type="button"
+              className={styles.tabClose}
+              aria-label={t('browser.closeTab')}
+              onClick={() => void luna.browser.tab(cwd, 'close', { id: tab.id })}
+            >
+              <X size={12} aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className={styles.iconButton}
+          aria-label={t('browser.newTab')}
+          title={t('browser.newTab')}
+          disabled={state.tabs.length >= MAX_TABS}
+          onClick={() => void luna.browser.tab(cwd, 'new')}
+        >
+          <Plus size={14} aria-hidden="true" />
+        </button>
+      </div>
       <form className={styles.bar} onSubmit={submit}>
         <button
           type="button"

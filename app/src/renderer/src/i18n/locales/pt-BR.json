@@ -176,6 +176,9 @@
     "empty": "Digite um endereço para ver seu app.",
     "invalid": "Digite um endereço http ou https.",
     "failed": "Não foi possível carregar esta página.",
+    "tabs": "Abas",
+    "newTab": "Nova aba",
+    "closeTab": "Fechar aba",
     "agents": "Permitir que agentes usem o navegador",
     "agentsOn": "Agentes podem usar este navegador",
     "agentsOff": "Agentes não podem usar este navegador"
