@@ -5,6 +5,7 @@ export interface AxNode {
   role?: { value?: unknown };
   name?: { value?: unknown };
   value?: { value?: unknown };
+  properties?: { name?: string; value?: { value?: unknown } }[];
   childIds?: string[];
   backendDOMNodeId?: number;
 }
@@ -36,6 +37,20 @@ const SKIPPED = new Set(['none', 'generic', 'InlineTextBox', 'LineBreak']);
 const MAX_LINES = 600;
 const MAX_TEXT = 200;
 
+/** The states an agent needs to read: whether a box is ticked, a control is usable, a menu is open. */
+function states(node: AxNode): string {
+  const out: string[] = [];
+  for (const { name, value } of node.properties ?? []) {
+    const v = value?.value;
+    if (name === 'checked')
+      out.push(v === true || v === 'true' ? 'checked' : v === 'mixed' ? 'mixed' : 'unchecked');
+    else if (name === 'expanded') out.push(v === true ? 'expanded' : 'collapsed');
+    else if (name === 'selected' && v === true) out.push('selected');
+    else if (name === 'disabled' && v === true) out.push('disabled');
+  }
+  return out.join(' ');
+}
+
 const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
 const clip = (s: string): string => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}…` : s);
 
@@ -57,6 +72,8 @@ export function buildSnapshot(nodes: AxNode[]): Snapshot {
       let line = `${'  '.repeat(depth)}- ${role}`;
       if (name) line += ` "${name}"`;
       if (value) line += ` value="${value}"`;
+      const state = states(node);
+      if (state) line += ` (${state})`;
       if (INTERACTIVE.has(role) && node.backendDOMNodeId !== undefined) {
         count += 1;
         refs.set(`e${count}`, node.backendDOMNodeId);
