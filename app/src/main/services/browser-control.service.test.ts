@@ -91,6 +91,15 @@ describe('buildSnapshot', () => {
     expect(text).toContain('image "Avatar" [@e1]');
   });
 
+  it('reads iframes after the main page with their own refs', () => {
+    const main = [node('r', 'RootWebArea', 'P', ['b']), node('b', 'button', 'Outer', [], 1)];
+    const inner = [node('fr', 'RootWebArea', 'F', ['x']), node('x', 'button', 'Inner', [], 2)];
+    const { text, refs } = buildSnapshot(main, [{ url: 'http://f/', nodes: inner }]);
+    expect(text).toContain('- frame <http://f/>');
+    expect(text).toContain('button "Inner" [@e2]');
+    expect(refs.get('e2')).toBe(2);
+  });
+
   it('cuts very long pages', () => {
     const many = Array.from({ length: 700 }, (_, i) => node(`n${i}`, 'heading', `H${i}`));
     const root = node(
