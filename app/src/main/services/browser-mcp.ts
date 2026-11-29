@@ -1,21 +1,21 @@
 import type { BrowserControl, ToolContent } from './browser-control.service';
 
-interface Tool {
+export interface Tool<C = BrowserControl> {
   name: string;
   description: string;
   inputSchema: Record<string, unknown>;
-  run(control: BrowserControl, args: Record<string, unknown>): Promise<ToolContent[]>;
+  run(control: C, args: Record<string, unknown>): Promise<ToolContent[]>;
 }
 
-const object = (properties: Record<string, unknown>, required: string[] = []) => ({
+export const object = (properties: Record<string, unknown>, required: string[] = []) => ({
   type: 'object',
   properties,
   required,
 });
-const text = (description: string) => ({ type: 'string', description });
-const noArgs = object({});
+export const text = (description: string) => ({ type: 'string', description });
+export const noArgs = object({});
 
-const arg = (args: Record<string, unknown>, key: string): string => {
+export const arg = (args: Record<string, unknown>, key: string): string => {
   const v = args[key];
   if (typeof v !== 'string' || !v) throw new Error(`Missing "${key}".`);
   return v;
@@ -190,9 +190,11 @@ const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
  * Answers one MCP (JSON-RPC) message. Returns null for notifications, which get no reply.
  * `control` is looked up lazily so that a page is only opened when a tool actually runs.
  */
-export async function handleMcp(
+export async function handleMcp<C = BrowserControl>(
   message: unknown,
-  control: () => BrowserControl,
+  control: () => C,
+  tools: Tool<C>[] = TOOLS as unknown as Tool<C>[],
+  serverName = 'luna-app-browser',
 ): Promise<Record<string, unknown> | null> {
   if (!isObject(message)) return rpcError(null, -32600, 'Invalid request');
   const { id, method, params } = message as RpcRequest;
@@ -204,13 +206,13 @@ export async function handleMcp(
       return reply({
         protocolVersion: PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: 'luna-app-browser', version: '1' },
+        serverInfo: { name: serverName, version: '1' },
       });
     case 'ping':
       return reply({});
     case 'tools/list':
       return reply({
-        tools: TOOLS.map(({ name, description, inputSchema }) => ({
+        tools: tools.map(({ name, description, inputSchema }) => ({
           name,
           description,
           inputSchema,
@@ -218,7 +220,7 @@ export async function handleMcp(
       });
     case 'tools/call': {
       const p = isObject(params) ? params : {};
-      const tool = TOOLS.find((t) => t.name === p['name']);
+      const tool = tools.find((t) => t.name === p['name']);
       if (!tool) return rpcError(id, -32602, 'Unknown tool');
       try {
         const args = isObject(p['arguments']) ? p['arguments'] : {};

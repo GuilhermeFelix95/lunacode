@@ -1,4 +1,5 @@
 import { app, BrowserWindow, Menu, utilityProcess } from 'electron';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createAntigravityAdapter } from '@luna/adapter-antigravity';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
@@ -16,10 +17,16 @@ import { AppInfoService } from './services/app-info.service';
 import { BrowserAgentControl } from './services/browser-agent-control.service';
 import { BrowserMcpServer } from './services/browser-mcp-server';
 import { BrowserService } from './services/browser.service';
+import { ComputerControl } from './services/computer-control.service';
+import { ComputerMcpServer } from './services/computer-mcp-server';
+import { ComputerRuntime } from './services/computer-runtime.service';
+import { spawnPowerShellRuntime } from './services/computer-runtime-process';
+import { ComputerSettingsStore } from './services/computer-settings.service';
 import { ConversationLayoutService } from './services/conversation-layout.service';
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
 import { PluginRuntime } from './services/plugin-runtime.service';
+import computerRuntimeSource from './native/computer-runtime.ps1?raw';
 import pluginDocs from '../../../docs/plugins.md?raw';
 import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
@@ -30,6 +37,7 @@ import { applyCsp } from './security/csp';
 import { handlePluginScheme, registerPluginScheme } from './security/plugin-protocol';
 import { createTrustedOrigins } from './security/trusted-origins';
 import { createBrowserView } from './window/browser-view';
+import { createComputerOverlay } from './window/computer-overlay';
 import { createMainWindow } from './window/create-main-window';
 import { guardClose } from './window/guard-close';
 
@@ -87,6 +95,28 @@ export async function bootstrap(): Promise<void> {
     browser,
   );
   await browserAgent.load();
+  const computerSettings = new ComputerSettingsStore(
+    join(app.getPath('userData'), 'computer-use.json'),
+  );
+  await computerSettings.load();
+  const computerScript = join(app.getPath('userData'), 'computer-runtime.ps1');
+  const computerRuntime = new ComputerRuntime(() => spawnPowerShellRuntime(computerScript));
+  const overlay = createComputerOverlay(() => computerControl.stop());
+  const computerControl = new ComputerControl(
+    computerRuntime,
+    () => computerSettings.get(),
+    (active) => (active ? overlay.show() : overlay.hide()),
+  );
+  const computerMcp = new ComputerMcpServer(computerControl);
+  if (process.platform === 'win32') {
+    await writeFile(computerScript, computerRuntimeSource, 'utf8');
+    void computerMcp.start().catch(() => undefined);
+  }
+  app.on('will-quit', () => {
+    computerMcp.stop();
+    computerRuntime.stop();
+    overlay.hide();
+  });
   const sessions = new SessionManager(
     registry,
     (envelope) => {
@@ -94,7 +124,7 @@ export async function bootstrap(): Promise<void> {
         win.webContents.send(IpcEvent.SessionEvent, envelope);
       }
     },
-    (cwd) => browserMcp.configFor(cwd),
+    (cwd) => [...browserMcp.configFor(cwd), ...computerMcp.configFor()],
   );
   app.on('before-quit', () => sessions.closeAll());
   const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
@@ -145,6 +175,8 @@ export async function bootstrap(): Promise<void> {
       appInfo,
       browser,
       browserAgent,
+      computerControl,
+      computerSettings,
       conversationLayout: new ConversationLayoutService(
         join(app.getPath('userData'), 'conversation-layout.json'),
       ),

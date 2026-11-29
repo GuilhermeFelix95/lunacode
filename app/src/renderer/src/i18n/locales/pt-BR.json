@@ -15,7 +15,12 @@
     "browserDescription": "Faz uma tarefa no painel do navegador do Luna",
     "browserHint": "<tarefa>",
     "title": "Comandos e skills",
-    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin", "luna": "Luna" }
+    "origin": {
+      "cli": "CLI",
+      "skill": "Skill",
+      "plugin": "Plugin",
+      "luna": "Luna"
+    }
   },
   "usage": {
     "title": "Uso do plano",
@@ -454,5 +459,21 @@
   "markdown": {
     "copy": "Copiar",
     "copied": "Copiado"
+  },
+  "computer": {
+    "name": "Controle do computador",
+    "description": "Permite que agentes vejam e controlem apps neste computador (Windows).",
+    "toggle": "Permitir que agentes controlem o computador",
+    "level": "Nível de segurança",
+    "gotIt": "Entendi",
+    "notice": "Agentes agora podem ver sua tela e usar mouse e teclado. Uma borda roxa e um botão Parar aparecem enquanto isso; pressione Ctrl+Alt+Esc para parar a qualquer momento.",
+    "levels": {
+      "open": "Tudo liberado",
+      "balanced": "Equilibrado",
+      "strict": "Restrito",
+      "openHint": "Sem bloqueios: agentes podem usar qualquer app.",
+      "balancedHint": "Bloqueia gerenciadores de senha, recusa apps de administrador e oculta campos de senha.",
+      "strictHint": "Equilibrado, mais só apps já abertos quando a Luna iniciou; sem ferramentas de sistema nem atalhos com a tecla Windows."
+    }
   }
 }
