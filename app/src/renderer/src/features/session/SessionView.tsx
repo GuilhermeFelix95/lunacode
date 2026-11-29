@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button/Button';
+import { Mascot } from '../../components/Mascot/Mascot';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
 import { AgentTabs } from './AgentTabs';
@@ -53,6 +54,7 @@ export function SessionView({
           <div className={styles.column} ref={contentRef}>
             {session.draft && session.items.length === 0 && (
               <div className={styles.draftIntro}>
+                <Mascot size={140} />
                 <h1>{t('onboarding.conversationTitle')}</h1>
                 <p>
                   {t('onboarding.conversationBody', {

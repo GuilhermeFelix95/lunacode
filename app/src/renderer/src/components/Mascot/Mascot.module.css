@@ -1,0 +1,87 @@
+.root {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  --mascot-cycle: 5s;
+}
+.root[data-busy] {
+  --mascot-cycle: 2.2s;
+}
+
+.art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 90%;
+  animation: breathe var(--mascot-cycle) ease-in-out infinite;
+  user-select: none;
+}
+
+.glow {
+  position: absolute;
+  inset: 8% 4% 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(160 90 255 / 0.45), transparent 68%);
+  filter: blur(14px);
+  animation: glow var(--mascot-cycle) ease-in-out infinite;
+}
+
+/* Eye centers measured on the 1312x1199 artwork, then scaled to the box. */
+.eye {
+  position: absolute;
+  width: 12%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(220 190 255 / 0.9), transparent 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: shimmer var(--mascot-cycle) ease-in-out infinite;
+}
+.eyeLeft {
+  left: 38%;
+  top: 29%;
+}
+.eyeRight {
+  left: 62%;
+  top: 31%;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2%) scale(1.02);
+  }
+}
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art,
+  .glow,
+  .eye {
+    animation: none;
+  }
+  .eye {
+    opacity: 0;
+  }
+}
