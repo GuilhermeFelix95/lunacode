@@ -6,6 +6,8 @@ import { handleMcp } from './browser-mcp';
 
 const MAX_BODY = 1_000_000;
 const NAME = 'luna-browser';
+const OFF_MESSAGE =
+  'The user turned off agent control of the Luna browser panel. Ask them to turn it back on.';
 
 /**
  * A local MCP endpoint (loopback only, random port, random token per run) that lets a CLI
@@ -31,7 +33,7 @@ export class BrowserMcpServer {
     this.server = server;
   }
 
-  /** While off, no session is given the endpoint and calls from running sessions are refused. */
+  /** While off, tool calls answer with an error, so the switch applies to running sessions too. */
   setEnabled(on: boolean): void {
     this.enabled = on;
   }
@@ -47,7 +49,7 @@ export class BrowserMcpServer {
 
   /** The entry to hand to a CLI session for this project, or none while the server is down. */
   configFor(cwd: string): McpServerConfig[] {
-    if (!this.server || !this.enabled) return [];
+    if (!this.server) return [];
     return [
       {
         name: NAME,
@@ -84,10 +86,14 @@ export class BrowserMcpServer {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     if (!this.authorized(req)) return send(401);
     if (url.pathname !== '/mcp') return send(404);
-    if (!this.enabled) return send(403);
     if (req.method !== 'POST') return send(405);
     const cwd = url.searchParams.get('cwd');
     if (!cwd) return send(400);
+
+    const control = (): BrowserControl => {
+      if (!this.enabled) throw new Error(OFF_MESSAGE);
+      return this.control(cwd);
+    };
 
     let message: unknown;
     try {
@@ -96,10 +102,8 @@ export class BrowserMcpServer {
       return send(400);
     }
     const reply = Array.isArray(message)
-      ? (await Promise.all(message.map((m) => handleMcp(m, () => this.control(cwd))))).filter(
-          (r) => r !== null,
-        )
-      : await handleMcp(message, () => this.control(cwd));
+      ? (await Promise.all(message.map((m) => handleMcp(m, control)))).filter((r) => r !== null)
+      : await handleMcp(message, control);
     if (reply === null || (Array.isArray(reply) && reply.length === 0)) return send(202);
     send(200, reply);
   }

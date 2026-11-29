@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
+import { useOverlay } from '../overlay/overlay';
 import styles from './ChoiceDialog.module.css';
 
 export interface ChoiceOption {
@@ -26,6 +27,7 @@ const ENABLED = 'button[data-option]:not(:disabled)';
 /** Modal with large option cards. Digits 1-9 pick, arrows move the focus, Escape closes. */
 export function ChoiceDialog({ title, subtitle, options, onClose }: ChoiceDialogProps) {
   const { t } = useTranslation();
+  useOverlay();
   const ref = useRef<HTMLDivElement>(null);
   const latest = useRef(options);
   latest.current = options;
