@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createAntigravityAdapter } from '@luna/adapter-antigravity';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { createCodexAdapter } from '@luna/adapter-codex';
+import { createOpenCodeAdapter } from '@luna/adapter-opencode';
 import { IpcEvent, type TerminalDataEvent, type TerminalExitEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
@@ -51,6 +52,7 @@ export async function bootstrap(): Promise<void> {
     createClaudeCodeAdapter(),
     createCodexAdapter(),
     createAntigravityAdapter(),
+    createOpenCodeAdapter(),
   ]);
   const sessions = new SessionManager(registry, (envelope) => {
     for (const win of BrowserWindow.getAllWindows()) {

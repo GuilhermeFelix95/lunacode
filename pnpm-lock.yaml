@@ -237,6 +237,19 @@ importers:
         specifier: ^26.6.11
         version: 26.6.11
 
+  adapters/opencode:
+    dependencies:
+      '@luna/adapter-core':
+        specifier: workspace:*
+        version: link:../core
+      '@luna/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+
   app:
     dependencies:
       '@monaco-editor/react':
@@ -279,6 +292,9 @@ importers:
       '@luna/adapter-codex':
         specifier: workspace:*
         version: link:../adapters/codex
+      '@luna/adapter-opencode':
+        specifier: workspace:*
+        version: link:../adapters/opencode
       '@luna/shared':
         specifier: workspace:*
         version: link:../shared
