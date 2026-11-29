@@ -146,6 +146,22 @@ describe('BrowserControl', () => {
     expect(JSON.stringify(out)).toContain('Dialogs accepted: alert \\"I am a JS Alert\\"');
   });
 
+  it('picks a dropdown option and refuses what is not a dropdown', async () => {
+    const base = fakePage();
+    let answer = 'ok';
+    const cdp = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+      if (method === 'Runtime.callFunctionOn') return { result: { value: answer } };
+      return base.page.cdp(method, params);
+    });
+    const control = new BrowserControl({ ...base.page, cdp }, noWait);
+    await control.snapshot();
+    expect(JSON.stringify(await control.select('@e1', 'Option 2'))).toContain('Selected');
+    answer = 'no-option';
+    await expect(control.select('@e1', 'Nope')).rejects.toThrow(/no option/);
+    answer = 'not-select';
+    await expect(control.select('@e1', 'x')).rejects.toThrow(/not a dropdown/);
+  });
+
   it('refuses refs before a snapshot, unknown refs and refs from an older page', async () => {
     const { page, setUrl } = fakePage();
     const control = new BrowserControl(page, noWait);
