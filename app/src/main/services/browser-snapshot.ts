@@ -56,8 +56,12 @@ const str = (v: unknown): string => (typeof v === 'string' ? v.replace(/\s+/g, '
 const clip = (s: string): string => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}…` : s);
 
 /** Turns the accessibility tree into text an agent can read, numbering what it can act on. */
-export function buildSnapshot(nodes: AxNode[]): Snapshot {
-  const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+/** Pages inside iframes come after the main page, each under a `frame` line. */
+export function buildSnapshot(
+  nodes: AxNode[],
+  frames: { url: string; nodes: AxNode[] }[] = [],
+): Snapshot {
+  let byId = new Map(nodes.map((n) => [n.nodeId, n]));
   const refs = new Map<string, number>();
   const lines: string[] = [];
   let count = 0;
@@ -93,6 +97,13 @@ export function buildSnapshot(nodes: AxNode[]): Snapshot {
 
   const root = nodes[0];
   if (root) visit(root, 0);
+  for (const frame of frames) {
+    const frameRoot = frame.nodes[0];
+    if (!frameRoot || lines.length >= MAX_LINES) continue;
+    byId = new Map(frame.nodes.map((n) => [n.nodeId, n]));
+    lines.push(`- frame <${clip(frame.url)}>`);
+    visit(frameRoot, 1);
+  }
   if (lines.length >= MAX_LINES) lines.push('- … (page truncated)');
   return { text: lines.join('\n'), refs };
 }

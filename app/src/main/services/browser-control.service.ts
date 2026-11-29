@@ -103,10 +103,31 @@ export class BrowserControl {
     await this.page.cdp('Accessibility.enable');
     const tree = obj(await this.page.cdp('Accessibility.getFullAXTree'));
     const nodes = Array.isArray(tree['nodes']) ? (tree['nodes'] as AxNode[]) : [];
-    const { text, refs } = buildSnapshot(nodes);
+    const { text, refs } = buildSnapshot(nodes, await this.frameTrees());
     const { url, title } = this.page.state();
     this.remembered = { url, refs };
     return [{ type: 'text', text: `Page: ${title || '(untitled)'} <${url}>\n${text}` }];
+  }
+
+  /** The accessibility trees of the iframes the page can see, which the main tree leaves out. */
+  private async frameTrees(): Promise<{ url: string; nodes: AxNode[] }[]> {
+    try {
+      const tree = obj(obj(await this.page.cdp('Page.getFrameTree'))['frameTree']);
+      const children = Array.isArray(tree['childFrames']) ? tree['childFrames'] : [];
+      const out: { url: string; nodes: AxNode[] }[] = [];
+      for (const child of children) {
+        const frame = obj(obj(child)['frame']);
+        const frameId = frame['id'];
+        if (typeof frameId !== 'string') continue;
+        const sub = obj(await this.page.cdp('Accessibility.getFullAXTree', { frameId }));
+        const nodes = Array.isArray(sub['nodes']) ? (sub['nodes'] as AxNode[]) : [];
+        out.push({ url: String(frame['url'] ?? ''), nodes });
+      }
+      return out;
+    } catch {
+      // A frame that cannot be read must not break reading the page.
+      return [];
+    }
   }
 
   async click(ref: string): Promise<ToolContent[]> {
