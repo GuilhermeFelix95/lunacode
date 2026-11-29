@@ -11,7 +11,7 @@
 /* Always visible, right beside the window controls. */
 .toggle {
   position: fixed;
-  z-index: 2;
+  z-index: 30;
   /* Sits over the draggable header, so it must opt out or clicks start a window drag. */
   -webkit-app-region: no-drag;
   top: 0;

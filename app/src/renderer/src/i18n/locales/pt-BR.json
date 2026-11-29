@@ -596,5 +596,22 @@
     "install": "Reiniciar e instalar",
     "openRelease": "Abrir release",
     "notes": "Notas da versão"
+  },
+  "notifications": {
+    "sound": "Toque de notificação",
+    "soundHint": "Toca um alerta sonoro discreto quando o agente concluir ou precisar de permissão.",
+    "desktop": "Notificações do Windows",
+    "desktopHint": "Exibe a notificação nativa do sistema quando o Luna estiver em segundo plano.",
+    "on": "Ligado",
+    "off": "Desligado",
+    "test": "Testar",
+    "testTitle": "Notificações do Luna ativas",
+    "testBody": "Toque sonoro e janela do Windows funcionando.",
+    "doneTitle": "Luna — Resposta pronta",
+    "doneBody": "Seu agente finalizou a tarefa.",
+    "permissionTitle": "Luna — Atenção necessária",
+    "permissionBody": "Um agente está aguardando sua aprovação ou resposta.",
+    "errorTitle": "Luna — Falha na tarefa",
+    "errorBody": "Um agente reportou um erro."
   }
 }

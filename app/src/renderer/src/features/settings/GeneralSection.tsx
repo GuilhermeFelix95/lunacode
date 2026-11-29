@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { Download, ExternalLink, RefreshCw, RotateCcw } from 'lucide-react';
+import { Bell, Download, ExternalLink, RefreshCw, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { LANGUAGES, setLanguage } from '../../i18n';
+import { useNotificationsStore } from '../notifications/notifications.store';
 import { useUpdaterState, useUpdaterStore } from './use-updater';
 import styles from './SettingsModal.module.css';
 
@@ -16,6 +17,11 @@ export function GeneralSection() {
   const download = useUpdaterStore((s) => s.download);
   const install = useUpdaterStore((s) => s.install);
   const openRelease = useUpdaterStore((s) => s.openRelease);
+  const soundEnabled = useNotificationsStore((s) => s.soundEnabled);
+  const desktopEnabled = useNotificationsStore((s) => s.desktopEnabled);
+  const setSoundEnabled = useNotificationsStore((s) => s.setSoundEnabled);
+  const setDesktopEnabled = useNotificationsStore((s) => s.setDesktopEnabled);
+  const notify = useNotificationsStore((s) => s.notify);
 
   const statusText = (() => {
     if (!update) return null;
@@ -102,6 +108,69 @@ export function GeneralSection() {
               {update?.status === 'checking' ? t('updater.checking') : t('updater.check')}
             </Button>
           )}
+        </div>
+      </div>
+      <div className={styles.row}>
+        <div>
+          <b>{t('notifications.sound')}</b>
+          <span className={styles.hint}>{t('notifications.soundHint')}</span>
+        </div>
+        <div className={styles.seg} role="radiogroup" aria-label={t('notifications.sound')}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={soundEnabled}
+            onClick={() => setSoundEnabled(true)}
+          >
+            {t('notifications.on')}
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!soundEnabled}
+            onClick={() => setSoundEnabled(false)}
+          >
+            {t('notifications.off')}
+          </button>
+        </div>
+      </div>
+      <div className={styles.row}>
+        <div>
+          <b>{t('notifications.desktop')}</b>
+          <span className={styles.hint}>{t('notifications.desktopHint')}</span>
+        </div>
+        <div className={styles.actions}>
+          <div className={styles.seg} role="radiogroup" aria-label={t('notifications.desktop')}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={desktopEnabled}
+              onClick={() => setDesktopEnabled(true)}
+            >
+              {t('notifications.on')}
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={!desktopEnabled}
+              onClick={() => setDesktopEnabled(false)}
+            >
+              {t('notifications.off')}
+            </button>
+          </div>
+          <Button
+            onClick={() =>
+              notify({
+                tone: 'done',
+                title: t('notifications.testTitle'),
+                body: t('notifications.testBody'),
+                forceDesktop: true,
+              })
+            }
+          >
+            <Bell size={13} strokeWidth={2} aria-hidden="true" />
+            {t('notifications.test')}
+          </Button>
         </div>
       </div>
       <div className={styles.row}>

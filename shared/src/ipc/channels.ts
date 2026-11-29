@@ -2,6 +2,7 @@
 export const IpcChannel = {
   AppGetInfo: 'app:get-info',
   AppSetTitleBar: 'app:set-title-bar',
+  AppNotify: 'app:notify',
   CliList: 'cli:list',
   DialogPickFolder: 'dialog:pick-folder',
   WorkspaceDefaultFolder: 'workspace:default-folder',

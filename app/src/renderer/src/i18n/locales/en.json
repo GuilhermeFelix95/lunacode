@@ -596,5 +596,22 @@
     "install": "Restart & install",
     "openRelease": "Open release",
     "notes": "Release notes"
+  },
+  "notifications": {
+    "sound": "Notification sound",
+    "soundHint": "Play a subtle Luna chime when an agent finishes or needs approval.",
+    "desktop": "Windows notifications",
+    "desktopHint": "Show a native desktop toast when Luna is in the background.",
+    "on": "On",
+    "off": "Off",
+    "test": "Test",
+    "testTitle": "Luna notifications active",
+    "testBody": "Sound and desktop alerts are ready.",
+    "doneTitle": "Luna — Response ready",
+    "doneBody": "Your agent finished the task.",
+    "permissionTitle": "Luna — Attention needed",
+    "permissionBody": "An agent is waiting for your approval or answer.",
+    "errorTitle": "Luna — Task failed",
+    "errorBody": "An agent reported an error."
   }
 }
