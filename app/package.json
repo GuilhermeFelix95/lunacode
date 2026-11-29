@@ -2,6 +2,9 @@
   "name": "@luna/app",
   "version": "1.0.0",
   "private": true,
+  "description": "Luna — Agentic Development Environment for orchestrating coding CLIs",
+  "author": "Guilherme Felix <guilhermefelix@users.noreply.github.com>",
+  "homepage": "https://github.com/GuilhermeFelix95/lunacode",
   "license": "Apache-2.0",
   "main": "./out/main/index.js",
   "scripts": {
@@ -89,7 +92,8 @@
         }
       ],
       "icon": "resources/icon-512.png",
-      "category": "Development"
+      "category": "Development",
+      "maintainer": "Guilherme Felix <guilhermefelix@users.noreply.github.com>"
     }
   },
   "devDependencies": {
