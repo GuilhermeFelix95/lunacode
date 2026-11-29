@@ -42,6 +42,12 @@
     "needsYou_one": "{{count}} precisa de você",
     "needsYou_other": "{{count}} precisam de você"
   },
+  "handoff": {
+    "title": "Transferir para outro agente",
+    "choose": "Continuar em",
+    "empty": "Ainda não há nada para transferir",
+    "shown": "Continuando o trabalho de {{from}}"
+  },
   "cli": {
     "notInstalled": "Não encontrada no PATH",
     "newSession": "Nova sessão",
