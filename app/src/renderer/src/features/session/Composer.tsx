@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Square } from 'lucide-react';
+import { ArrowUp, Square, X } from 'lucide-react';
 import type { CommandInfo } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
@@ -74,6 +74,9 @@ function EffortSelect({ session }: { session: SessionEntry }) {
 export function Composer({ session, cliName }: { session: SessionEntry; cliName: string }) {
   const { t } = useTranslation();
   const send = useSessionStore((s) => s.send);
+  const enqueue = useSessionStore((s) => s.enqueue);
+  const removeQueued = useSessionStore((s) => s.removeQueued);
+  const sendNow = useSessionStore((s) => s.sendNow);
   const interrupt = useSessionStore((s) => s.interrupt);
   const setDraftText = useSessionStore((s) => s.setDraftText);
   const text = session.draftText;
@@ -105,24 +108,26 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     setDraftText(session.localId, insert);
     setIndex(0);
   };
-  const canSend =
-    text.trim().length > 0 && !session.busy && !session.restoring && !session.restoreError;
+  const canSend = text.trim().length > 0 && !session.restoring && !session.restoreError;
 
   const submit = (): void => {
     if (!canSend) return;
     const value = text.trim();
     setDraftText(session.localId, '');
+    // While the agent works the message waits in the queue; otherwise it goes out now.
+    const deliver = (outgoing?: string): void =>
+      session.busy
+        ? enqueue(session.localId, value, outgoing)
+        : void send(session.localId, value, outgoing);
     if (isPluginCommand(value)) {
-      void luna.plugins
-        .drafts()
-        .then((r) => send(session.localId, value, pluginPrompt(value, r.dir, r.docs)));
+      void luna.plugins.drafts().then((r) => deliver(pluginPrompt(value, r.dir, r.docs)));
       return;
     }
     if (isBrowserCommand(value)) {
-      void send(session.localId, value, browserPrompt(value));
+      deliver(browserPrompt(value));
       return;
     }
-    void send(session.localId, value);
+    deliver();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
@@ -161,6 +166,31 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
             index={Math.min(index, matches.length - 1)}
             onPick={(c) => pick(c.insert)}
           />
+        )}
+        {session.queue.length > 0 && (
+          <ul className={styles.queue} aria-label={t('session.queue.title')}>
+            {session.queue.map((q) => (
+              <li key={q.id} className={styles.queued}>
+                <span className={styles.queuedText}>{q.text}</span>
+                <Button
+                  variant="secondary"
+                  onClick={() => void sendNow(session.localId, q.id)}
+                  disabled={!session.busy}
+                >
+                  {t('session.queue.sendNow')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  iconOnly
+                  aria-label={t('session.queue.remove')}
+                  title={t('session.queue.remove')}
+                  onClick={() => removeQueued(session.localId, q.id)}
+                >
+                  <X size={14} strokeWidth={2} aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
         )}
         <textarea
           className={styles.input}

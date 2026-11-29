@@ -3,7 +3,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { luna, forget } = vi.hoisted(() => ({
   luna: {
     conversationLayout: { load: vi.fn(), save: vi.fn() },
-    session: { start: vi.fn(), send: vi.fn(), close: vi.fn(), setEffort: vi.fn() },
+    session: {
+      start: vi.fn(),
+      send: vi.fn(),
+      close: vi.fn(),
+      setEffort: vi.fn(),
+      interrupt: vi.fn(),
+    },
   },
   forget: vi.fn(),
 }));
@@ -361,5 +367,46 @@ describe('session store', () => {
     expect(updated.nativeSessionId).toBeUndefined();
     expect(updated.restoreError).toBeUndefined();
     expect(luna.session.start).not.toHaveBeenCalled();
+  });
+
+  it('queues messages while busy and sends the next one when the turn ends', async () => {
+    await useSessionStore.getState().initialize();
+    await useSessionStore.getState().start('codex', 'C:/work/queue');
+    const localId = useSessionStore.getState().activeId!;
+    const store = useSessionStore.getState();
+    store.enqueue(localId, 'first');
+    store.enqueue(localId, 'second', 'wrapped second');
+    expect(useSessionStore.getState().sessions[localId].queue.map((q) => q.text)).toEqual([
+      'first',
+      'second',
+    ]);
+
+    useSessionStore.getState().handleEvent({ localId, event: { type: 'turn_completed' } } as never);
+    await vi.waitFor(() => expect(luna.session.send).toHaveBeenCalledWith(localId, 'first'));
+    expect(useSessionStore.getState().sessions[localId].queue.map((q) => q.text)).toEqual([
+      'second',
+    ]);
+  });
+
+  it('send now moves the message to the front and interrupts the turn', async () => {
+    luna.session.interrupt.mockResolvedValue(undefined);
+    await useSessionStore.getState().initialize();
+    await useSessionStore.getState().start('codex', 'C:/work/queue');
+    const localId = useSessionStore.getState().activeId!;
+    useSessionStore.getState().enqueue(localId, 'first');
+    useSessionStore.getState().enqueue(localId, 'urgent');
+    const urgent = useSessionStore.getState().sessions[localId].queue[1]!.id;
+
+    await useSessionStore.getState().sendNow(localId, urgent);
+
+    expect(luna.session.interrupt).toHaveBeenCalledWith(localId);
+    expect(useSessionStore.getState().sessions[localId].queue.map((q) => q.text)).toEqual([
+      'urgent',
+      'first',
+    ]);
+    useSessionStore.getState().removeQueued(localId, urgent);
+    expect(useSessionStore.getState().sessions[localId].queue.map((q) => q.text)).toEqual([
+      'first',
+    ]);
   });
 });

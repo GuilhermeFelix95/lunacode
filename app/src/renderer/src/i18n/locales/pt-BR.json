@@ -149,7 +149,12 @@
         "failed": "Permitido, mas falhou"
       }
     },
-    "scrollToEnd": "Ir para o fim"
+    "scrollToEnd": "Ir para o fim",
+    "queue": {
+      "title": "Mensagens na fila",
+      "sendNow": "Enviar agora",
+      "remove": "Remover da fila"
+    }
   },
   "layout": {
     "sidebar": "Minimizar ou expandir barra lateral",

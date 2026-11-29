@@ -10,6 +10,12 @@ import {
   type SessionState,
 } from './session.reducer';
 
+export interface QueuedMessage {
+  id: string;
+  text: string;
+  outgoing?: string;
+}
+
 export interface SessionEntry extends SessionState {
   localId: string;
   cliId: string;
@@ -24,6 +30,8 @@ export interface SessionEntry extends SessionState {
   connected: boolean;
   restoring: boolean;
   interrupted: boolean;
+  /** Messages typed while the agent was busy, sent in order as each turn ends. Memory only. */
+  queue: QueuedMessage[];
   nativeSessionId?: string;
   pendingFolder?: string;
   restoreError?: string;
@@ -49,6 +57,11 @@ interface SessionsStore {
   /** `text` is shown in the chat; `outgoing` (when given) is what the CLI receives instead. */
   send(localId: string, text: string, outgoing?: string): Promise<void>;
   respond(localId: string, requestId: string, decision: PermissionDecision): Promise<void>;
+  /** Holds a message until the agent is free. */
+  enqueue(localId: string, text: string, outgoing?: string): void;
+  removeQueued(localId: string, id: string): void;
+  /** Stops the current turn and sends this queued message next. */
+  sendNow(localId: string, id: string): Promise<void>;
   interrupt(localId: string): Promise<void>;
   setPermissionMode(localId: string, modeId: string): Promise<void>;
   setEffort(localId: string, effortId: string): Promise<void>;
@@ -96,6 +109,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
             connected: false,
             restoring: Boolean(item.nativeSessionId),
             interrupted: item.interrupted,
+            queue: [],
             ...(item.nativeSessionId && { nativeSessionId: item.nativeSessionId }),
           };
         }
@@ -134,6 +148,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
             connected: false,
             restoring: false,
             interrupted: false,
+            queue: [],
           },
         },
       }));
@@ -210,6 +225,7 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
         connected: false,
         restoring: false,
         interrupted: false,
+        queue: [],
       };
       set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
     },
@@ -244,6 +260,28 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
             restoreError: 'restore',
           }),
       }));
+      if (event.type !== 'turn_completed') return;
+      const next = get().sessions[localId]?.queue[0];
+      if (!next) return;
+      get().removeQueued(localId, next.id);
+      void get().send(localId, next.text, next.outgoing);
+    },
+
+    enqueue(localId, text, outgoing) {
+      const item: QueuedMessage = { id: crypto.randomUUID(), text, ...(outgoing && { outgoing }) };
+      update(localId, (s) => ({ ...s, queue: [...s.queue, item] }));
+    },
+
+    removeQueued(localId, id) {
+      update(localId, (s) => ({ ...s, queue: s.queue.filter((q) => q.id !== id) }));
+    },
+
+    async sendNow(localId, id) {
+      update(localId, (s) => {
+        const item = s.queue.find((q) => q.id === id);
+        return item ? { ...s, queue: [item, ...s.queue.filter((q) => q.id !== id)] } : s;
+      });
+      await get().interrupt(localId);
     },
 
     async send(localId, text, outgoing) {
