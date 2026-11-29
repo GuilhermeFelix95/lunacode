@@ -4,10 +4,16 @@ import { createAntigravityAdapter } from '@luna/adapter-antigravity';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { createCodexAdapter } from '@luna/adapter-codex';
 import { createOpenCodeAdapter } from '@luna/adapter-opencode';
-import { IpcEvent, type TerminalDataEvent, type TerminalExitEvent } from '@luna/shared';
+import {
+  IpcEvent,
+  type BrowserState,
+  type TerminalDataEvent,
+  type TerminalExitEvent,
+} from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
+import { BrowserService } from './services/browser.service';
 import { ConversationLayoutService } from './services/conversation-layout.service';
 import { GitService } from './services/git.service';
 import { FileService } from './services/file.service';
@@ -21,6 +27,7 @@ import { WorkspaceService } from './services/workspace.service';
 import { applyCsp } from './security/csp';
 import { handlePluginScheme, registerPluginScheme } from './security/plugin-protocol';
 import { createTrustedOrigins } from './security/trusted-origins';
+import { createBrowserView } from './window/browser-view';
 import { createMainWindow } from './window/create-main-window';
 import { guardClose } from './window/guard-close';
 
@@ -72,6 +79,18 @@ export async function bootstrap(): Promise<void> {
     onExit: (event) => broadcast(IpcEvent.TerminalExit, event),
   });
   app.on('will-quit', () => terminal.killAll());
+  const browser = new BrowserService({
+    createView: (partition) => {
+      const [win] = BrowserWindow.getAllWindows();
+      if (!win) throw new Error('No window to draw the browser in');
+      return createBrowserView(win, partition);
+    },
+    onState: (state: BrowserState) => {
+      for (const win of BrowserWindow.getAllWindows())
+        win.webContents.send(IpcEvent.BrowserState, state);
+    },
+  });
+  app.on('will-quit', () => browser.hideAll());
   const plugins = new PluginService(app.getPath('userData'), app.getVersion());
   void plugins.installDocs(pluginDocs);
   handlePluginScheme(plugins);
@@ -106,6 +125,7 @@ export async function bootstrap(): Promise<void> {
   registerIpcHandlers(
     {
       appInfo,
+      browser,
       conversationLayout: new ConversationLayoutService(
         join(app.getPath('userData'), 'conversation-layout.json'),
       ),

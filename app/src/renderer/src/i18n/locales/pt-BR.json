@@ -165,12 +165,23 @@
     "keepOpen": "Manter aberto",
     "closeAnyway": "Fechar"
   },
+  "browser": {
+    "back": "Voltar",
+    "forward": "Avançar",
+    "reload": "Recarregar",
+    "address": "Endereço",
+    "placeholder": "localhost:3000",
+    "empty": "Digite um endereço para ver seu app.",
+    "invalid": "Digite um endereço http ou https.",
+    "failed": "Não foi possível carregar esta página."
+  },
   "explorer": {
     "panel": "Painel do projeto",
     "files": "Arquivos",
     "changes": "Mudanças",
     "git": "Git",
     "terminal": "Terminal",
+    "browser": "Navegador",
     "loading": "Carregando arquivos",
     "tryAgain": "Tentar de novo",
     "readFailed": "Não foi possível ler esta pasta.",
