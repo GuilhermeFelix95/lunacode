@@ -17,6 +17,7 @@
     "@luna/adapter-antigravity": "workspace:*",
     "@luna/adapter-claude-code": "workspace:*",
     "@luna/adapter-codex": "workspace:*",
+    "@luna/adapter-opencode": "workspace:*",
     "@luna/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@types/node": "^26.6.11",
