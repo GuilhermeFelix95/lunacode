@@ -13,6 +13,8 @@ import type {
   UsageInfo,
 } from '@luna/shared';
 
+import { readUsage } from './antigravity.usage';
+
 /** Not an ACP mode: it mirrors the `--dangerously-skip-permissions` flag, which only applies at launch. */
 const BYPASS_MODE = 'bypass';
 
@@ -262,9 +264,9 @@ export class AntigravitySession implements CliSession {
     return this.commands;
   }
 
-  /** `agy acp` reports context use but no plan quota windows. */
+  /** `agy acp` has no quota, so the plan limits come from `agy -p /usage`. */
   getUsage(): Promise<UsageInfo | null> {
-    return Promise.resolve(null);
+    return readUsage(this.executablePath, this.options.cwd);
   }
 
   setModel(modelId: string): Promise<void> {

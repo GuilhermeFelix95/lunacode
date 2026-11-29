@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useQueries } from '@tanstack/react-query';
 import { Gauge } from 'lucide-react';
@@ -108,8 +108,13 @@ function CliUsage({ cli, windows }: { cli: CliSummary; windows: UsageWindow[] })
         <AgentIcon cliId={cli.id} size={14} />
         <span>{cli.displayName}</span>
       </div>
-      {windows.map((w) => (
-        <WindowRow key={w.id} window={w} />
+      {windows.map((w, i) => (
+        <Fragment key={`${w.group ?? ''}-${w.id}`}>
+          {w.group && w.group !== windows[i - 1]?.group && (
+            <div className={styles.group}>{w.group}</div>
+          )}
+          <WindowRow window={w} />
+        </Fragment>
       ))}
     </div>
   );
