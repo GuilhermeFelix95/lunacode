@@ -299,6 +299,17 @@ export interface BrowserBounds {
   height: number;
 }
 
+/** How much computer control holds back: nothing, the usual protections, or a tight allowlist. */
+export type ComputerLevel = 'open' | 'balanced' | 'strict';
+
+/** The user's choices for agents controlling the whole desktop. */
+export interface ComputerSettings {
+  enabled: boolean;
+  level: ComputerLevel;
+  /** True once the first-run notice was shown. */
+  noticeSeen: boolean;
+}
+
 /** One tab of a project's browser panel. */
 export interface BrowserTab {
   id: number;

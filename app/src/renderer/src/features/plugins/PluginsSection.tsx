@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { PLUGIN_CATEGORIES, type PluginCategory, type PluginUpdateStatus } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
+import { ComputerUseCard } from './ComputerUseCard';
 import { InstallBox } from './InstallBox';
 import { PluginRow } from './PluginRow';
 import { usePlugins } from './use-plugins';
@@ -46,6 +47,7 @@ export function PluginsSection() {
       <h2 id="plugins-title" className={styles.title}>
         {t('plugins.title')}
       </h2>
+      <ComputerUseCard />
       <InstallBox />
       {failed ? (
         <div className={styles.stack}>

@@ -15,7 +15,12 @@
     "browserDescription": "Do a task in the Luna browser panel",
     "browserHint": "<task>",
     "title": "Commands and skills",
-    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin", "luna": "Luna" }
+    "origin": {
+      "cli": "CLI",
+      "skill": "Skill",
+      "plugin": "Plugin",
+      "luna": "Luna"
+    }
   },
   "usage": {
     "title": "Plan usage",
@@ -454,5 +459,21 @@
   "markdown": {
     "copy": "Copy",
     "copied": "Copied"
+  },
+  "computer": {
+    "name": "Computer use",
+    "description": "Lets agents see and control apps on this computer (Windows).",
+    "toggle": "Allow agents to control the computer",
+    "level": "Safety level",
+    "gotIt": "Got it",
+    "notice": "Agents can now see your screen and use the mouse and keyboard. A purple border and a Stop button show while they do; press Ctrl+Alt+Esc to stop at any time.",
+    "levels": {
+      "open": "Unrestricted",
+      "balanced": "Balanced",
+      "strict": "Restricted",
+      "openHint": "No blocks: agents can use any app.",
+      "balancedHint": "Blocks password managers, refuses admin apps and hides password fields.",
+      "strictHint": "Balanced, plus only apps already open when Luna started; no system tools or Windows-key shortcuts."
+    }
   }
 }

@@ -48,6 +48,10 @@ const api: LunaApi = {
       };
     },
   },
+  computer: {
+    get: () => ipcRenderer.invoke(IpcChannel.ComputerGet),
+    set: (patch) => ipcRenderer.invoke(IpcChannel.ComputerSet, patch),
+  },
   app: {
     getInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
     setTitleBar: (colors) => ipcRenderer.invoke(IpcChannel.AppSetTitleBar, colors),

@@ -7,6 +7,7 @@ import type {
   BrowserState,
   BrowserTabAction,
   CliSummary,
+  ComputerSettings,
   ConversationLayout,
   FileEntry,
   FilePathRequest,
@@ -172,6 +173,9 @@ export interface IpcContract {
   };
   [IpcChannel.BrowserAgentGet]: { request: void; response: boolean };
   [IpcChannel.BrowserAgentSet]: { request: { enabled: boolean }; response: void };
+  [IpcChannel.ComputerGet]: { request: void; response: ComputerSettings };
+  /** Changes some of the computer control settings and returns the result. */
+  [IpcChannel.ComputerSet]: { request: Partial<ComputerSettings>; response: ComputerSettings };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
 }
 
@@ -210,6 +214,10 @@ export interface LunaApi {
     getAgentControl(): Promise<boolean>;
     setAgentControl(enabled: boolean): Promise<void>;
     onState(listener: (state: BrowserState) => void): () => void;
+  };
+  computer: {
+    get(): Promise<ComputerSettings>;
+    set(patch: Partial<ComputerSettings>): Promise<ComputerSettings>;
   };
   app: {
     getInfo(): Promise<AppInfo>;

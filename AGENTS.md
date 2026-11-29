@@ -25,6 +25,7 @@ Luna is an open source (Apache-2.0) ADE (Agentic Development Environment): a GUI
 
 - Renderer: `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`.
 - All process/file access goes through typed IPC handled in the main process.
+- Computer use (built-in plugin, Windows) is on by default with a first-run notice and an always-visible border, Stop button and Ctrl+Alt+Esc; users pick its safety level in Plugins. This is Luna's own feature, not a CLI permission mode.
 - Telemetry off; Luna makes no network calls of its own (network belongs to the CLIs).
 - Never log prompts, outputs or tokens; log technical events only.
 
