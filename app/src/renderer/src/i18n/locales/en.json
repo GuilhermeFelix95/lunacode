@@ -20,7 +20,9 @@
       "skill": "Skill",
       "plugin": "Plugin",
       "luna": "Luna"
-    }
+    },
+    "computerDescription": "Do a task on your computer with computer use",
+    "visualsDescription": "Show a page in the Luna Visuals panel"
   },
   "usage": {
     "title": "Plan usage",
