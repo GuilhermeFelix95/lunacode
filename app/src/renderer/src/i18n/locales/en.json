@@ -207,6 +207,8 @@
     "actionFailed": "That did not work.",
     "detached": "Detached at {{head}}",
     "detachedShort": "detached",
+    "switchBranch": "Switch branch",
+    "searchBranch": "Find a branch",
     "detachedWarning": "You are not on a branch. New commits can be lost.",
     "merging": "Merging",
     "clean": "Clean",
