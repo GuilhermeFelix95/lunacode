@@ -119,6 +119,13 @@ export const COMPUTER_TOOLS: Tool<ComputerControl>[] = [
     run: (c, a) => c.closeWindow(num(a, 'hwnd')),
   },
   {
+    name: 'computer_move',
+    description:
+      'Move the pointer to an element or pixel without clicking, to hover (menus, tooltips). Brings the window to the front first.',
+    inputSchema: object({ ...target }),
+    run: (c, a) => c.move(point(a)),
+  },
+  {
     name: 'computer_scroll',
     description: 'Scroll at an element or pixel. dy > 0 scrolls down, dx > 0 scrolls right.',
     inputSchema: object({

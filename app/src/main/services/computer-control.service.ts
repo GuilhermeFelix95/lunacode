@@ -36,6 +36,22 @@ interface WindowInfo {
   focused: boolean;
 }
 
+/** Where the agent's cursor went, so the overlay can show it. */
+export interface PointerEvent {
+  x: number;
+  y: number;
+  kind: 'move' | 'click' | 'scroll' | 'drag';
+  fromX?: number;
+  fromY?: number;
+}
+
+interface Landed {
+  x: number;
+  y: number;
+  fromX?: number;
+  fromY?: number;
+}
+
 /** A point given as an element index of the last state, or as pixels. */
 export interface PointArgs {
   [key: string]: unknown;
@@ -66,6 +82,7 @@ export class ComputerControl {
     private readonly runtime: DesktopRuntime,
     private readonly settings: () => ComputerSettings,
     private readonly onActive: (active: boolean) => void = () => undefined,
+    private readonly onPointer: (event: PointerEvent) => void = () => undefined,
   ) {}
 
   isActive(): boolean {
@@ -134,8 +151,13 @@ export class ComputerControl {
     point: PointArgs,
     options: { button?: string; count?: number },
   ): Promise<ToolContent[]> {
-    await this.run('click', { ...point, ...options });
+    this.point('click', await this.run<Landed>('click', { ...point, ...options }));
     return say('Clicked.');
+  }
+
+  async move(point: PointArgs): Promise<ToolContent[]> {
+    this.point('move', await this.run<Landed>('move', point));
+    return say('Moved the pointer.');
   }
 
   async type(point: PointArgs & { text: string }): Promise<ToolContent[]> {
@@ -158,7 +180,7 @@ export class ComputerControl {
   }
 
   async scroll(point: PointArgs, dx: number, dy: number): Promise<ToolContent[]> {
-    await this.run('scroll', { ...point, dx, dy });
+    this.point('scroll', await this.run<Landed>('scroll', { ...point, dx, dy }));
     return say('Scrolled.');
   }
 
@@ -167,13 +189,26 @@ export class ComputerControl {
     to: { x: number; y: number },
     hwnd?: number,
   ): Promise<ToolContent[]> {
-    await this.run('drag', {
+    const landed = await this.run<Landed>('drag', {
       ...from,
       toX: to.x,
       toY: to.y,
       ...(hwnd !== undefined && { hwnd }),
     });
+    this.point('drag', landed);
     return say('Dragged.');
+  }
+
+  private point(kind: PointerEvent['kind'], landed: Landed): void {
+    if (typeof landed?.x === 'number' && typeof landed.y === 'number') {
+      const { x, y, fromX, fromY } = landed;
+      this.onPointer({
+        x,
+        y,
+        kind,
+        ...(fromX !== undefined && fromY !== undefined && { fromX, fromY }),
+      });
+    }
   }
 
   private async run<T = unknown>(cmd: string, args: Record<string, unknown> = {}): Promise<T> {

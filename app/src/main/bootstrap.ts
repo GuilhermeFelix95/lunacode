@@ -106,6 +106,7 @@ export async function bootstrap(): Promise<void> {
     computerRuntime,
     () => computerSettings.get(),
     (active) => (active ? overlay.show() : overlay.hide()),
+    (event) => overlay.pointer(event),
   );
   const computerMcp = new ComputerMcpServer(computerControl);
   if (process.platform === 'win32') {
