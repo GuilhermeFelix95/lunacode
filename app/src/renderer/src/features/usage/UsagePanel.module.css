@@ -31,9 +31,7 @@
 }
 
 .balloon {
-  position: absolute;
-  bottom: calc(100% + var(--space-2));
-  left: 0;
+  position: fixed;
   z-index: 20;
   width: 248px;
   display: flex;
@@ -44,10 +42,6 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
-}
-.balloon[data-collapsed] {
-  bottom: 0;
-  left: calc(100% + var(--space-2));
 }
 
 .cli {
