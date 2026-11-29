@@ -20,7 +20,7 @@ export interface BrowserTabs {
   /** The page of the active tab. */
   page(): Pick<
     BrowserViewHandle,
-    'load' | 'navigate' | 'state' | 'cdp' | 'screenshot' | 'takeDialogs'
+    'load' | 'navigate' | 'state' | 'cdp' | 'screenshot' | 'takeDialogs' | 'setDialogAnswer'
   >;
 }
 
@@ -40,6 +40,8 @@ export interface BrowserViewHandle {
   screenshot(): Promise<string>;
   /** Messages of the JavaScript dialogs (alert, confirm, prompt) answered since the last call. */
   takeDialogs(): string[];
+  /** Whether later dialogs are accepted (OK) or dismissed (Cancel). Accepted by default. */
+  setDialogAnswer(accept: boolean): void;
   destroy(): void;
 }
 

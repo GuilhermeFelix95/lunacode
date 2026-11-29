@@ -53,6 +53,7 @@ function fakePage(url = 'http://localhost:3000/') {
     cdp,
     screenshot: vi.fn(async () => 'PNG'),
     takeDialogs: vi.fn((): string[] => []),
+    setDialogAnswer: vi.fn(),
   };
   return { page, cdp, setUrl: (next: string) => (current = next) };
 }
@@ -157,11 +158,20 @@ describe('BrowserControl', () => {
 
   it('tells the agent which dialogs were accepted while it clicked', async () => {
     const { page } = clickPage(true);
-    page.takeDialogs = vi.fn(() => ['alert "I am a JS Alert"']);
+    page.takeDialogs = vi.fn(() => ['alert "I am a JS Alert" (accepted)']);
     const control = new BrowserControl(page, noWait);
     await control.snapshot();
     const out = await control.click('@e1');
-    expect(JSON.stringify(out)).toContain('Dialogs accepted: alert \\"I am a JS Alert\\"');
+    expect(JSON.stringify(out)).toContain('Dialogs: alert \\"I am a JS Alert\\" (accepted)');
+  });
+
+  it('lets the agent choose to dismiss dialogs', () => {
+    const { page } = fakePage();
+    const control = new BrowserControl(page, noWait);
+    expect(JSON.stringify(control.dialogs('dismiss'))).toContain('dismissed');
+    expect(page.setDialogAnswer).toHaveBeenLastCalledWith(false);
+    control.dialogs('accept');
+    expect(page.setDialogAnswer).toHaveBeenLastCalledWith(true);
   });
 
   it('moves the mouse over the element behind a ref', async () => {

@@ -16,6 +16,7 @@ const page = (): ControlledPage => ({
   cdp: vi.fn(async () => ({ nodes: [] })),
   screenshot: vi.fn(async () => 'PNG'),
   takeDialogs: vi.fn((): string[] => []),
+  setDialogAnswer: vi.fn(),
 });
 
 let server: BrowserMcpServer | undefined;

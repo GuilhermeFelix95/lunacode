@@ -15,6 +15,7 @@ export interface ControlledPage {
   screenshot(): Promise<string>;
   /** Messages of the JavaScript dialogs answered since the last call. */
   takeDialogs(): string[];
+  setDialogAnswer(accept: boolean): void;
 }
 
 export type ToolContent =
@@ -386,12 +387,23 @@ export class BrowserControl {
     return [{ type: 'image', data: await this.page.screenshot(), mimeType: 'image/png' }];
   }
 
-  /** Dialogs are accepted for the agent so the page never stays blocked; this tells it what they said. */
+  /** Chooses how later JavaScript dialogs (alert, confirm) are answered on this page. */
+  dialogs(answer: 'accept' | 'dismiss'): ToolContent[] {
+    this.page.setDialogAnswer(answer === 'accept');
+    return [
+      {
+        type: 'text',
+        text: `JavaScript dialogs will be ${answer === 'accept' ? 'accepted' : 'dismissed'}.`,
+      },
+    ];
+  }
+
+  /** Dialogs are answered for the agent so the page never stays blocked; this tells it what they said. */
   private async withDialogs(content: ToolContent[]): Promise<ToolContent[]> {
     await this.sleep(POLL_MS);
     const dialogs = this.page.takeDialogs();
     if (dialogs.length === 0) return content;
-    return [...content, { type: 'text', text: `Dialogs accepted: ${dialogs.join(' | ')}` }];
+    return [...content, { type: 'text', text: `Dialogs: ${dialogs.join(' | ')}` }];
   }
 
   private tabsApi(): BrowserTabs {
