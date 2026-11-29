@@ -129,7 +129,7 @@ describe('handleMcp', () => {
 
   it('answers initialize and lists the tools', async () => {
     const init = await handleMcp({ jsonrpc: '2.0', id: 1, method: 'initialize' }, control);
-    expect(init).toMatchObject({ id: 1, result: { serverInfo: { name: 'luna-browser' } } });
+    expect(init).toMatchObject({ id: 1, result: { serverInfo: { name: 'luna-app-browser' } } });
     const list = await handleMcp({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, control);
     const names = (list?.['result'] as { tools: { name: string }[] }).tools.map((t) => t.name);
     expect(names).toEqual(
