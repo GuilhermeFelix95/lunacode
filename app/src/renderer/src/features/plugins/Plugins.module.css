@@ -281,3 +281,31 @@
   background: var(--color-fill-2);
   color: var(--color-text);
 }
+
+.seg {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--color-fill-2);
+}
+.seg button {
+  padding: 3px var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: 400 12px/18px var(--font-sans);
+  cursor: pointer;
+}
+.seg button[aria-checked='true'] {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
