@@ -185,6 +185,19 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))
 
+  adapters/antigravity:
+    dependencies:
+      '@luna/adapter-core':
+        specifier: workspace:*
+        version: link:../core
+      '@luna/shared':
+        specifier: workspace:*
+        version: link:../../shared
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+
   adapters/claude-code:
     dependencies:
       '@anthropic-ai/claude-agent-sdk':
@@ -257,6 +270,9 @@ importers:
       '@fontsource-variable/geist-mono':
         specifier: ^5.3.0
         version: 5.3.0
+      '@luna/adapter-antigravity':
+        specifier: workspace:*
+        version: link:../adapters/antigravity
       '@luna/adapter-claude-code':
         specifier: workspace:*
         version: link:../adapters/claude-code
