@@ -6,3 +6,15 @@
   margin-top: -10px;
   padding-left: 3px;
 }
+
+/* Marks a build run from source, matching the DEV sticker on the icon. */
+.dev {
+  margin-left: var(--space-1);
+  padding: 0 6px;
+  border-radius: var(--radius-md);
+  background: #f58214;
+  color: #fff;
+  font: 600 10px/16px var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
