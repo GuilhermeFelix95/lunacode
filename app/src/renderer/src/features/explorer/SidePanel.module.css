@@ -3,7 +3,7 @@
   padding-top: env(titlebar-area-height, 0px);
   display: flex;
   flex-direction: column;
-  width: 300px;
+  width: var(--panel-w, 300px);
   min-height: 0;
   background: var(--color-fill-1);
 }
