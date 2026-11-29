@@ -5,6 +5,7 @@ import type { FileService } from '../services/file.service';
 import type { GitService } from '../services/git.service';
 import type { PluginRuntime } from '../services/plugin-runtime.service';
 import type { PluginService } from '../services/plugin.service';
+import type { TerminalService } from '../services/terminal.service';
 import type { SessionManager } from '../services/session-manager.service';
 import type { WorkspaceService } from '../services/workspace.service';
 import type { TrustedOrigins } from '../security/trusted-origins';
@@ -15,6 +16,7 @@ import { registerFsHandlers } from './handlers/fs.handler';
 import { registerGitHandlers } from './handlers/git.handler';
 import { registerPluginsHandlers } from './handlers/plugins.handler';
 import { registerSessionHandlers } from './handlers/session.handler';
+import { registerTerminalHandlers } from './handlers/terminal.handler';
 import { registerWorkspaceHandlers } from './handlers/workspace.handler';
 import { registerConversationLayoutHandlers } from './handlers/conversation-layout.handler';
 
@@ -27,6 +29,7 @@ export interface IpcServices {
   pluginRuntime: PluginRuntime;
   registry: AdapterRegistry;
   sessions: SessionManager;
+  terminal: TerminalService;
   workspace: WorkspaceService;
 }
 
@@ -39,6 +42,7 @@ export function registerIpcHandlers(services: IpcServices, trusted: TrustedOrigi
   registerGitHandlers(services, trusted);
   registerPluginsHandlers(services, trusted);
   registerSessionHandlers(services, trusted);
+  registerTerminalHandlers(services, trusted);
   registerWorkspaceHandlers(services, trusted);
   registerConversationLayoutHandlers(services, trusted);
 }

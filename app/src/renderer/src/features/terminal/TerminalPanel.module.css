@@ -1,0 +1,89 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+}
+.tab:hover {
+  background: var(--color-tint-hover-soft);
+}
+.tab[data-active='true'] {
+  background: var(--color-tint-selected);
+  color: var(--color-text);
+}
+
+.tabButton {
+  padding: 3px 0 3px var(--space-2);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 400 12px/18px var(--font-sans);
+  cursor: pointer;
+}
+
+.iconButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.iconButton:hover {
+  background: var(--color-tint-hover);
+  color: var(--color-text);
+}
+
+.shell {
+  flex: none;
+  max-width: 96px;
+  padding: 2px var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-2);
+  color: var(--color-text-muted);
+  font: 400 12px/18px var(--font-sans);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 0 0 var(--space-2);
+  overflow: hidden;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-text-muted);
+  font: 400 12px/18px var(--font-sans);
+}
