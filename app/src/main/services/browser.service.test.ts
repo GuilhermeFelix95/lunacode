@@ -181,4 +181,54 @@ describe('BrowserService', () => {
       views.every((v) => (v.handle.destroy as ReturnType<typeof vi.fn>).mock.calls.length),
     ).toBe(true);
   });
+
+  describe('tabs', () => {
+    it('starts with one tab and keeps only the active one alive', async () => {
+      const { service, views } = setup();
+      expect(service.show('/a', BOUNDS)).toMatchObject({ activeTab: 1, tabs: [{ id: 1 }] });
+      service.navigate('/a', 'localhost:3000/one');
+      expect(await service.tab('/a', 'new', undefined, 'localhost:3000/two')).toBe(true);
+      expect(views[0]?.handle.destroy).toHaveBeenCalled();
+      expect(views[1]?.url).toBe('http://localhost:3000/two');
+      const state = service.tabsFor('/a').list();
+      expect(state.tabs.map((t) => t.url)).toEqual([
+        'http://localhost:3000/one',
+        'http://localhost:3000/two',
+      ]);
+      expect(state.active).toBe(2);
+    });
+
+    it("restores a tab's address and scroll when switching back", async () => {
+      const { service, views } = setup();
+      service.show('/a', BOUNDS);
+      service.navigate('/a', 'localhost:3000/one');
+      if (views[0]) views[0].scroll = 90;
+      await service.tab('/a', 'new');
+      await service.tab('/a', 'select', 1);
+      expect(views[2]?.url).toBe('http://localhost:3000/one');
+      expect(views[2]?.handle.setScroll).toHaveBeenCalledWith(90);
+    });
+
+    it('allows at most 8 tabs and refuses bad addresses', async () => {
+      const { service } = setup();
+      service.show('/a', BOUNDS);
+      expect(await service.tab('/a', 'new', undefined, 'file:///etc/passwd')).toBe(false);
+      for (let i = 0; i < 7; i++) expect(await service.tab('/a', 'new')).toBe(true);
+      expect(await service.tab('/a', 'new')).toBe(false);
+      expect(service.tabsFor('/a').list().tabs).toHaveLength(8);
+    });
+
+    it('closes tabs, always leaving one', async () => {
+      const { service } = setup();
+      service.show('/a', BOUNDS);
+      await service.tab('/a', 'new');
+      expect(await service.tab('/a', 'close', 2)).toBe(true);
+      expect(service.tabsFor('/a').list()).toMatchObject({ active: 1 });
+      expect(await service.tab('/a', 'close', 1)).toBe(true);
+      const { tabs, active } = service.tabsFor('/a').list();
+      expect(tabs).toHaveLength(1);
+      expect(active).toBe(tabs[0]?.id);
+      expect(await service.tab('/a', 'close', 99)).toBe(false);
+    });
+  });
 });

@@ -12,6 +12,7 @@ export function registerBrowserHandlers(
   handle(IpcChannel.BrowserNavigate, trusted, (r) => browser.navigate(r.cwd, r.url));
   handle(IpcChannel.BrowserNav, trusted, (r) => browser.nav(r.cwd, r.action));
   handle(IpcChannel.BrowserHide, trusted, (r) => browser.hide(r.cwd));
+  handle(IpcChannel.BrowserTab, trusted, (r) => browser.tab(r.cwd, r.action, r.id, r.url));
   handle(IpcChannel.BrowserAgentGet, trusted, () => browserAgent.get());
   handle(IpcChannel.BrowserAgentSet, trusted, (r) => browserAgent.set(r.enabled));
 }

@@ -21,6 +21,12 @@ const arg = (args: Record<string, unknown>, key: string): string => {
   return v;
 };
 
+const tabId = (args: Record<string, unknown>): number => {
+  const v = args['id'];
+  if (typeof v !== 'number' || !Number.isInteger(v)) throw new Error('Missing "id".');
+  return v;
+};
+
 export const TOOLS: Tool[] = [
   {
     name: 'browser_navigate',
@@ -53,6 +59,30 @@ export const TOOLS: Tool[] = [
       ['ref', 'text'],
     ),
     run: (c, a) => c.type(arg(a, 'ref'), arg(a, 'text'), a['submit'] === true),
+  },
+  {
+    name: 'browser_tabs',
+    description: 'List the tabs of the browser panel. The active one is marked with *.',
+    inputSchema: noArgs,
+    run: (c) => c.listTabs(),
+  },
+  {
+    name: 'browser_new_tab',
+    description: 'Open a new tab (at most 8) and switch to it. Optionally open an address in it.',
+    inputSchema: object({ url: text('Address, e.g. localhost:3000') }),
+    run: (c, a) => c.openTab(typeof a['url'] === 'string' && a['url'] ? a['url'] : undefined),
+  },
+  {
+    name: 'browser_select_tab',
+    description: 'Switch to a tab by its id from browser_tabs. Take a new snapshot afterwards.',
+    inputSchema: object({ id: { type: 'number', description: 'Tab id' } }, ['id']),
+    run: (c, a) => c.selectTab(tabId(a)),
+  },
+  {
+    name: 'browser_close_tab',
+    description: 'Close a tab by its id from browser_tabs.',
+    inputSchema: object({ id: { type: 'number', description: 'Tab id' } }, ['id']),
+    run: (c, a) => c.closeTab(tabId(a)),
   },
   {
     name: 'browser_screenshot',

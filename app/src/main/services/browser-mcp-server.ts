@@ -2,6 +2,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { McpServerConfig } from '@luna/shared';
 import { BrowserControl, type ControlledPage } from './browser-control.service';
+import type { BrowserTabs } from './browser.service';
 import { handleMcp } from './browser-mcp';
 
 const MAX_BODY = 1_000_000;
@@ -20,7 +21,10 @@ export class BrowserMcpServer {
   private readonly token = randomBytes(32).toString('hex');
   private readonly controls = new Map<string, { page: ControlledPage; control: BrowserControl }>();
 
-  constructor(private readonly pageFor: (cwd: string) => ControlledPage) {}
+  constructor(
+    private readonly pageFor: (cwd: string) => ControlledPage,
+    private readonly tabsFor?: (cwd: string) => BrowserTabs,
+  ) {}
 
   async start(): Promise<void> {
     const server = createServer((req, res) => void this.handle(req, res));
@@ -73,7 +77,7 @@ export class BrowserMcpServer {
     const page = this.pageFor(cwd);
     const known = this.controls.get(cwd);
     if (known?.page === page) return known.control;
-    const control = new BrowserControl(page);
+    const control = new BrowserControl(page, undefined, this.tabsFor?.(cwd));
     this.controls.set(cwd, { page, control });
     return control;
   }

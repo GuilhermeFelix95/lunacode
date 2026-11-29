@@ -151,6 +151,51 @@ describe('BrowserControl', () => {
   });
 });
 
+describe('BrowserControl tabs', () => {
+  it('lists, opens and switches tabs, then acts on the new page', async () => {
+    const first = fakePage();
+    const second = fakePage('http://localhost:3000/two');
+    let active = first.page;
+    const tabs = {
+      list: () => ({
+        tabs: [
+          { id: 1, title: 'One', url: 'http://localhost:3000/' },
+          { id: 2, title: '', url: '' },
+        ],
+        active: active === first.page ? 1 : 2,
+      }),
+      open: vi.fn(async () => true),
+      select: vi.fn(async (id: number) => {
+        active = id === 1 ? first.page : second.page;
+        return true;
+      }),
+      close: vi.fn(async () => true),
+      page: () => active,
+    };
+    const control = new BrowserControl(first.page, noWait, tabs);
+    expect(JSON.stringify(await control.listTabs())).toContain('* Tab 1');
+    await control.snapshot();
+    await control.selectTab(2);
+    await expect(control.click('@e1')).rejects.toThrow(/snapshot first/);
+    await control.snapshot();
+    expect(second.cdp).toHaveBeenCalledWith('Accessibility.getFullAXTree');
+  });
+
+  it('explains when a tab cannot be opened', async () => {
+    const { page } = fakePage();
+    const tabs = {
+      list: () => ({ tabs: [], active: 0 }),
+      open: async () => false,
+      select: async () => false,
+      close: async () => false,
+      page: () => page,
+    };
+    const control = new BrowserControl(page, noWait, tabs);
+    await expect(control.openTab()).rejects.toThrow(/at most 8/);
+    await expect(control.selectTab(5)).rejects.toThrow(/no tab 5/);
+  });
+});
+
 describe('handleMcp', () => {
   const control = () => new BrowserControl(fakePage().page, noWait);
 
