@@ -71,14 +71,21 @@ describe('summarizeOrchestratorUsage', () => {
 describe('computeQuotaDeltas', () => {
   it('computes before/after quota deltas per CLI window', () => {
     const baseline: Record<string, UsageWindow[]> = {
-      'claude-code': [{ id: '5h', label: '5h', usedPercent: 12 }],
+      'claude-code': [{ id: 'five_hour', usedPercent: 12, resetsAt: null }],
     };
     const current: Record<string, UsageWindow[]> = {
-      'claude-code': [{ id: '5h', label: '5h', usedPercent: 15 }],
+      'claude-code': [{ id: 'five_hour', usedPercent: 15, resetsAt: null }],
     };
     const deltas = computeQuotaDeltas(baseline, current);
     expect(deltas).toEqual([
-      { cliId: 'claude-code', windowId: ':5h', label: '5h', before: 12, after: 15, delta: 3 },
+      {
+        cliId: 'claude-code',
+        windowId: ':five_hour',
+        label: '5h',
+        before: 12,
+        after: 15,
+        delta: 3,
+      },
     ]);
   });
 });

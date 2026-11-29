@@ -20,6 +20,7 @@ describe('OrchestratorMcpServer (HTTP MCP integration)', () => {
       ),
       start: vi.fn(async () => ({ localId: 'worker-1' })),
       setModel: vi.fn(async () => undefined),
+      close: vi.fn(),
       send: vi.fn((localId: string) => {
         queueMicrotask(() => {
           for (const fn of listeners) {

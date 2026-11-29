@@ -137,10 +137,11 @@ export function computeQuotaDeltas(
       if (!prev) continue;
       const before = Math.round(prev.usedPercent);
       const after = Math.round(cur.usedPercent);
+      const windowLabel = cur.id === 'five_hour' ? '5h' : '7d';
       rows.push({
         cliId,
         windowId: `${cur.group ?? ''}:${cur.id}`,
-        label: cur.group ? `${cur.group} · ${cur.label}` : cur.label,
+        label: cur.group ? `${cur.group} · ${windowLabel}` : windowLabel,
         before,
         after,
         delta: after - before,
