@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { delimiter, join } from 'node:path';
+import { posix, win32 } from 'node:path';
 import type {
   TerminalCreateRequest,
   TerminalCreateResult,
@@ -64,8 +64,9 @@ export function detectShells(
   pathValue: string,
   exists: (file: string) => boolean,
 ): ShellDefinition[] {
-  const dirs = pathValue.split(delimiter).filter(Boolean);
   const windows = platform === 'win32';
+  const { delimiter, join } = windows ? win32 : posix;
+  const dirs = pathValue.split(delimiter).filter(Boolean);
   const found: ShellDefinition[] = [];
   for (const shell of windows ? WINDOWS_SHELLS : POSIX_SHELLS) {
     const dir = dirs.find((d) => {
