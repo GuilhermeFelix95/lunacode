@@ -23,6 +23,11 @@ import type {
   PluginStatusItem,
   SessionEnvelope,
   StartSessionRequest,
+  TerminalCreateRequest,
+  TerminalCreateResult,
+  TerminalDataEvent,
+  TerminalExitEvent,
+  TerminalShell,
 } from './types';
 
 /** Request/response shape of every invoke-style channel. */
@@ -135,6 +140,16 @@ export interface IpcContract {
     response: void;
   };
   [IpcChannel.SessionClose]: { request: { localId: string }; response: void };
+  [IpcChannel.TerminalShells]: { request: void; response: TerminalShell[] };
+  [IpcChannel.TerminalCreate]: { request: TerminalCreateRequest; response: TerminalCreateResult };
+  [IpcChannel.TerminalWrite]: { request: { id: string; data: string }; response: void };
+  [IpcChannel.TerminalResize]: {
+    request: { id: string; cols: number; rows: number };
+    response: void;
+  };
+  [IpcChannel.TerminalKill]: { request: { id: string }; response: void };
+  /** True when any terminal has a program running besides its shell. */
+  [IpcChannel.TerminalBusy]: { request: void; response: boolean };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
 }
 
@@ -149,6 +164,15 @@ export type IpcResponse<C extends keyof IpcContract> = IpcContract[C]['response'
 
 /** API exposed to the renderer through `contextBridge`. */
 export interface LunaApi {
+  terminal: {
+    shells(): Promise<TerminalShell[]>;
+    create(request: TerminalCreateRequest): Promise<TerminalCreateResult>;
+    write(id: string, data: string): Promise<void>;
+    resize(id: string, cols: number, rows: number): Promise<void>;
+    kill(id: string): Promise<void>;
+    onData(listener: (event: TerminalDataEvent) => void): () => void;
+    onExit(listener: (event: TerminalExitEvent) => void): () => void;
+  };
   app: {
     getInfo(): Promise<AppInfo>;
     setTitleBar(colors: TitleBarColors): Promise<void>;

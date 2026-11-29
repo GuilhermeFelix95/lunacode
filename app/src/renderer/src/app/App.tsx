@@ -20,6 +20,7 @@ import { useApplyTheme } from '../features/theme/use-apply-theme';
 import { useTitleBarColors } from '../features/theme/use-title-bar-colors';
 import { useApplyPluginTheme } from '../features/theme/use-apply-plugin-theme';
 import { useCommandShortcuts } from '../features/commands/use-command-shortcuts';
+import { useTerminalShortcuts } from '../features/terminal/use-terminal-shortcuts';
 import { useLayoutStore } from '../features/layout/layout.store';
 import { SidebarHead } from '../features/sidebar/SidebarHead';
 import { CommandPalette } from '../features/commands/CommandPalette';
@@ -32,6 +33,7 @@ export function App() {
   useApplyPluginTheme();
   useTitleBarColors();
   useCommandShortcuts();
+  useTerminalShortcuts();
   useSessionEvents();
   useSessionShortcuts();
   const initialized = useSessionStore((s) => s.initialized);

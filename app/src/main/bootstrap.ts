@@ -2,7 +2,7 @@ import { app, BrowserWindow, Menu, utilityProcess } from 'electron';
 import { join } from 'node:path';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { createCodexAdapter } from '@luna/adapter-codex';
-import { IpcEvent } from '@luna/shared';
+import { IpcEvent, type TerminalDataEvent, type TerminalExitEvent } from '@luna/shared';
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
@@ -13,11 +13,14 @@ import { PluginRuntime } from './services/plugin-runtime.service';
 import pluginDocs from '../../../docs/plugins.md?raw';
 import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
+import { TerminalService } from './services/terminal.service';
+import { hasChildProcess, shellsOnPath, spawnPty } from './services/terminal-system';
 import { WorkspaceService } from './services/workspace.service';
 import { applyCsp } from './security/csp';
 import { handlePluginScheme, registerPluginScheme } from './security/plugin-protocol';
 import { createTrustedOrigins } from './security/trusted-origins';
 import { createMainWindow } from './window/create-main-window';
+import { guardClose } from './window/guard-close';
 
 /** Composition root: builds services, wires IPC and opens the first window. */
 export async function bootstrap(): Promise<void> {
@@ -49,6 +52,18 @@ export async function bootstrap(): Promise<void> {
     }
   });
   app.on('before-quit', () => sessions.closeAll());
+  const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
+    for (const win of BrowserWindow.getAllWindows()) win.webContents.send(channel, payload);
+  };
+  const terminal = new TerminalService({
+    spawn: spawnPty,
+    shells: shellsOnPath,
+    hasChildren: hasChildProcess,
+    env: process.env,
+    onData: (event) => broadcast(IpcEvent.TerminalData, event),
+    onExit: (event) => broadcast(IpcEvent.TerminalExit, event),
+  });
+  app.on('will-quit', () => terminal.killAll());
   const plugins = new PluginService(app.getPath('userData'), app.getVersion());
   void plugins.installDocs(pluginDocs);
   handlePluginScheme(plugins);
@@ -92,12 +107,17 @@ export async function bootstrap(): Promise<void> {
       pluginRuntime,
       registry,
       sessions,
+      terminal,
       workspace: new WorkspaceService(app.getPath('documents')),
     },
     trustedOrigins,
   );
 
-  const open = (): BrowserWindow => createMainWindow({ trustedOrigins });
+  const open = (): BrowserWindow => {
+    const win = createMainWindow({ trustedOrigins });
+    guardClose(win, () => terminal.hasRunningProcess());
+    return win;
+  };
   open();
   void pluginRuntime.startAll();
 

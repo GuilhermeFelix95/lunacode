@@ -48,6 +48,12 @@ export const IpcChannel = {
   SessionListModelsFor: 'session:list-models-for',
   SessionSetModel: 'session:set-model',
   SessionClose: 'session:close',
+  TerminalShells: 'terminal:shells',
+  TerminalCreate: 'terminal:create',
+  TerminalWrite: 'terminal:write',
+  TerminalResize: 'terminal:resize',
+  TerminalKill: 'terminal:kill',
+  TerminalBusy: 'terminal:busy',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
@@ -57,6 +63,8 @@ export const IpcEvent = {
   SessionEvent: 'session:event',
   PluginsChanged: 'plugins:changed',
   PluginsPanelPost: 'plugins:panel-post',
+  TerminalData: 'terminal:data',
+  TerminalExit: 'terminal:exit',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */

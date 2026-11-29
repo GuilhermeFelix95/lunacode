@@ -153,11 +153,21 @@
     "sidebar": "Minimizar ou expandir barra lateral",
     "panel": "Mostrar/ocultar painel lateral"
   },
+  "terminal": {
+    "tabs": "Terminais",
+    "new": "Novo terminal (Ctrl+Shift+`)",
+    "close": "Fechar {{name}}",
+    "shell": "Shell dos novos terminais",
+    "empty": "Nenhum terminal aberto nesta pasta.",
+    "error": "Não foi possível iniciar um shell. Confira se PowerShell, cmd ou outro shell está no PATH.",
+    "exited": "Este shell terminou com o código {{code}}."
+  },
   "explorer": {
     "panel": "Painel do projeto",
     "files": "Arquivos",
     "changes": "Mudanças",
     "git": "Git",
+    "terminal": "Terminal",
     "loading": "Carregando arquivos",
     "tryAgain": "Tentar de novo",
     "readFailed": "Não foi possível ler esta pasta.",
