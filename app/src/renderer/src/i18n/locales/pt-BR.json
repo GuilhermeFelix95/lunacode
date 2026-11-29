@@ -78,6 +78,30 @@
     "startSession": "Iniciar Orquestrador",
     "tasksLabel": "Tarefas delegadas",
     "brief": "Brief",
+    "stage": {
+      "label": "Palco ao vivo do Orquestrador",
+      "runningBadge": "{{count}} rodando",
+      "doneBadge": "{{count}} concluídas",
+      "standbyBadge": "Aguardando",
+      "bubbleWorking": "Trabalhando…",
+      "bubbleFlagged": "Achou ajustes!",
+      "bubbleFixing": "Corrigindo…",
+      "bubbleError": "Falhou!",
+      "bubbleRecovering": "Assumindo…",
+      "bubbleReviewNotes": "Pontos de atenção",
+      "narrativeDispatch": "Maestro → {{to}} · {{title}}",
+      "narrativeReviewCallout": "{{from}} apontou ajustes → chamando {{to}} para corrigir",
+      "narrativeErrorHandoff": "{{from}} falhou → acionando {{to}} para corrigir",
+      "narrativeReviewFeedback": "{{from}} finalizou com pontos de atenção",
+      "narrativeFailed": "{{from}} reportou um erro",
+      "narrativeCompleted": "Orquestração concluída · {{count}} tarefa(s) finalizada(s)",
+      "narrativeReady": "Pronto — os agentes aparecem em ação aqui quando rodar",
+      "narrativeOff": "Ative o Orquestrador na barra superior para delegar entre CLIs",
+      "filteringBy": "Filtrando por {{name}}",
+      "showAll": "Mostrar todas",
+      "emptyEnabled": "Nenhuma tarefa delegada ainda. Peça algo ao Maestro no chat e acompanhe os agentes colaborando ao vivo aqui.",
+      "emptyDisabled": "Inicie o modo Orquestrador para coordenar várias CLIs e acompanhar as interações ao vivo aqui."
+    },
     "presets": {
       "planner": "Planejamento",
       "executor": "Execução",
@@ -258,7 +282,8 @@
     "emptyTitle": "Esta pasta está vazia",
     "empty": "Arquivos novos aparecem aqui assim que existirem.",
     "showing": "Mostrando {{shown}} de {{total}} itens",
-    "visuals": "Visuais"
+    "visuals": "Visuais",
+    "orchestrator": "Orquestrador"
   },
   "editor": {
     "loading": "Carregando arquivo",

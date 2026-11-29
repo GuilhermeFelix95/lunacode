@@ -78,6 +78,30 @@
     "startSession": "Start Orchestrator",
     "tasksLabel": "Delegated tasks",
     "brief": "Brief",
+    "stage": {
+      "label": "Live agent orchestration stage",
+      "runningBadge": "{{count}} running",
+      "doneBadge": "{{count}} done",
+      "standbyBadge": "Standby",
+      "bubbleWorking": "Working…",
+      "bubbleFlagged": "Found issues!",
+      "bubbleFixing": "Fixing now…",
+      "bubbleError": "Failed!",
+      "bubbleRecovering": "Recovering…",
+      "bubbleReviewNotes": "Review notes",
+      "narrativeDispatch": "Maestro → {{to}} · {{title}}",
+      "narrativeReviewCallout": "{{from}} flagged issues → calling {{to}} to fix",
+      "narrativeErrorHandoff": "{{from}} failed → handing off to {{to}}",
+      "narrativeReviewFeedback": "{{from}} finished with findings to address",
+      "narrativeFailed": "{{from}} reported an error",
+      "narrativeCompleted": "Orchestration complete · {{count}} task(s) finished",
+      "narrativeReady": "Ready — agents will animate here as tasks run",
+      "narrativeOff": "Enable Orchestrator in the top bar to delegate across CLIs",
+      "filteringBy": "Filtered by {{name}}",
+      "showAll": "Show all",
+      "emptyEnabled": "No delegated tasks yet. Ask the Maestro in chat and watch your agents collaborate live here.",
+      "emptyDisabled": "Start Orchestrator mode to coordinate multiple CLIs and watch their live handoffs here."
+    },
     "presets": {
       "planner": "Planning",
       "executor": "Execution",
@@ -258,7 +282,8 @@
     "emptyTitle": "This folder is empty",
     "empty": "New files show up here as soon as they exist.",
     "showing": "Showing {{shown}} of {{total}} entries",
-    "visuals": "Visuals"
+    "visuals": "Visuals",
+    "orchestrator": "Orchestrator"
   },
   "editor": {
     "loading": "Loading file",
