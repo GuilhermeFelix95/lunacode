@@ -56,6 +56,4 @@
 
 :global(:root[data-theme^='gta-vi']) :global([data-sidebar='open']) .root > :not(:first-child) {
   order: 1;
-  position: relative;
-  z-index: 1;
 }
