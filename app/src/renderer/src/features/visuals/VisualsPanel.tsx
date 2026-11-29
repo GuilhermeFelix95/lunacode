@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Visual } from '@luna/shared';
 import { Copy, ExternalLink, Moon, Smartphone, Sun, Trash2 } from 'lucide-react';
 import { luna } from '../../ipc/luna';
 import { relativeTime } from '../git/relative-time';
 import styles from './VisualsPanel.module.css';
+
+const PHONE_W = 390;
+const PHONE_H = 844;
+const PAD = 8;
 
 interface Props {
   sessionId: string;
@@ -22,6 +26,23 @@ export function VisualsPanel({ sessionId, shown, onOpenInBrowser }: Props) {
   const [dark, setDark] = useState(() => document.documentElement.dataset['theme'] !== 'light');
   const [phone, setPhone] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // The phone view is a whole 390x844 screen, shrunk to fit the panel so it never needs scrolling.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !phone) return;
+    const fit = () => {
+      const w = stage.clientWidth - 2 * PAD;
+      const h = stage.clientHeight - PAD;
+      setScale(Math.max(0.3, Math.min(1, w / PHONE_W, h / PHONE_H)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [phone, visuals.length]);
 
   const refresh = useCallback(
     () => void luna.visuals.list(sessionId).then(setVisuals),
@@ -141,16 +162,22 @@ export function VisualsPanel({ sessionId, shown, onOpenInBrowser }: Props) {
           <Trash2 size={14} aria-hidden="true" />
         </button>
       </div>
-      <div className={styles.stage}>
+      <div className={styles.stage} ref={stageRef}>
         {src && (
-          <iframe
-            key={current.id}
-            className={phone ? styles.phone : styles.frame}
-            title={current.title}
-            src={src}
-            sandbox="allow-scripts"
-            referrerPolicy="no-referrer"
-          />
+          <div
+            className={phone ? styles.phoneBox : styles.fullBox}
+            style={phone ? { width: PHONE_W * scale, height: PHONE_H * scale } : undefined}
+          >
+            <iframe
+              key={current.id}
+              className={phone ? styles.phone : styles.frame}
+              style={phone ? { transform: `scale(${scale})` } : undefined}
+              title={current.title}
+              src={src}
+              sandbox="allow-scripts"
+              referrerPolicy="no-referrer"
+            />
+          </div>
         )}
       </div>
     </div>
