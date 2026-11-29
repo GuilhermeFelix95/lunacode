@@ -5,6 +5,7 @@ import { ProjectReporter } from '../plugins/ProjectReporter';
 import { PluginStatusItems } from '../plugins/PluginStatusItems';
 import { AppInfoBadge } from '../app-info/AppInfoBadge';
 import { useClis } from '../cli/use-clis';
+import { BranchSwitcher } from '../git/BranchSwitcher';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { deriveSessionStatus, projectName } from './session-state';
 import { useSessionStore } from './session.store';
@@ -39,6 +40,7 @@ export function StatusInfo() {
         </span>
       )}
       {active && <span title={active.cwd}>{projectName(active.cwd)}</span>}
+      {active && <BranchSwitcher root={active.cwd} />}
       {active?.context && <ContextMeter used={active.context.used} max={active.context.max} />}
       <span className={styles.right}>
         <span>{t('status.sessions', { count: all.length })}</span>
