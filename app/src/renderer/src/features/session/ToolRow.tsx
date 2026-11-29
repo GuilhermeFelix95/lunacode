@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { toolTarget } from './session-state';
 import type { ChatItem } from './session.reducer';
+import { hostOf, parseSearchResults } from './web-search';
 import styles from './ToolRow.module.css';
 
 type ToolItem = Extract<ChatItem, { kind: 'tool' }>;
@@ -10,6 +11,7 @@ type ToolItem = Extract<ChatItem, { kind: 'tool' }>;
 export function ToolRow({ item }: { item: ToolItem }) {
   const [open, setOpen] = useState(false);
   const target = toolTarget(item.input);
+  const search = item.name === 'WebSearch' && item.output ? parseSearchResults(item.output) : null;
 
   return (
     <div>
@@ -26,8 +28,26 @@ export function ToolRow({ item }: { item: ToolItem }) {
       </button>
       {open && (
         <div className={styles.detail}>
-          <pre>{JSON.stringify(item.input, null, 2)}</pre>
-          {item.output !== undefined && <pre>{item.output}</pre>}
+          {search ? (
+            <>
+              <ul className={styles.links}>
+                {search.links.map((l) => (
+                  <li key={l.url}>
+                    <a href={l.url} target="_blank" rel="noreferrer" title={l.url}>
+                      {l.title}
+                    </a>
+                    <span>{hostOf(l.url)}</span>
+                  </li>
+                ))}
+              </ul>
+              {search.text && <pre>{search.text}</pre>}
+            </>
+          ) : (
+            <>
+              <pre>{JSON.stringify(item.input, null, 2)}</pre>
+              {item.output !== undefined && <pre>{item.output}</pre>}
+            </>
+          )}
         </div>
       )}
     </div>
