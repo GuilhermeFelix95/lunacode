@@ -14,13 +14,23 @@ export interface BrowserViewHandle {
   /** Applied once the page finishes loading. */
   setScroll(y: number): void;
   onChange(listener: () => void): void;
+  /** Sends one Chrome DevTools Protocol command to the page. */
+  cdp(method: string, params?: Record<string, unknown>): Promise<unknown>;
+  /** PNG of the visible page, base64. */
+  screenshot(): Promise<string>;
   destroy(): void;
 }
 
 export interface BrowserDeps {
   createView(partition: string): BrowserViewHandle;
   onState(state: BrowserState): void;
+  now?(): number;
 }
+
+/** A page an agent used this recently is kept alive when its panel closes. */
+const AGENT_GRACE_MS = 5 * 60_000;
+// Real size, so clicks and screenshots work, placed beyond the window edge so nothing shows.
+const OFFSCREEN: BrowserBounds = { x: -4000, y: 0, width: 1000, height: 700 };
 
 interface Saved {
   url: string;
@@ -58,23 +68,19 @@ export function partitionFor(cwd: string): string {
 export class BrowserService {
   private readonly live = new Map<string, BrowserViewHandle>();
   private readonly saved = new Map<string, Saved>();
+  private readonly agentUse = new Map<string, number>();
 
   constructor(private readonly deps: BrowserDeps) {}
 
   show(cwd: string, bounds: BrowserBounds): BrowserState {
-    let view = this.live.get(cwd);
-    if (!view) {
-      view = this.deps.createView(partitionFor(cwd));
-      view.onChange(() => this.deps.onState(this.stateOf(cwd)));
-      this.live.set(cwd, view);
-      const saved = this.saved.get(cwd);
-      if (saved) {
-        view.setScroll(saved.scrollY);
-        view.load(saved.url);
-      }
-    }
-    view.setBounds(bounds);
+    this.open(cwd).setBounds(bounds);
     return this.stateOf(cwd);
+  }
+
+  /** The page an agent works in. It is created out of sight when the panel is closed. */
+  pageForAgent(cwd: string): BrowserViewHandle {
+    this.agentUse.set(cwd, this.now());
+    return this.open(cwd, OFFSCREEN);
   }
 
   setBounds(cwd: string, bounds: BrowserBounds): void {
@@ -96,6 +102,10 @@ export class BrowserService {
   async hide(cwd: string): Promise<void> {
     const view = this.live.get(cwd);
     if (!view) return;
+    if (this.now() - (this.agentUse.get(cwd) ?? -Infinity) < AGENT_GRACE_MS) {
+      view.setBounds(OFFSCREEN);
+      return;
+    }
     this.live.delete(cwd);
     const url = view.state().url;
     const scrollY = await view.getScroll().catch(() => 0);
@@ -106,6 +116,26 @@ export class BrowserService {
   hideAll(): void {
     for (const view of this.live.values()) view.destroy();
     this.live.clear();
+  }
+
+  private now(): number {
+    return (this.deps.now ?? Date.now)();
+  }
+
+  private open(cwd: string, bounds?: BrowserBounds): BrowserViewHandle {
+    let view = this.live.get(cwd);
+    if (!view) {
+      view = this.deps.createView(partitionFor(cwd));
+      view.onChange(() => this.deps.onState(this.stateOf(cwd)));
+      this.live.set(cwd, view);
+      if (bounds) view.setBounds(bounds);
+      const saved = this.saved.get(cwd);
+      if (saved) {
+        view.setScroll(saved.scrollY);
+        view.load(saved.url);
+      }
+    }
+    return view;
   }
 
   private stateOf(cwd: string): BrowserState {

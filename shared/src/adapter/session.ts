@@ -4,12 +4,21 @@ import type { SessionEvent } from './events';
 import type { ModelInfo } from './models';
 import type { PermissionDecision } from './permissions';
 
+/** A local HTTP MCP server the CLI should connect to for this session. */
+export interface McpServerConfig {
+  name: string;
+  url: string;
+  headers: Record<string, string>;
+}
+
 export interface StartSessionOptions {
   cwd: string;
   /** One of the ids from `CliAdapter.permissionModes`. */
   permissionMode?: string;
   /** CLI-native session id to continue, when `capabilities.resumeSession` is true. */
   resumeSessionId?: string;
+  /** MCP servers to offer to the CLI for this session. */
+  mcpServers?: McpServerConfig[];
 }
 
 /** One running conversation with a CLI (one CLI process per session). */

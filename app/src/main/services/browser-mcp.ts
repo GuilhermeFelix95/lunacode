@@ -1,0 +1,142 @@
+import type { BrowserControl, ToolContent } from './browser-control.service';
+
+interface Tool {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  run(control: BrowserControl, args: Record<string, unknown>): Promise<ToolContent[]>;
+}
+
+const object = (properties: Record<string, unknown>, required: string[] = []) => ({
+  type: 'object',
+  properties,
+  required,
+});
+const text = (description: string) => ({ type: 'string', description });
+const noArgs = object({});
+
+const arg = (args: Record<string, unknown>, key: string): string => {
+  const v = args[key];
+  if (typeof v !== 'string' || !v) throw new Error(`Missing "${key}".`);
+  return v;
+};
+
+export const TOOLS: Tool[] = [
+  {
+    name: 'browser_navigate',
+    description: "Open an http(s) address in the project's Luna browser panel.",
+    inputSchema: object({ url: text('Address, e.g. localhost:3000') }, ['url']),
+    run: (c, a) => c.navigate(arg(a, 'url')),
+  },
+  {
+    name: 'browser_snapshot',
+    description:
+      'Read the page as text. Elements you can act on carry a ref like [@e3]; use it in browser_click and browser_type. Refs stop working after the page navigates.',
+    inputSchema: noArgs,
+    run: (c) => c.snapshot(),
+  },
+  {
+    name: 'browser_click',
+    description: 'Click an element by its ref from the last browser_snapshot.',
+    inputSchema: object({ ref: text('Ref such as @e3') }, ['ref']),
+    run: (c, a) => c.click(arg(a, 'ref')),
+  },
+  {
+    name: 'browser_type',
+    description: 'Type text into an element by its ref from the last browser_snapshot.',
+    inputSchema: object(
+      {
+        ref: text('Ref such as @e3'),
+        text: text('Text to type'),
+        submit: { type: 'boolean', description: 'Press Enter afterwards' },
+      },
+      ['ref', 'text'],
+    ),
+    run: (c, a) => c.type(arg(a, 'ref'), arg(a, 'text'), a['submit'] === true),
+  },
+  {
+    name: 'browser_screenshot',
+    description: 'Take a PNG screenshot of the page.',
+    inputSchema: noArgs,
+    run: (c) => c.screenshot(),
+  },
+  {
+    name: 'browser_back',
+    description: 'Go back.',
+    inputSchema: noArgs,
+    run: (c) => c.history('back'),
+  },
+  {
+    name: 'browser_forward',
+    description: 'Go forward.',
+    inputSchema: noArgs,
+    run: (c) => c.history('forward'),
+  },
+  {
+    name: 'browser_reload',
+    description: 'Reload the page.',
+    inputSchema: noArgs,
+    run: (c) => c.history('reload'),
+  },
+];
+
+const PROTOCOL = '2025-03-26';
+
+interface RpcRequest {
+  id?: unknown;
+  method?: unknown;
+  params?: unknown;
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+/**
+ * Answers one MCP (JSON-RPC) message. Returns null for notifications, which get no reply.
+ * `control` is looked up lazily so that a page is only opened when a tool actually runs.
+ */
+export async function handleMcp(
+  message: unknown,
+  control: () => BrowserControl,
+): Promise<Record<string, unknown> | null> {
+  if (!isObject(message)) return rpcError(null, -32600, 'Invalid request');
+  const { id, method, params } = message as RpcRequest;
+  if (id === undefined) return null;
+  const reply = (result: unknown) => ({ jsonrpc: '2.0', id, result });
+
+  switch (method) {
+    case 'initialize':
+      return reply({
+        protocolVersion: PROTOCOL,
+        capabilities: { tools: {} },
+        serverInfo: { name: 'luna-browser', version: '1' },
+      });
+    case 'ping':
+      return reply({});
+    case 'tools/list':
+      return reply({
+        tools: TOOLS.map(({ name, description, inputSchema }) => ({
+          name,
+          description,
+          inputSchema,
+        })),
+      });
+    case 'tools/call': {
+      const p = isObject(params) ? params : {};
+      const tool = TOOLS.find((t) => t.name === p['name']);
+      if (!tool) return rpcError(id, -32602, 'Unknown tool');
+      try {
+        const args = isObject(p['arguments']) ? p['arguments'] : {};
+        return reply({ content: await tool.run(control(), args) });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'The action failed.';
+        return reply({ content: [{ type: 'text', text: message }], isError: true });
+      }
+    }
+    default:
+      return rpcError(id, -32601, 'Method not found');
+  }
+}
+
+function rpcError(id: unknown, code: number, message: string): Record<string, unknown> {
+  return { jsonrpc: '2.0', id: id ?? null, error: { code, message } };
+}

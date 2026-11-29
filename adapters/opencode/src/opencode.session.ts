@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
+import { acpMcpServers } from '@luna/shared';
 import type {
   CliSession,
   CommandInfo,
@@ -247,7 +248,7 @@ export class OpenCodeSession implements CliSession {
     const result = await this.request(resuming ? 'session/load' : 'session/new', {
       ...(resuming && { sessionId: resuming }),
       cwd: this.options.cwd,
-      mcpServers: [],
+      mcpServers: acpMcpServers(this.options.mcpServers),
     });
     this.sessionId = resuming ?? text(result.sessionId);
     if (!this.sessionId) throw new Error('OpenCode did not return a session id.');
