@@ -36,6 +36,8 @@ const api: LunaApi = {
     navigate: (cwd, url) => ipcRenderer.invoke(IpcChannel.BrowserNavigate, { cwd, url }),
     nav: (cwd, action) => ipcRenderer.invoke(IpcChannel.BrowserNav, { cwd, action }),
     hide: (cwd) => ipcRenderer.invoke(IpcChannel.BrowserHide, { cwd }),
+    getAgentControl: () => ipcRenderer.invoke(IpcChannel.BrowserAgentGet),
+    setAgentControl: (enabled) => ipcRenderer.invoke(IpcChannel.BrowserAgentSet, { enabled }),
     onState: (listener) => {
       const wrapped = (_event: unknown, e: Parameters<typeof listener>[0]): void => listener(e);
       ipcRenderer.on(IpcEvent.BrowserState, wrapped);

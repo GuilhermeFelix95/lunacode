@@ -173,7 +173,10 @@
     "placeholder": "localhost:3000",
     "empty": "Type an address to preview your app.",
     "invalid": "Enter an http or https address.",
-    "failed": "Couldn't load this page."
+    "failed": "Couldn't load this page.",
+    "agents": "Let agents use the browser",
+    "agentsOn": "Agents can use this browser (applies to new sessions)",
+    "agentsOff": "Agents cannot use this browser"
   },
   "explorer": {
     "panel": "Project panel",

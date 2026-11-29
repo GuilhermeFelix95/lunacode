@@ -59,6 +59,8 @@ export const IpcChannel = {
   BrowserNavigate: 'browser:navigate',
   BrowserNav: 'browser:nav',
   BrowserHide: 'browser:hide',
+  BrowserAgentGet: 'browser:agent-get',
+  BrowserAgentSet: 'browser:agent-set',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];

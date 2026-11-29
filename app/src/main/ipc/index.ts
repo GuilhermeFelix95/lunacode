@@ -1,5 +1,6 @@
 import type { AdapterRegistry } from '../services/adapter-registry.service';
 import type { AppInfoService } from '../services/app-info.service';
+import type { BrowserAgentControl } from '../services/browser-agent-control.service';
 import type { BrowserService } from '../services/browser.service';
 import type { ConversationLayoutService } from '../services/conversation-layout.service';
 import type { FileService } from '../services/file.service';
@@ -25,6 +26,7 @@ import { registerConversationLayoutHandlers } from './handlers/conversation-layo
 export interface IpcServices {
   appInfo: AppInfoService;
   browser: BrowserService;
+  browserAgent: BrowserAgentControl;
   conversationLayout: ConversationLayoutService;
   files: FileService;
   git: GitService;

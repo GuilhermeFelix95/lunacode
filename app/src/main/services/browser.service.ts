@@ -69,10 +69,12 @@ export class BrowserService {
   private readonly live = new Map<string, BrowserViewHandle>();
   private readonly saved = new Map<string, Saved>();
   private readonly agentUse = new Map<string, number>();
+  private readonly visible = new Set<string>();
 
   constructor(private readonly deps: BrowserDeps) {}
 
   show(cwd: string, bounds: BrowserBounds): BrowserState {
+    this.visible.add(cwd);
     this.open(cwd).setBounds(bounds);
     return this.stateOf(cwd);
   }
@@ -100,6 +102,7 @@ export class BrowserService {
   }
 
   async hide(cwd: string): Promise<void> {
+    this.visible.delete(cwd);
     const view = this.live.get(cwd);
     if (!view) return;
     if (this.now() - (this.agentUse.get(cwd) ?? -Infinity) < AGENT_GRACE_MS) {
@@ -111,6 +114,12 @@ export class BrowserService {
     const scrollY = await view.getScroll().catch(() => 0);
     view.destroy();
     if (url) this.saved.set(cwd, { url, scrollY });
+  }
+
+  /** Forgets agent use and frees every page that was only kept alive for an agent. */
+  async releaseAgentPages(): Promise<void> {
+    this.agentUse.clear();
+    for (const cwd of [...this.live.keys()]) if (!this.visible.has(cwd)) await this.hide(cwd);
   }
 
   hideAll(): void {
