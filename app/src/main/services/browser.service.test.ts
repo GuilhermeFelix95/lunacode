@@ -154,6 +154,17 @@ describe('BrowserService', () => {
     expect(views[0]?.handle.destroy).toHaveBeenCalled();
   });
 
+  it('ignores bounds that arrive after the panel closed', async () => {
+    const { service, views } = setup(() => 0);
+    service.show('/p', BOUNDS);
+    service.pageForAgent('/p');
+    await service.hide('/p');
+    service.setBounds('/p', { ...BOUNDS, x: 1108, width: 170 });
+    expect(views[0]?.handle.setBounds).toHaveBeenLastCalledWith(
+      expect.objectContaining({ x: -4000 }),
+    );
+  });
+
   it('opens a page out of sight for an agent when the panel was never shown', () => {
     const { service, createView, views } = setup();
     const page = service.pageForAgent('/p');

@@ -59,7 +59,9 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
     if (!el) return;
     const bounds = () => {
       // The native page paints over the interface: step aside while a menu or dialog is open.
-      if (coveredRef.current) return { x: -4000, y: 0, width: 1000, height: 700 };
+      // The panel slides shut without unmounting; its content turns hidden once it is closed.
+      if (coveredRef.current || getComputedStyle(el).visibility === 'hidden')
+        return { x: -4000, y: 0, width: 1000, height: 700 };
       const { x, y, width, height } = el.getBoundingClientRect();
       return { x, y, width, height };
     };
@@ -67,12 +69,25 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
       if (next.cwd === cwd) setState(next);
     });
     void luna.browser.show(cwd, bounds()).then(setState);
-    const sync = () => void luna.browser.setBounds(cwd, bounds());
+    let last = '';
+    const sync = () => {
+      const next = bounds();
+      const key = JSON.stringify(next);
+      if (key === last) return;
+      last = key;
+      void luna.browser.setBounds(cwd, next);
+    };
     syncRef.current = sync;
+    // The panel moves while it opens or closes without resizing, which no observer reports.
+    let frame = requestAnimationFrame(function tick() {
+      sync();
+      frame = requestAnimationFrame(tick);
+    });
     const observer = new ResizeObserver(sync);
     observer.observe(el);
     window.addEventListener('resize', sync);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('resize', sync);
       offState();
