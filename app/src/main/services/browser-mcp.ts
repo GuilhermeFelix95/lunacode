@@ -61,6 +61,13 @@ export const TOOLS: Tool[] = [
     run: (c, a) => c.type(arg(a, 'ref'), arg(a, 'text'), a['submit'] === true),
   },
   {
+    name: 'browser_hover',
+    description:
+      'Move the mouse over an element by its ref, to reveal hover menus or captions. Works while the Browser panel is open; then read the page with browser_snapshot.',
+    inputSchema: object({ ref: text('Ref such as @e3') }, ['ref']),
+    run: (c, a) => c.hover(arg(a, 'ref')),
+  },
+  {
     name: 'browser_select',
     description:
       'Choose an option in a dropdown (select) by its ref, giving the option text or value.',

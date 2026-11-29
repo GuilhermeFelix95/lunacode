@@ -85,6 +85,12 @@ describe('buildSnapshot', () => {
     expect(text).toContain('button "b1" (collapsed disabled)');
   });
 
+  it('gives images a ref so they can be hovered', () => {
+    const root = node('r', 'RootWebArea', 'P', ['i1']);
+    const { text } = buildSnapshot([root, node('i1', 'image', 'Avatar', [], 7)]);
+    expect(text).toContain('image "Avatar" [@e1]');
+  });
+
   it('cuts very long pages', () => {
     const many = Array.from({ length: 700 }, (_, i) => node(`n${i}`, 'heading', `H${i}`));
     const root = node(
@@ -144,6 +150,21 @@ describe('BrowserControl', () => {
     await control.snapshot();
     const out = await control.click('@e1');
     expect(JSON.stringify(out)).toContain('Dialogs accepted: alert \\"I am a JS Alert\\"');
+  });
+
+  it('moves the mouse over the element behind a ref', async () => {
+    const base = fakePage();
+    const cdp = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+      if (method === 'Runtime.callFunctionOn') return { result: { value: { x: 50, y: 60 } } };
+      return base.page.cdp(method, params);
+    });
+    const control = new BrowserControl({ ...base.page, cdp }, noWait);
+    await control.snapshot();
+    await control.hover('@e1');
+    expect(cdp).toHaveBeenCalledWith(
+      'Input.dispatchMouseEvent',
+      expect.objectContaining({ type: 'mouseMoved', x: 50, y: 60 }),
+    );
   });
 
   it('picks a dropdown option and refuses what is not a dropdown', async () => {
