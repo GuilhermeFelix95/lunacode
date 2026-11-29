@@ -88,6 +88,13 @@
   flex: none;
   color: var(--color-text-muted);
 }
+
+.lunaIcon {
+  width: 15px;
+  height: 15px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
 .icon[data-status='working'] {
   color: var(--color-accent);
   animation: breathe 2s var(--ease) infinite;
