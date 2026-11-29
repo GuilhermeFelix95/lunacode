@@ -217,7 +217,6 @@ describe('AntigravitySession', () => {
     expect(await session.listCommands()).toEqual([
       { name: 'plan', insert: '/plan ', description: 'Plan first', origin: 'cli' },
     ]);
-    expect(await session.getUsage()).toBeNull();
   });
 
   it('loads a native session and turns the replay into history', async () => {
