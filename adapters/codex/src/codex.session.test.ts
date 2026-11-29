@@ -41,7 +41,7 @@ describe('CodexSession', () => {
       cwd: '.',
       mcpServers: [
         {
-          name: 'luna-browser',
+          name: 'luna-app-browser',
           url: 'http://127.0.0.1:1/mcp',
           headers: { Authorization: 'Bearer t' },
         },
@@ -53,7 +53,7 @@ describe('CodexSession', () => {
       expect(sent[2]?.params).toMatchObject({
         config: {
           mcp_servers: {
-            luna_browser: {
+            luna_app_browser: {
               url: 'http://127.0.0.1:1/mcp',
               http_headers: { Authorization: 'Bearer t' },
             },
@@ -116,12 +116,12 @@ describe('CodexSession', () => {
     emit(child, {
       id: 'mcp-1',
       method: 'mcpServer/elicitation/request',
-      params: { threadId: 'thread-1', serverName: 'luna_browser', message: 'Allow?' },
+      params: { threadId: 'thread-1', serverName: 'luna_app_browser', message: 'Allow?' },
     });
     const mcp = (await events.next()).value;
     expect(mcp).toMatchObject({
       type: 'permission_request',
-      request: { toolName: 'mcp:luna_browser' },
+      request: { toolName: 'mcp:luna_app_browser' },
     });
     if (mcp?.type !== 'permission_request') throw new Error('Expected approval');
     session.respondToPermission(mcp.request.id, { behavior: 'allow' });
