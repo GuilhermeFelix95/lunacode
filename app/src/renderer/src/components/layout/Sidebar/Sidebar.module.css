@@ -20,7 +20,7 @@
       rgba(17, 9, 29, 0.28) 88%,
       rgba(17, 9, 29, 0.65) 100%
     ),
-    url('../../../../assets/themes/gta-vi/sidebar-bottom.webp') bottom center / 100% auto no-repeat,
+    url('../../../assets/themes/gta-vi/sidebar-bottom.webp') bottom center / 100% auto no-repeat,
     #11091d;
 }
 
@@ -36,7 +36,7 @@
   margin: 0 calc(var(--space-2) * -1) var(--space-2);
   background:
     linear-gradient(to bottom, transparent 70%, #11091d 100%),
-    url('../../../../assets/themes/gta-vi/sidebar-top.webp') center / cover no-repeat;
+    url('../../../assets/themes/gta-vi/sidebar-top.webp') center / cover no-repeat;
   pointer-events: none;
 }
 
