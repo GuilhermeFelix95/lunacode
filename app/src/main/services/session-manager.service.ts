@@ -20,7 +20,7 @@ export class SessionManager {
   constructor(
     private readonly registry: AdapterRegistry,
     private readonly emit: (envelope: SessionEnvelope) => void,
-    private readonly mcpFor: (cwd: string) => McpServerConfig[] = () => [],
+    private readonly mcpFor: (cwd: string, localId: string) => McpServerConfig[] = () => [],
   ) {}
 
   async start(request: StartSessionRequest): Promise<{ localId: string }> {
@@ -30,7 +30,7 @@ export class SessionManager {
     this.starting.add(localId);
     try {
       const adapter = this.registry.get(request.cliId);
-      const mcpServers = this.mcpFor(request.cwd);
+      const mcpServers = this.mcpFor(request.cwd, localId);
       const session = await adapter.startSession({
         cwd: request.cwd,
         ...(mcpServers.length > 0 && { mcpServers }),

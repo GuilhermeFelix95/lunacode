@@ -1,14 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PluginPanel } from '@luna/shared';
 import { useTranslation } from 'react-i18next';
-import { FileDiff, FolderTree, GitBranch, Globe, Terminal, type LucideIcon } from 'lucide-react';
+import {
+  FileDiff,
+  FolderTree,
+  GitBranch,
+  Globe,
+  LayoutTemplate,
+  Terminal,
+  type LucideIcon,
+} from 'lucide-react';
 import { ChangesPanel } from '../git/ChangesPanel';
 import { GitPanel } from '../git/GitPanel';
 import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { useSessionStore } from '../session/session.store';
 import { emptyTabs } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
+import { luna } from '../../ipc/luna';
 import { BrowserPanel } from '../browser/BrowserPanel';
+import { artifactUrl } from '../visuals/artifact-url';
+import { VisualsPanel } from '../visuals/VisualsPanel';
 import { PluginPanelFrame } from '../plugins/PluginPanelFrame';
 import { usePluginContributions } from '../plugins/use-plugin-contributions';
 import { PanelToggle } from '../layout/PanelToggle';
@@ -18,14 +29,15 @@ import { useTerminalStore } from '../terminal/terminal.store';
 import { FileTree } from './FileTree';
 import styles from './SidePanel.module.css';
 
-type Builtin = 'files' | 'changes' | 'git' | 'terminal' | 'browser';
-const TABS: Builtin[] = ['files', 'changes', 'git', 'terminal', 'browser'];
+type Builtin = 'files' | 'changes' | 'git' | 'terminal' | 'browser' | 'visuals';
+const TABS: Builtin[] = ['files', 'changes', 'git', 'terminal', 'browser', 'visuals'];
 const ICONS: Record<Builtin, LucideIcon> = {
   files: FolderTree,
   changes: FileDiff,
   git: GitBranch,
   terminal: Terminal,
   browser: Globe,
+  visuals: LayoutTemplate,
 };
 const panelKey = (p: PluginPanel): string => `plugin:${p.pluginId}:${p.id}`;
 
@@ -47,10 +59,50 @@ export function SidePanel() {
   useEffect(() => {
     if (focusRequest) setTab('terminal');
   }, [focusRequest]);
+  const openPanel = useLayoutStore((s) => s.openPanel);
+  const [shown, setShown] = useState<string | null>(null);
+  const [browserUrl, setBrowserUrl] = useState<string | null>(null);
+  const sessionId = session?.localId;
+  // A page an agent just showed opens its tab, even when the panel was closed.
+  useEffect(
+    () =>
+      luna.visuals.onChanged((change) => {
+        if (!change.shown || change.sessionId !== sessionId) return;
+        setShown(change.shown);
+        setTab('visuals');
+        openPanel();
+      }),
+    [sessionId, openPanel],
+  );
+  // A Claude Artifact an agent publishes opens in the Luna browser. Tool calls already in the
+  // chat when the session is shown are skipped, so history never reopens pages.
+  const items = session?.items;
+  const seen = useRef<{ id?: string; done: Set<string> }>({ done: new Set() });
+  useEffect(() => {
+    if (!items) return;
+    if (seen.current.id !== sessionId) {
+      seen.current = {
+        id: sessionId,
+        done: new Set(items.flatMap((i) => (i.kind === 'tool' ? [i.id] : []))),
+      };
+      return;
+    }
+    for (const item of items) {
+      if (item.kind !== 'tool' || !item.output || seen.current.done.has(item.id)) continue;
+      seen.current.done.add(item.id);
+      const url = artifactUrl(item.output);
+      if (!url) continue;
+      setBrowserUrl(url);
+      setTab('browser');
+      openPanel();
+    }
+  }, [items, sessionId, openPanel]);
   const setPanelWidth = useLayoutStore((s) => s.setPanelWidth);
   // The browser opens wide (60% of the window); every other tab uses the default width.
   useEffect(() => {
-    setPanelWidth(tab === 'browser' ? Math.round(window.innerWidth * 0.6) : null);
+    setPanelWidth(
+      tab === 'browser' || tab === 'visuals' ? Math.round(window.innerWidth * 0.6) : null,
+    );
   }, [tab, setPanelWidth]);
   const open = useWorkspaceStore((s) => s.open);
   const openDiff = useWorkspaceStore((s) => s.openDiff);
@@ -93,7 +145,9 @@ export function SidePanel() {
         </div>
         <div
           className={
-            pluginPanel || tab === 'terminal' || tab === 'browser' ? styles.panel : styles.tree
+            pluginPanel || tab === 'terminal' || tab === 'browser' || tab === 'visuals'
+              ? styles.panel
+              : styles.tree
           }
         >
           {tab === 'files' && (
@@ -117,7 +171,20 @@ export function SidePanel() {
           {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
           {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
           {tab === 'terminal' && <TerminalPanel key={session.cwd} cwd={session.cwd} />}
-          {tab === 'browser' && <BrowserPanel key={session.cwd} cwd={session.cwd} />}
+          {tab === 'browser' && (
+            <BrowserPanel key={session.cwd} cwd={session.cwd} openUrl={browserUrl} />
+          )}
+          {tab === 'visuals' && (
+            <VisualsPanel
+              key={session.localId}
+              sessionId={session.localId}
+              shown={shown}
+              onOpenInBrowser={(url) => {
+                setBrowserUrl(url);
+                setTab('browser');
+              }}
+            />
+          )}
         </div>
       </aside>
     </>

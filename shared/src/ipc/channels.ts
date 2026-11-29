@@ -64,6 +64,10 @@ export const IpcChannel = {
   BrowserAgentSet: 'browser:agent-set',
   ComputerGet: 'computer:get',
   ComputerSet: 'computer:set',
+  VisualsList: 'visuals:list',
+  VisualsGet: 'visuals:get',
+  VisualsRemove: 'visuals:remove',
+  VisualsViewUrl: 'visuals:view-url',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
@@ -76,6 +80,7 @@ export const IpcEvent = {
   TerminalData: 'terminal:data',
   TerminalExit: 'terminal:exit',
   BrowserState: 'browser:state',
+  VisualsChanged: 'visuals:changed',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */

@@ -8,6 +8,8 @@ import type {
   BrowserTabAction,
   CliSummary,
   ComputerSettings,
+  Visual,
+  VisualsChange,
   ConversationLayout,
   FileEntry,
   FilePathRequest,
@@ -176,6 +178,15 @@ export interface IpcContract {
   [IpcChannel.ComputerGet]: { request: void; response: ComputerSettings };
   /** Changes some of the computer control settings and returns the result. */
   [IpcChannel.ComputerSet]: { request: Partial<ComputerSettings>; response: ComputerSettings };
+  [IpcChannel.VisualsList]: { request: { sessionId: string }; response: Visual[] };
+  /** The HTML of one visual, or null when it is gone. */
+  [IpcChannel.VisualsGet]: { request: { sessionId: string; id: string }; response: string | null };
+  [IpcChannel.VisualsRemove]: { request: { sessionId: string; id: string }; response: void };
+  /** A loopback address that serves the visual, to open it in the browser panel. */
+  [IpcChannel.VisualsViewUrl]: {
+    request: { sessionId: string; id: string };
+    response: string | null;
+  };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
 }
 
@@ -218,6 +229,13 @@ export interface LunaApi {
   computer: {
     get(): Promise<ComputerSettings>;
     set(patch: Partial<ComputerSettings>): Promise<ComputerSettings>;
+  };
+  visuals: {
+    list(sessionId: string): Promise<Visual[]>;
+    get(sessionId: string, id: string): Promise<string | null>;
+    remove(sessionId: string, id: string): Promise<void>;
+    viewUrl(sessionId: string, id: string): Promise<string | null>;
+    onChanged(listener: (change: VisualsChange) => void): () => void;
   };
   app: {
     getInfo(): Promise<AppInfo>;
