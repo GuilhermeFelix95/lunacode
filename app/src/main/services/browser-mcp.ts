@@ -108,7 +108,7 @@ export async function handleMcp(
       return reply({
         protocolVersion: PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: 'luna-browser', version: '1' },
+        serverInfo: { name: 'luna-app-browser', version: '1' },
       });
     case 'ping':
       return reply({});

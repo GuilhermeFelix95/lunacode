@@ -5,7 +5,7 @@ import { BrowserControl, type ControlledPage } from './browser-control.service';
 import { handleMcp } from './browser-mcp';
 
 const MAX_BODY = 1_000_000;
-const NAME = 'luna-browser';
+const NAME = 'luna-app-browser';
 const OFF_MESSAGE =
   'The user turned off agent control of the Luna browser panel. Ask them to turn it back on.';
 
