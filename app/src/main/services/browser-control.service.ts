@@ -24,6 +24,8 @@ interface Remembered {
 const LOAD_TIMEOUT_MS = 15_000;
 const POLL_MS = 100;
 const MOUSE_TIMEOUT_MS = 1_000;
+const WAIT_MAX_SECONDS = 30;
+const WAIT_POLL_MS = 200;
 
 /** Scrolls the element into view, listens for a click on it and returns where its centre is. */
 const ARM_AND_LOCATE = `function () {
@@ -150,6 +152,37 @@ export class BrowserControl {
       }
     }
     return [{ type: 'text', text: `Typed into ${ref}${submit ? ' and pressed Enter' : ''}.` }];
+  }
+
+  /** Waits for text to show up or disappear, or just for some seconds, then reads the page. */
+  async wait(opts: { text?: string; textGone?: string; seconds?: number }): Promise<ToolContent[]> {
+    const { text, textGone } = opts;
+    const watching = Boolean(text || textGone);
+    const limitMs =
+      Math.min(Math.max(opts.seconds ?? (watching ? 10 : 1), 0), WAIT_MAX_SECONDS) * 1000;
+    const ready = async (): Promise<boolean> => {
+      const body = await this.pageText();
+      return (!text || body.includes(text)) && (!textGone || !body.includes(textGone));
+    };
+    let waited = 0;
+    while (waited < limitMs && !(watching && (await ready()))) {
+      await this.sleep(WAIT_POLL_MS);
+      waited += WAIT_POLL_MS;
+    }
+    if (watching && !(await ready()))
+      throw new Error('Timed out waiting for the page to show the expected text.');
+    return this.snapshot();
+  }
+
+  private async pageText(): Promise<string> {
+    const result = obj(
+      await this.page.cdp('Runtime.evaluate', {
+        expression: "document.body ? document.body.innerText : ''",
+        returnByValue: true,
+      }),
+    );
+    const value = obj(result['result'])['value'];
+    return typeof value === 'string' ? value : '';
   }
 
   async listTabs(): Promise<ToolContent[]> {
