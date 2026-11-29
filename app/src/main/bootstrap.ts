@@ -45,6 +45,7 @@ export async function bootstrap(): Promise<void> {
     name: app.getName(),
     version: app.getVersion(),
     platform: process.platform,
+    isDev,
   });
   const registry = new AdapterRegistry([
     createClaudeCodeAdapter(),
@@ -119,7 +120,7 @@ export async function bootstrap(): Promise<void> {
   );
 
   const open = (): BrowserWindow => {
-    const win = createMainWindow({ trustedOrigins });
+    const win = createMainWindow({ trustedOrigins, isDev });
     guardClose(win, () => terminal.hasRunningProcess());
     return win;
   };
