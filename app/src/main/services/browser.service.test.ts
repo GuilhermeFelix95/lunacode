@@ -43,6 +43,7 @@ function fakeView(initial: Partial<ViewState> = {}): FakeView {
       },
       cdp: vi.fn(async () => ({})),
       screenshot: vi.fn(async () => ''),
+      takeDialogs: vi.fn(() => []),
       destroy: vi.fn(),
     },
   };

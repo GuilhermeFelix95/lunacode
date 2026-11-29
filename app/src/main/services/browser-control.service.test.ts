@@ -49,6 +49,7 @@ function fakePage(url = 'http://localhost:3000/') {
     }),
     cdp,
     screenshot: vi.fn(async () => 'PNG'),
+    takeDialogs: vi.fn((): string[] => []),
   };
   return { page, cdp, setUrl: (next: string) => (current = next) };
 }
@@ -134,6 +135,15 @@ describe('BrowserControl', () => {
     await control.snapshot();
     await control.click('@e1');
     expect(calls).toContain('dom-click');
+  });
+
+  it('tells the agent which dialogs were accepted while it clicked', async () => {
+    const { page } = clickPage(true);
+    page.takeDialogs = vi.fn(() => ['alert "I am a JS Alert"']);
+    const control = new BrowserControl(page, noWait);
+    await control.snapshot();
+    const out = await control.click('@e1');
+    expect(JSON.stringify(out)).toContain('Dialogs accepted: alert \\"I am a JS Alert\\"');
   });
 
   it('refuses refs before a snapshot, unknown refs and refs from an older page', async () => {
