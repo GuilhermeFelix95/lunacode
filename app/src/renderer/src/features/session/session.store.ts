@@ -331,12 +331,20 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
     },
 
     async setModel(localId, modelId) {
-      if (!get().sessions[localId]?.draft) await luna.session.setModel(localId, modelId);
+      const session = get().sessions[localId];
+      if (!session) return;
+      if (!session.draft && session.connected) {
+        await luna.session.setModel(localId, modelId).catch(() => undefined);
+      }
       update(localId, (s) => ({ ...s, model: modelId }));
     },
 
     async setEffort(localId, effortId) {
-      if (!get().sessions[localId]?.draft) await luna.session.setEffort(localId, effortId);
+      const session = get().sessions[localId];
+      if (!session) return;
+      if (!session.draft && session.connected) {
+        await luna.session.setEffort(localId, effortId).catch(() => undefined);
+      }
       update(localId, (s) => ({ ...s, effort: effortId }));
     },
 

@@ -19,6 +19,14 @@ function toRgba(css: string): Rgba {
   return [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0, (d[3] ?? 0) / 255];
 }
 
+function toHex(r: number, g: number, b: number): string {
+  const byte = (n: number) =>
+    Math.max(0, Math.min(255, Math.round(n)))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${byte(r)}${byte(g)}${byte(b)}`;
+}
+
 /**
  * What the user actually sees under the window controls: every background from the element at
  * the top right up to the first opaque one, blended together. The controls are painted with an
@@ -42,7 +50,7 @@ function surfaceUnderControls(): string {
     g = lg * la + g * (1 - la);
     b = lb * la + b * (1 - la);
   }
-  return `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`;
+  return toHex(r, g, b);
 }
 
 /** Paints the window controls with the active theme: matches the surface under them. */
@@ -53,7 +61,8 @@ export function useTitleBarColors(): void {
     let last = '';
     const apply = () => {
       const color = surfaceUnderControls();
-      const symbolColor = getComputedStyle(document.body).color;
+      const [sr, sg, sb] = toRgba(getComputedStyle(document.body).color);
+      const symbolColor = toHex(sr, sg, sb);
       const key = color + symbolColor;
       if (key === last) return;
       last = key;

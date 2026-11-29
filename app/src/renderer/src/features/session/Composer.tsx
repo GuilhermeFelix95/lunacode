@@ -59,8 +59,10 @@ function EffortSelect({ session }: { session: SessionEntry }) {
         .find((l) => allowed?.includes(l.id)) ?? levels.find((l) => allowed?.includes(l.id)))
     : undefined;
   useEffect(() => {
-    if (fallback) void setEffort(session.localId, fallback.id);
-  }, [fallback, session.localId, setEffort]);
+    if (fallback && (session.draft || session.connected)) {
+      void setEffort(session.localId, fallback.id);
+    }
+  }, [fallback, session.draft, session.connected, session.localId, setEffort]);
   if (
     !cli?.capabilities.switchEffort ||
     allowed?.length === 0 ||
