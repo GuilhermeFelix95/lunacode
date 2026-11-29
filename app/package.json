@@ -89,11 +89,7 @@
         }
       ],
       "icon": "resources/icon-512.png",
-      "category": "Development",
-      "desktop": {
-        "Name": "Luna",
-        "StartupWMClass": "luna"
-      }
+      "category": "Development"
     }
   },
   "devDependencies": {
