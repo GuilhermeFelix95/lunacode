@@ -85,6 +85,11 @@
   overflow-wrap: anywhere;
 }
 
+.working {
+  display: flex;
+  padding: var(--space-2) 0;
+}
+
 .notice {
   margin: 0;
   padding: var(--space-3);

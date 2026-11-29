@@ -142,6 +142,11 @@ export function SessionView({
                 <Markdown text={session.streaming} codeSpan={codeSpan} />
               </div>
             )}
+            {session.busy && session.permissions.length === 0 && (
+              <div className={styles.working} role="status" aria-label={t('session.state.working')}>
+                <Mascot size={48} busy />
+              </div>
+            )}
             {session.permissions.map((request) => (
               <ApprovalCard key={request.id} localId={session.localId} request={request} />
             ))}
