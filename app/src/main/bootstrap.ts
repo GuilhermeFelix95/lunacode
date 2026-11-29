@@ -13,6 +13,7 @@ import {
 import { registerIpcHandlers } from './ipc';
 import { AdapterRegistry } from './services/adapter-registry.service';
 import { AppInfoService } from './services/app-info.service';
+import { BrowserAgentControl } from './services/browser-agent-control.service';
 import { BrowserMcpServer } from './services/browser-mcp-server';
 import { BrowserService } from './services/browser.service';
 import { ConversationLayoutService } from './services/conversation-layout.service';
@@ -77,6 +78,12 @@ export async function bootstrap(): Promise<void> {
   const browserMcp = new BrowserMcpServer((cwd) => browser.pageForAgent(cwd));
   void browserMcp.start().catch(() => undefined);
   app.on('will-quit', () => browserMcp.stop());
+  const browserAgent = new BrowserAgentControl(
+    join(app.getPath('userData'), 'browser-agent.json'),
+    browserMcp,
+    browser,
+  );
+  await browserAgent.load();
   const sessions = new SessionManager(
     registry,
     (envelope) => {
@@ -134,6 +141,7 @@ export async function bootstrap(): Promise<void> {
     {
       appInfo,
       browser,
+      browserAgent,
       conversationLayout: new ConversationLayoutService(
         join(app.getPath('userData'), 'conversation-layout.json'),
       ),

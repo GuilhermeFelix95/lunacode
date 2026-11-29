@@ -164,6 +164,8 @@ export interface IpcContract {
   [IpcChannel.BrowserNav]: { request: { cwd: string; action: BrowserNavAction }; response: void };
   /** Frees the page's process, keeping its address and scroll for the next show. */
   [IpcChannel.BrowserHide]: { request: { cwd: string }; response: void };
+  [IpcChannel.BrowserAgentGet]: { request: void; response: boolean };
+  [IpcChannel.BrowserAgentSet]: { request: { enabled: boolean }; response: void };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
 }
 
@@ -194,6 +196,8 @@ export interface LunaApi {
     navigate(cwd: string, url: string): Promise<boolean>;
     nav(cwd: string, action: BrowserNavAction): Promise<void>;
     hide(cwd: string): Promise<void>;
+    getAgentControl(): Promise<boolean>;
+    setAgentControl(enabled: boolean): Promise<void>;
     onState(listener: (state: BrowserState) => void): () => void;
   };
   app: {
