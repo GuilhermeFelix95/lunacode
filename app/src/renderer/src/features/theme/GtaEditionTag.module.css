@@ -1,0 +1,20 @@
+.root {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.cli {
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.script {
+  font-family: 'Brush Script MT', 'Segoe Script', cursive, var(--font-sans);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.12em;
+  color: #ff44a6;
+  text-shadow: 0 0 10px rgba(255, 46, 151, 0.75);
+}

@@ -14,6 +14,8 @@ import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { Markdown } from '../../components/Markdown/Markdown';
+import { GtaEditionTag } from '../theme/GtaEditionTag';
+import { useResolvedTheme } from '../theme/use-resolved-theme';
 import { ProjectPath } from './ProjectPath';
 import { ToolRow } from './ToolRow';
 import styles from './SessionView.module.css';
@@ -34,6 +36,7 @@ export function SessionView({
   const [candidateFolder, setCandidateFolder] = useState<string | null>(null);
   const { scrollRef, contentRef, atEnd, onScroll, toEnd } = useAutoScroll(session.localId);
   const cliName = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
+  const isGtaVi = useResolvedTheme() === 'gta-vi';
   const { localId, cwd } = session;
   const codeSpan = useMemo(
     () =>
@@ -46,6 +49,7 @@ export function SessionView({
   return (
     <section className={styles.root}>
       <header className={showToggles ? `${styles.header} ${styles.top}` : styles.header}>
+        {isGtaVi && <GtaEditionTag cliName={cliName} />}
         <AgentTabs cwd={session.cwd} />
         <HandoffButton session={session} cliName={cliName} />
         <NewAgentButton cwd={session.cwd} />

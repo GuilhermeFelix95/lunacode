@@ -9,6 +9,7 @@ export function ThemeToggle() {
   const { t } = useTranslation();
   const mode = useThemeStore((s) => s.mode);
   const setMode = useThemeStore((s) => s.setMode);
+  const options = mode === 'gta-vi' ? [...MODES, 'gta-vi' as const] : MODES;
 
   return (
     <label className={styles.root}>
@@ -17,7 +18,7 @@ export function ThemeToggle() {
         aria-label={t('theme.label')}
         onChange={(e) => setMode(e.target.value as ThemeMode)}
       >
-        {MODES.map((m) => (
+        {options.map((m) => (
           <option key={m} value={m}>
             {t(`theme.${m}`)}
           </option>

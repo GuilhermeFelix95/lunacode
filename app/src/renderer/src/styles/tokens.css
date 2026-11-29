@@ -96,3 +96,39 @@
 
   color-scheme: light;
 }
+
+:root[data-theme='gta-vi'] {
+  --color-bg: #11091d;
+  --color-surface: #160c26;
+  --color-fill-1: #1c0f30d4;
+  --color-fill-2: #2a1444e0;
+  --color-border: #ff3ea55c;
+  --color-border-hover: #ff3ea5b8;
+  --color-divider: #ff3ea538;
+  --color-text: #f7eefc;
+  --color-text-muted: #c8a8d8;
+  --color-text-placeholder: #9d7bb0;
+  --color-text-disabled: #6d4f80;
+  --color-tint-hover-soft: #ff3ea514;
+  --color-tint-hover: #ff3ea524;
+  --color-tint-selected: #ff3ea538;
+  --color-tint-pressed: #ff3ea54d;
+  --color-primary: #ff2e97;
+  --color-primary-hover: #ff52aa;
+  --color-primary-pressed: #d91c7b;
+  --color-on-primary: #ffffff;
+  --color-accent: #ff44a6;
+  --color-accent-bg: #ff44a62e;
+  --color-focus: #ff44a6;
+  --color-overlay: #0c0516c2;
+  --color-shadow: #ff2e9738;
+  --color-shadow-strong: #0a0412c7;
+  --color-success: #4be3a8;
+  --color-success-bg: #4be3a824;
+  --color-warn: #ffb84d;
+  --color-warn-bg: #ffb84d24;
+  --color-danger: #ff5c7a;
+  --color-danger-bg: #ff5c7a24;
+
+  color-scheme: dark;
+}

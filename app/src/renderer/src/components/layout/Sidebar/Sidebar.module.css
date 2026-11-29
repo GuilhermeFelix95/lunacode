@@ -9,3 +9,39 @@
   background: var(--color-bg);
   border-right: 1px solid var(--color-divider);
 }
+
+:global(:root[data-theme='gta-vi']) :global([data-sidebar='open']) .root {
+  position: relative;
+  background:
+    linear-gradient(
+      to bottom,
+      #11091d 0%,
+      rgba(17, 9, 29, 0.92) 66%,
+      rgba(17, 9, 29, 0.28) 88%,
+      rgba(17, 9, 29, 0.65) 100%
+    ),
+    url('../../../../assets/themes/gta-vi/sidebar-bottom.webp') bottom center / 100% auto no-repeat,
+    #11091d;
+}
+
+:global(:root[data-theme='gta-vi']) :global([data-sidebar='open']) .root > :first-child {
+  order: -1;
+}
+
+:global(:root[data-theme='gta-vi']) :global([data-sidebar='open']) .root::before {
+  content: '';
+  order: 0;
+  flex: none;
+  height: 126px;
+  margin: 0 calc(var(--space-2) * -1) var(--space-2);
+  background:
+    linear-gradient(to bottom, transparent 70%, #11091d 100%),
+    url('../../../../assets/themes/gta-vi/sidebar-top.webp') center / cover no-repeat;
+  pointer-events: none;
+}
+
+:global(:root[data-theme='gta-vi']) :global([data-sidebar='open']) .root > :not(:first-child) {
+  order: 1;
+  position: relative;
+  z-index: 1;
+}

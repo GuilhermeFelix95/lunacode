@@ -109,9 +109,24 @@
   background: var(--color-fill-2);
 }
 
+:global(:root[data-theme='gta-vi']) .user {
+  background: rgba(36, 16, 58, 0.82);
+  border: 1px solid rgba(255, 62, 165, 0.62);
+  box-shadow: 0 0 14px rgba(255, 46, 151, 0.25);
+  backdrop-filter: blur(10px);
+}
+
 .assistant {
   font: 400 14px/21px var(--font-sans);
   white-space: normal;
+}
+
+:global(:root[data-theme='gta-vi']) .assistant {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid rgba(255, 62, 165, 0.24);
+  border-radius: var(--radius-lg);
+  background: rgba(18, 9, 32, 0.78);
+  backdrop-filter: blur(10px);
 }
 
 .error {
