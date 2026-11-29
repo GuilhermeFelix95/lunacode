@@ -24,7 +24,10 @@ export function parseUsage(stdout: string): UsageInfo | null {
   const windows: UsageWindow[] = [];
   for (const rawGroup of groups as unknown[]) {
     const group = object(rawGroup);
-    const buckets = Array.isArray(group.buckets) ? group.buckets : [];
+    // The panel lists the 5-hour window first, then the weekly one.
+    const buckets = (Array.isArray(group.buckets) ? [...(group.buckets as unknown[])] : []).sort(
+      (a, b) => Number(object(b).window === '5h') - Number(object(a).window === '5h'),
+    );
     for (const rawBucket of buckets) {
       const bucket = object(rawBucket);
       const id =
