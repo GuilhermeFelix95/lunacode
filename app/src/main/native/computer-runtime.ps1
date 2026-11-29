@@ -20,6 +20,8 @@ public static class LunaRt
     delegate bool EnumProc(IntPtr h, IntPtr l);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
     [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
@@ -113,7 +115,12 @@ public static class LunaRt
         object v; if (!a.TryGetValue(k, out v) || v == null) return d;
         return (int)Math.Round(Convert.ToDouble(v));
     }
-    static IntPtr Hwnd(Dictionary<string, object> a) { return new IntPtr(Convert.ToInt64(a["hwnd"])); }
+    static IntPtr Hwnd(Dictionary<string, object> a)
+    {
+        IntPtr h = new IntPtr(Convert.ToInt64(a["hwnd"]));
+        if (!IsWindow(h)) throw new Exception("Window " + h + " no longer exists. Call computer_list_windows again for current hwnds.");
+        return h;
+    }
 
     static string ProcessName(uint pid)
     {
@@ -201,6 +208,8 @@ public static class LunaRt
             if (title.Length == 0) return true;
             if ((GetWindowLong(h, -20) & 0x80) != 0) return true;
             RECT r; GetWindowRect(h, out r);
+            // Tiny owned popups (tooltips, menus) are noise, not windows to work with.
+            if (GetWindow(h, 4) != IntPtr.Zero && (r.R - r.L < 100 || r.B - r.T < 100)) return true;
             uint pid; GetWindowThreadProcessId(h, out pid);
             Dictionary<string, object> w = new Dictionary<string, object>();
             w["hwnd"] = h.ToInt64();
