@@ -194,6 +194,7 @@ export interface IpcContract {
     response: string | null;
   };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
+  [IpcChannel.AppNotify]: { request: { title: string; body: string }; response: void };
   [IpcChannel.OrchestratorGetConfig]: {
     request: { sessionId: string };
     response: OrchestratorSessionConfig;
@@ -267,6 +268,7 @@ export interface LunaApi {
   app: {
     getInfo(): Promise<AppInfo>;
     setTitleBar(colors: TitleBarColors): Promise<void>;
+    notify(title: string, body: string): Promise<void>;
   };
   cli: {
     list(): Promise<CliSummary[]>;

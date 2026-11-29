@@ -68,6 +68,7 @@ const api: LunaApi = {
   app: {
     getInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
     setTitleBar: (colors) => ipcRenderer.invoke(IpcChannel.AppSetTitleBar, colors),
+    notify: (title, body) => ipcRenderer.invoke(IpcChannel.AppNotify, { title, body }),
   },
   cli: {
     list: () => ipcRenderer.invoke(IpcChannel.CliList),
