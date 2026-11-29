@@ -57,6 +57,13 @@ export const COMPUTER_TOOLS: Tool<ComputerControl>[] = [
     run: (c) => c.listWindows(),
   },
   {
+    name: 'computer_open_app',
+    description:
+      'Open an installed app by name (such as "Calculator") and get its window. Prefer this to driving the Start menu.',
+    inputSchema: object({ name: text('App name as shown in the Start menu') }, ['name']),
+    run: (c, a) => c.openApp(arg(a, 'name')),
+  },
+  {
     name: 'computer_get_state',
     description:
       'Read a window: its UI elements as text (interactive ones are numbered) plus a screenshot. Read the state, act, then read it again; element numbers are only valid for the last state of that window.',

@@ -104,6 +104,13 @@ export class ComputerControl {
     );
   }
 
+  async openApp(name: string): Promise<ToolContent[]> {
+    const w = await this.run<WindowInfo & { opened: string }>('open_app', { name });
+    return say(
+      `Opened ${w.opened}: hwnd ${w.hwnd} - ${w.app} "${w.title}" at ${w.x},${w.y} ${w.width}x${w.height}`,
+    );
+  }
+
   async state(hwnd: number): Promise<ToolContent[]> {
     const state = await this.run<Shot & { tree: string; elements: number }>('state', { hwnd });
     return [

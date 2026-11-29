@@ -19,6 +19,7 @@ public static class LunaRt
 {
     delegate bool EnumProc(IntPtr h, IntPtr l);
     [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, IntPtr l);
+    [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, EnumProc p, IntPtr l);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
     [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
@@ -92,6 +93,7 @@ public static class LunaRt
         {
             case "list_apps": return ListApps();
             case "list_windows": return Windows();
+            case "open_app": return OpenApp(a, guard);
             case "state": return State(a, guard);
             case "screenshot": return Screenshot(a, guard);
             case "click": return Click(a, guard);
@@ -120,6 +122,21 @@ public static class LunaRt
         IntPtr h = new IntPtr(Convert.ToInt64(a["hwnd"]));
         if (!IsWindow(h)) throw new Exception("Window " + h + " no longer exists. Call computer_list_windows again for current hwnds.");
         return h;
+    }
+
+    // Store (UWP) apps live inside an ApplicationFrameHost window; the real app is a child window.
+    static uint RealPid(IntPtr h)
+    {
+        uint pid; GetWindowThreadProcessId(h, out pid);
+        if (ProcessName(pid).ToLowerInvariant() != "applicationframehost") return pid;
+        uint real = pid;
+        EnumChildWindows(h, delegate (IntPtr c, IntPtr l)
+        {
+            uint cp; GetWindowThreadProcessId(c, out cp);
+            if (cp != pid) { real = cp; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return real;
     }
 
     static string ProcessName(uint pid)
@@ -167,7 +184,7 @@ public static class LunaRt
     static void Guard(IntPtr h, string guard)
     {
         if (guard == "open") return;
-        uint pid; GetWindowThreadProcessId(h, out pid);
+        uint pid = RealPid(h);
         string name = ProcessName(pid).ToLowerInvariant();
         foreach (string m in PasswordManagers)
             if (name.Contains(m)) throw new Exception("Blocked: " + name + " is a password manager.");
@@ -210,7 +227,7 @@ public static class LunaRt
             RECT r; GetWindowRect(h, out r);
             // Tiny owned popups (tooltips, menus) are noise, not windows to work with.
             if (GetWindow(h, 4) != IntPtr.Zero && (r.R - r.L < 100 || r.B - r.T < 100)) return true;
-            uint pid; GetWindowThreadProcessId(h, out pid);
+            uint pid = RealPid(h);
             Dictionary<string, object> w = new Dictionary<string, object>();
             w["hwnd"] = h.ToInt64();
             w["pid"] = pid;
@@ -533,6 +550,49 @@ public static class LunaRt
         foreach (ushort c in codes) Send(KeyEv(c, 0, IsExtended(c) ? 0x1u : 0u));
         for (int i = codes.Count - 1; i >= 0; i--) Send(KeyEv(codes[i], 0, (IsExtended(codes[i]) ? 0x1u : 0u) | 0x2));
         return Ok();
+    }
+
+    static object OpenApp(Dictionary<string, object> a, string guard)
+    {
+        string name = Str(a, "name").Trim();
+        string lower = name.ToLowerInvariant();
+        if (guard == "strict") throw new Exception("Blocked in restricted mode: only apps already open when Luna started can be used.");
+        foreach (string m in PasswordManagers)
+            if (lower.Contains(m)) throw new Exception("Blocked: " + name + " is a password manager.");
+        ProcessStartInfo list = new ProcessStartInfo("powershell.exe",
+            "-NoProfile -NonInteractive -Command \"[Console]::OutputEncoding=[Text.Encoding]::UTF8; ConvertTo-Json -InputObject @(Get-StartApps | Select-Object Name,AppID) -Compress\"");
+        list.RedirectStandardOutput = true; list.UseShellExecute = false; list.CreateNoWindow = true;
+        list.StandardOutputEncoding = Encoding.UTF8;
+        string json;
+        using (Process p = Process.Start(list)) { json = p.StandardOutput.ReadToEnd(); p.WaitForExit(); }
+        string appId = null, found = null; int best = 0;
+        foreach (object o in (IEnumerable)Json.DeserializeObject(json))
+        {
+            Dictionary<string, object> e = (Dictionary<string, object>)o;
+            string n = Convert.ToString(e["Name"]); string ln = n.ToLowerInvariant();
+            int score = ln == lower ? 3 : ln.StartsWith(lower) ? 2 : ln.Contains(lower) ? 1 : 0;
+            if (score > best) { best = score; appId = Convert.ToString(e["AppID"]); found = n; }
+        }
+        if (appId == null) throw new Exception("No installed app matches \"" + name + "\".");
+        foreach (string m in PasswordManagers)
+            if (found.ToLowerInvariant().Contains(m)) throw new Exception("Blocked: " + found + " is a password manager.");
+        HashSet<long> before = new HashSet<long>();
+        foreach (Dictionary<string, object> w in Windows()) before.Add((long)w["hwnd"]);
+        Process.Start(new ProcessStartInfo("explorer.exe", "\"shell:AppsFolder\\" + appId + "\"") { UseShellExecute = false });
+        for (int i = 0; i < 40; i++)
+        {
+            Thread.Sleep(250);
+            foreach (Dictionary<string, object> w in Windows())
+            {
+                if (before.Contains((long)w["hwnd"])) continue;
+                Thread.Sleep(700);
+                foreach (Dictionary<string, object> n2 in Windows())
+                    if ((long)n2["hwnd"] == (long)w["hwnd"]) { n2["opened"] = found; return n2; }
+                w["opened"] = found;
+                return w;
+            }
+        }
+        throw new Exception("Started " + found + " but no new window appeared yet. Call computer_list_windows in a moment.");
     }
 
     static object Ok() { Dictionary<string, object> r = new Dictionary<string, object>(); r["done"] = true; return r; }
