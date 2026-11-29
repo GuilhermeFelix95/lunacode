@@ -29,7 +29,7 @@ export function sessionTitle(items: readonly ChatItem[]): string {
 
 /** The most telling string of a tool input (path, command, pattern or url). */
 export function toolTarget(input: Record<string, unknown>): string {
-  for (const key of ['file_path', 'path', 'command', 'pattern', 'url']) {
+  for (const key of ['file_path', 'path', 'command', 'pattern', 'url', 'query']) {
     const value = input[key];
     if (typeof value === 'string' && value) return value;
   }
