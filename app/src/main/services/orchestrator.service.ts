@@ -231,12 +231,16 @@ export class OrchestratorService {
         await this.sessions.setEffort(workerSessionId, role.effortId);
       }
 
-      const summary = await this.runTurn(workerSessionId, buildWorkerPrompt(role, input));
+      const result = await this.runTurn(workerSessionId, buildWorkerPrompt(role, input));
       const completed: OrchestratorTaskRecord = {
         ...record,
         status: 'completed',
-        summary,
+        summary: result.summary,
         finishedAt: Date.now(),
+        ...(result.usedTokens !== undefined && { usedTokens: result.usedTokens }),
+        ...(result.maxTokens !== undefined && { maxTokens: result.maxTokens }),
+        ...(result.costUsd !== undefined && { costUsd: result.costUsd }),
+        ...(result.durationMs !== undefined && { durationMs: result.durationMs }),
       };
       this.replaceTask(parentSessionId, completed);
       return completed;
@@ -275,21 +279,42 @@ export class OrchestratorService {
     this.onTaskChanged(updated);
   }
 
-  private runTurn(workerSessionId: string, prompt: string): Promise<string> {
+  private runTurn(
+    workerSessionId: string,
+    prompt: string,
+  ): Promise<{
+    summary: string;
+    usedTokens?: number;
+    maxTokens?: number;
+    costUsd?: number;
+    durationMs?: number;
+  }> {
     return new Promise((resolve, reject) => {
       let buffer = '';
       let lastMessage = '';
+      let usedTokens: number | undefined;
+      let maxTokens: number | undefined;
       const unsubscribe = this.sessions.onEvent(({ localId, event }) => {
         if (localId !== workerSessionId) return;
         if (event.type === 'text_delta') {
           buffer += event.text;
         } else if (event.type === 'message') {
           lastMessage = event.text;
+        } else if (event.type === 'context_usage') {
+          usedTokens = event.usedTokens;
+          maxTokens = event.maxTokens;
         } else if (event.type === 'turn_completed') {
           unsubscribe();
           const output = (buffer || lastMessage).trim();
           if (event.isError) reject(new Error(output || 'Worker turn failed.'));
-          else resolve(output || '(no text output)');
+          else
+            resolve({
+              summary: output || '(no text output)',
+              ...(usedTokens !== undefined && { usedTokens }),
+              ...(maxTokens !== undefined && { maxTokens }),
+              ...(event.costUsd !== undefined && { costUsd: event.costUsd }),
+              ...(event.durationMs !== undefined && { durationMs: event.durationMs }),
+            });
         } else if (event.type === 'error') {
           unsubscribe();
           reject(new Error(event.message));
@@ -310,12 +335,13 @@ function buildWorkerPrompt(
   input: DelegateTaskInput,
 ): string {
   const parts = [
-    `You are acting as the "${role.name}" specialist in a multi-agent workflow.`,
+    `You are acting as the "${role.name}" specialist in a multi-agent workflow inside Luna.`,
     role.instructions ? `Role focus: ${role.instructions}` : '',
     `Task: ${input.title}`,
     `Brief:\n${input.brief}`,
     input.files ? `Relevant files:\n${input.files}` : '',
     input.acceptance ? `Acceptance criteria:\n${input.acceptance}` : '',
+    'Available Luna tools when relevant to your task: use `luna-app-browser` (browser_navigate, browser_snapshot, browser_screenshot) to open and visually inspect web pages or localhost previews, and `luna-app-computer` (if enabled) when desktop/UI inspection is needed.',
     'Execute the task directly in this workspace and end with a concise summary of what you did, files changed or inspected, and any verification results.',
   ];
   return parts.filter(Boolean).join('\n\n');

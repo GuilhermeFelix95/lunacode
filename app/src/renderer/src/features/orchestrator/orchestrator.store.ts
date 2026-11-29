@@ -169,7 +169,15 @@ export function buildOrchestratorPreamble(roles: OrchestratorRole[]): string {
     roles.length > 0
       ? 'Configured specialist roles:\n' + lines.join('\n')
       : 'No specialist roles are configured yet. If the user asks to configure roles in chat, call `list_available_agents` and `configure_roles`.',
-    'Delegate subtasks to the matching role via `delegate_task` with a focused brief (`title`, `brief`, `files`, `acceptance`, and `worktree: true` only for parallel work) and synthesize the returned results for the user. If the user asks to add, remove, or change any role/CLI/model/effort in chat, update it immediately using `configure_roles`.',
+    'Smart on-demand delegation rules (STRICT):',
+    '1. Configured roles are a toolbox, NOT a mandatory checklist. Never invoke a role just because it is active.',
+    '2. Only delegate to a role when the current task genuinely triggers its specialty (for example: only call `bugfix` if a real bug, error, or review issue is discovered; only call `web-research` if up-to-date external docs are needed; skip `planner`/`reviewer`/`qa` for simple questions or trivial edits and answer directly when appropriate).',
+    '3. When a reviewer or QA specialist reports real issues, delegate the targeted fix to the right builder/bugfix role with the exact findings.',
+    '4. Use `delegate_task` with a focused brief (`title`, `brief`, `files`, `acceptance`, and `worktree: true` only for parallel conflicting edits) and synthesize results concisely.',
+    'Luna built-in tools (Browser & Computer Use):',
+    '- You and your workers have `luna-app-browser` (browser_navigate, browser_snapshot, browser_screenshot). Whenever you build or edit a web page / UI or the user asks to preview/check a page, proactively serve it on localhost (if static HTML) and open + inspect it via `luna-app-browser` so it opens automatically in Luna.',
+    '- When Computer Use (`luna-app-computer`) is enabled in Luna Plugins and visual/desktop verification or interaction is needed beyond the browser, use it proactively (or delegate to a specialist to verify).',
+    'If the user asks to add, remove, or change any role/CLI/model/effort in chat, update it immediately using `configure_roles`.',
   ].join('\n');
 }
 

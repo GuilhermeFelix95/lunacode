@@ -35,6 +35,13 @@ export interface OrchestratorTaskRecord {
   error?: string;
   startedAt: number;
   finishedAt?: number;
+  /** Context tokens reported by the worker CLI, if any. */
+  usedTokens?: number;
+  maxTokens?: number;
+  /** Cost in USD reported by the worker CLI on turn completion, if any. */
+  costUsd?: number;
+  /** Duration in ms reported by the worker CLI on turn completion, if any. */
+  durationMs?: number;
 }
 
 export interface OrchestratorConfigChangedEvent {

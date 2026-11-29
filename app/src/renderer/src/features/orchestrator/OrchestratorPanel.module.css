@@ -41,6 +41,173 @@
   color: var(--color-text);
 }
 
+.headerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.usageBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: 500 11px/16px var(--font-sans);
+  cursor: pointer;
+}
+
+.usageBtn:hover,
+.usageBtn[data-active='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.usageCard {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+}
+
+.usageHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.usageTitle {
+  font: 600 11.5px/16px var(--font-sans);
+  color: var(--color-text);
+}
+
+.usageRefresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.usageRefresh:hover {
+  background: var(--color-fill-2);
+  color: var(--color-text);
+}
+
+.usageRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 400 11.5px/16px var(--font-sans);
+}
+
+.usageLabel {
+  color: var(--color-text-muted);
+}
+
+.usageVal {
+  font: 500 11px/16px var(--font-mono);
+  color: var(--color-text);
+}
+
+.usageMuted {
+  color: var(--color-text-muted);
+}
+
+.usageBar {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-fill-2);
+  overflow: hidden;
+}
+
+.usageBarFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  transition: width 0.25s ease;
+}
+
+.usageMetrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.usageMetrics > div {
+  padding: 5px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--color-fill-1);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.metricLabel {
+  font: 400 10px/13px var(--font-sans);
+  color: var(--color-text-muted);
+}
+
+.metricValue {
+  font: 600 11.5px/15px var(--font-mono);
+  color: var(--color-text);
+}
+
+.usageSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.usageSub {
+  font: 600 10.5px/14px var(--font-sans);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.usageRoleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font: 400 11px/15px var(--font-sans);
+}
+
+.usageRoleName {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-text);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usageRoleStats {
+  font: 400 10.5px/15px var(--font-mono);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
 .pill {
   font: 500 11px/16px var(--font-sans);
   padding: 2px 8px;

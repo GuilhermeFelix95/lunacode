@@ -1,17 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
   Check,
   ChevronDown,
   ChevronRight,
+  Gauge,
   GitBranch,
+  RefreshCw,
   Sparkles,
   X,
 } from 'lucide-react';
-import type { OrchestratorSessionConfig, OrchestratorTaskRecord } from '@luna/shared';
+import type {
+  OrchestratorSessionConfig,
+  OrchestratorTaskRecord,
+  UsageInfo,
+  UsageWindow,
+} from '@luna/shared';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { ApprovalCard } from '../session/ApprovalCard';
+import { useSessionStore } from '../session/session.store';
 import { useOrchestratorStore } from './orchestrator.store';
 import {
   buildOrchestratorStage,
@@ -19,6 +28,7 @@ import {
   type StageBeam,
   type StageTone,
 } from './orchestrator-stage.logic';
+import { computeQuotaDeltas, summarizeOrchestratorUsage } from './orchestrator-usage.logic';
 import styles from './OrchestratorPanel.module.css';
 
 const EMPTY_CONFIG: OrchestratorSessionConfig = { enabled: false, roles: [] };
@@ -108,15 +118,64 @@ export function OrchestratorPanel({
   sessionId: string;
   maestroCliId: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
   const config = useOrchestratorStore((s) => s.configBySession[sessionId] ?? EMPTY_CONFIG);
   const tasks = useOrchestratorStore((s) => s.tasksBySession[sessionId] ?? EMPTY_TASKS);
   const pendingPermissions = useOrchestratorStore((s) => s.pendingPermissions);
+  const maestroContext = useSessionStore((s) => s.sessions[sessionId]?.context);
   const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [showUsage, setShowUsage] = useState(false);
+  const [quotaTick, setQuotaTick] = useState(0);
   const [now, setNow] = useState(() => Date.now());
+  const baselineQuotaRef = useRef<Record<string, UsageWindow[]>>({});
 
   const stage = useMemo(() => buildOrchestratorStage(config.roles, tasks), [config.roles, tasks]);
+
+  // Snapshot each involved CLI's plan usage windows once so we can show delta spent in this session.
+  const involvedClis = useMemo(() => {
+    const ids = new Set<string>([maestroCliId]);
+    for (const r of config.roles) ids.add(r.cliId);
+    for (const task of tasks) ids.add(task.cliId);
+    return Array.from(ids);
+  }, [maestroCliId, config.roles, tasks]);
+
+  useEffect(() => {
+    for (const cliId of involvedClis) {
+      if (baselineQuotaRef.current[cliId]) continue;
+      const cached = queryClient.getQueryData<UsageInfo | null>(['usage', cliId]);
+      if (cached?.windows && cached.windows.length > 0) {
+        baselineQuotaRef.current[cliId] = cached.windows.map((w) => ({ ...w }));
+      }
+    }
+  }, [involvedClis, queryClient, quotaTick]);
+
+  const usageSummary = useMemo(() => summarizeOrchestratorUsage(tasks, now), [tasks, now]);
+  const quotaDeltas = useMemo(() => {
+    void quotaTick;
+    const current: Record<string, UsageWindow[]> = {};
+    for (const cliId of involvedClis) {
+      const cached = queryClient.getQueryData<UsageInfo | null>(['usage', cliId]);
+      if (cached?.windows && cached.windows.length > 0) current[cliId] = cached.windows;
+    }
+    return computeQuotaDeltas(baselineQuotaRef.current, current);
+  }, [involvedClis, queryClient, quotaTick]);
+
+  const fmtNum = useMemo(() => new Intl.NumberFormat(i18n.language), [i18n.language]);
+  const fmtTokens = (n: number): string =>
+    n >= 1000 ? `${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k` : fmtNum.format(n);
+  const fmtMs = (ms: number): string => {
+    const secs = Math.max(0, Math.round(ms / 1000));
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return m > 0 ? `${m}m ${String(s).padStart(2, '0')}s` : `${s}s`;
+  };
+  const refreshQuota = (): void => {
+    void queryClient.invalidateQueries({ queryKey: ['usage'] }).then(() => {
+      setQuotaTick((n) => n + 1);
+    });
+  };
 
   // Tick every second while at least one worker is running so timers stay live.
   useEffect(() => {
@@ -197,25 +256,146 @@ export function OrchestratorPanel({
           </span>
           <span className={styles.heading}>{t('orchestrator.title')}</span>
         </div>
-        <span
-          className={styles.pill}
-          data-tone={
-            stage.runningCount > 0
-              ? stage.interaction.tone
-              : stage.failedCount > 0
-                ? 'danger'
-                : stage.completedCount > 0
-                  ? 'success'
-                  : 'neutral'
-          }
-        >
-          {stage.runningCount > 0
-            ? t('orchestrator.stage.runningBadge', { count: stage.runningCount })
-            : tasks.length > 0
-              ? t('orchestrator.stage.doneBadge', { count: stage.completedCount })
-              : t('orchestrator.stage.standbyBadge')}
-        </span>
+        <div className={styles.headerActions}>
+          <button
+            type="button"
+            className={styles.usageBtn}
+            aria-expanded={showUsage}
+            data-active={showUsage || undefined}
+            title={t('orchestrator.usage.buttonTitle')}
+            onClick={() => {
+              setShowUsage((v) => !v);
+              setQuotaTick((n) => n + 1);
+            }}
+          >
+            <Gauge size={13} strokeWidth={1.9} aria-hidden="true" />
+            <span>{t('orchestrator.usage.button')}</span>
+          </button>
+          <span
+            className={styles.pill}
+            data-tone={
+              stage.runningCount > 0
+                ? stage.interaction.tone
+                : stage.failedCount > 0
+                  ? 'danger'
+                  : stage.completedCount > 0
+                    ? 'success'
+                    : 'neutral'
+            }
+          >
+            {stage.runningCount > 0
+              ? t('orchestrator.stage.runningBadge', { count: stage.runningCount })
+              : tasks.length > 0
+                ? t('orchestrator.stage.doneBadge', { count: stage.completedCount })
+                : t('orchestrator.stage.standbyBadge')}
+          </span>
+        </div>
       </header>
+
+      {showUsage && (
+        <section className={styles.usageCard} aria-label={t('orchestrator.usage.title')}>
+          <div className={styles.usageHead}>
+            <span className={styles.usageTitle}>{t('orchestrator.usage.title')}</span>
+            <button
+              type="button"
+              className={styles.usageRefresh}
+              title={t('orchestrator.usage.refreshQuota')}
+              onClick={refreshQuota}
+            >
+              <RefreshCw size={12} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className={styles.usageRow}>
+            <span className={styles.usageLabel}>{t('orchestrator.usage.maestroContext')}</span>
+            {maestroContext ? (
+              <span className={styles.usageVal}>
+                {Math.round(Math.min(maestroContext.used / maestroContext.max, 1) * 100)}% (
+                {fmtTokens(maestroContext.used)} / {fmtTokens(maestroContext.max)})
+              </span>
+            ) : (
+              <span className={styles.usageMuted}>—</span>
+            )}
+          </div>
+          {maestroContext && (
+            <div className={styles.usageBar} aria-hidden="true">
+              <div
+                className={styles.usageBarFill}
+                style={{
+                  width: `${Math.round(Math.min(maestroContext.used / maestroContext.max, 1) * 100)}%`,
+                }}
+              />
+            </div>
+          )}
+
+          <div className={styles.usageMetrics}>
+            <div>
+              <span className={styles.metricLabel}>{t('orchestrator.usage.tasks')}</span>
+              <strong className={styles.metricValue}>{usageSummary.taskCount}</strong>
+            </div>
+            <div>
+              <span className={styles.metricLabel}>{t('orchestrator.usage.workerTokens')}</span>
+              <strong className={styles.metricValue}>
+                {usageSummary.totalWorkerTokens > 0
+                  ? fmtTokens(usageSummary.totalWorkerTokens)
+                  : '—'}
+              </strong>
+            </div>
+            <div>
+              <span className={styles.metricLabel}>{t('orchestrator.usage.time')}</span>
+              <strong className={styles.metricValue}>
+                {usageSummary.totalDurationMs > 0 ? fmtMs(usageSummary.totalDurationMs) : '—'}
+              </strong>
+            </div>
+            {usageSummary.hasCost && (
+              <div>
+                <span className={styles.metricLabel}>{t('orchestrator.usage.cost')}</span>
+                <strong className={styles.metricValue}>
+                  ${usageSummary.totalCostUsd.toFixed(3)}
+                </strong>
+              </div>
+            )}
+          </div>
+
+          {usageSummary.byRole.length > 0 && (
+            <div className={styles.usageSection}>
+              <span className={styles.usageSub}>{t('orchestrator.usage.byRole')}</span>
+              {usageSummary.byRole.map((row) => (
+                <div key={row.roleId} className={styles.usageRoleRow}>
+                  <span className={styles.usageRoleName}>
+                    <AgentIcon cliId={row.cliId} size={12} />
+                    <span>{row.roleName}</span>
+                    <span className={styles.usageMuted}>×{row.calls}</span>
+                  </span>
+                  <span className={styles.usageRoleStats}>
+                    {row.usedTokens > 0 ? `${fmtTokens(row.usedTokens)} tok` : ''}
+                    {row.hasCost ? ` · $${row.costUsd.toFixed(3)}` : ''}
+                    {` · ${fmtMs(row.durationMs)}`}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {quotaDeltas.length > 0 && (
+            <div className={styles.usageSection}>
+              <span className={styles.usageSub}>{t('orchestrator.usage.planDelta')}</span>
+              {quotaDeltas.map((q) => (
+                <div key={`${q.cliId}-${q.windowId}`} className={styles.usageRoleRow}>
+                  <span className={styles.usageRoleName}>
+                    <AgentIcon cliId={q.cliId} size={12} />
+                    <span>{q.label}</span>
+                  </span>
+                  <span className={styles.usageRoleStats}>
+                    {q.before}% → {q.after}%
+                    {q.delta !== 0 ? ` (${q.delta > 0 ? '+' : ''}${q.delta}%)` : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className={styles.stageCard} aria-label={t('orchestrator.stage.label')}>
         <div className={styles.stage} style={{ height: layout.height }}>

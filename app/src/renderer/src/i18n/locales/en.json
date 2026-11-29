@@ -78,6 +78,19 @@
     "startSession": "Start Orchestrator",
     "tasksLabel": "Delegated tasks",
     "brief": "Brief",
+    "usage": {
+      "button": "Usage",
+      "buttonTitle": "Orchestration context & quota usage",
+      "title": "Orchestration usage",
+      "refreshQuota": "Refresh plan quota",
+      "maestroContext": "Maestro context",
+      "tasks": "Tasks",
+      "workerTokens": "Worker tokens",
+      "time": "Total time",
+      "cost": "Cost",
+      "byRole": "By role",
+      "planDelta": "Plan quota delta"
+    },
     "stage": {
       "label": "Live agent orchestration stage",
       "runningBadge": "{{count}} running",

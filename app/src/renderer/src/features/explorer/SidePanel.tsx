@@ -99,6 +99,21 @@ export function SidePanel() {
       }),
     [sessionId, openPanel],
   );
+  // Auto-open the Browser tab whenever an agent navigates Luna's browser for this project.
+  const lastAgentBrowserUrl = useRef<{ cwd?: string; url: string }>({ url: '' });
+  const sessionCwd = session?.cwd;
+  useEffect(() => {
+    lastAgentBrowserUrl.current = { cwd: sessionCwd, url: '' };
+    if (!sessionCwd) return;
+    return luna.browser.onState((state) => {
+      if (state.cwd !== sessionCwd) return;
+      if (!state.url || !/^https?:\/\//i.test(state.url)) return;
+      if (lastAgentBrowserUrl.current.url === state.url) return;
+      lastAgentBrowserUrl.current = { cwd: sessionCwd, url: state.url };
+      setTab('browser');
+      openPanel();
+    });
+  }, [sessionCwd, openPanel]);
   // A page an agent just showed opens its tab, even when the panel was closed.
   useEffect(
     () =>

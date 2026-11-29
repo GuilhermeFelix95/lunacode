@@ -167,4 +167,48 @@ describe('OrchestratorService', () => {
     await svc.delegateTask('parent-1', { roleId: 'fallback', title: 'Run 2', brief: 'Do it' });
     expect(started[1]?.permissionMode).toBeUndefined();
   });
+
+  it('captures worker context_usage, costUsd, and durationMs on completed task', async () => {
+    const listeners = new Set<(env: { localId: string; event: SessionEvent }) => void>();
+    const sessions = {
+      getMeta: () => ({ cliId: 'antigravity', cwd: '/repo', permissionMode: 'bypass' }),
+      onEvent: (fn: (env: { localId: string; event: SessionEvent }) => void) => {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      },
+      start: vi.fn(async ({ localId }: { localId?: string }) => ({ localId: localId ?? 'w1' })),
+      setModel: vi.fn(async () => undefined),
+      setEffort: vi.fn(async () => undefined),
+      send: vi.fn((localId: string) => {
+        queueMicrotask(() => {
+          for (const l of listeners) {
+            l({
+              localId,
+              event: { type: 'context_usage', usedTokens: 12_500, maxTokens: 200_000 },
+            });
+            l({ localId, event: { type: 'text_delta', text: 'Done!' } });
+            l({
+              localId,
+              event: { type: 'turn_completed', isError: false, costUsd: 0.042, durationMs: 3200 },
+            });
+          }
+        });
+      }),
+    } as unknown as SessionManager;
+
+    const svc = new OrchestratorService(sessions, {
+      addWorktree: vi.fn(),
+    } as unknown as GitService);
+    svc.setConfig('parent-1', {
+      enabled: true,
+      roles: [{ id: 'exec', name: 'Executor', cliId: 'claude-code', modelId: 'sonnet' }],
+    });
+
+    const rec = await svc.delegateTask('parent-1', { roleId: 'exec', title: 'Build', brief: 'Go' });
+    expect(rec.status).toBe('completed');
+    expect(rec.usedTokens).toBe(12_500);
+    expect(rec.maxTokens).toBe(200_000);
+    expect(rec.costUsd).toBe(0.042);
+    expect(rec.durationMs).toBe(3200);
+  });
 });

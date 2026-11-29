@@ -78,6 +78,19 @@
     "startSession": "Iniciar Orquestrador",
     "tasksLabel": "Tarefas delegadas",
     "brief": "Brief",
+    "usage": {
+      "button": "Consumo",
+      "buttonTitle": "Contexto e cota gastos nesta orquestração",
+      "title": "Consumo da orquestração",
+      "refreshQuota": "Atualizar cota do plano",
+      "maestroContext": "Contexto do Maestro",
+      "tasks": "Tarefas",
+      "workerTokens": "Tokens workers",
+      "time": "Tempo total",
+      "cost": "Custo",
+      "byRole": "Por papel",
+      "planDelta": "Variação da cota do plano"
+    },
     "stage": {
       "label": "Palco ao vivo do Orquestrador",
       "runningBadge": "{{count}} rodando",
