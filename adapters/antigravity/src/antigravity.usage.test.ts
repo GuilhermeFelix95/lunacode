@@ -20,13 +20,13 @@ describe('parseUsage', () => {
 
     expect(usage).toEqual({
       windows: [
+        { id: 'five_hour', group: 'Gemini Models', usedPercent: 0, resetsAt: null },
         {
           id: 'weekly',
           group: 'Gemini Models',
           usedPercent: 75,
           resetsAt: Date.parse('2026-12-03T11:15:46Z'),
         },
-        { id: 'five_hour', group: 'Gemini Models', usedPercent: 0, resetsAt: null },
       ],
     });
   });
