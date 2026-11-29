@@ -17,6 +17,7 @@
   "build": {
     "appId": "dev.lunacode.app",
     "productName": "Luna",
+    "executableName": "luna",
     "directories": {
       "output": "dist"
     },
@@ -68,7 +69,7 @@
           ]
         }
       ],
-      "icon": "resources/icon.png",
+      "icon": "resources/icon-512.png",
       "category": "public.app-category.developer-tools",
       "identity": null
     },
@@ -87,8 +88,12 @@
           ]
         }
       ],
-      "icon": "resources/icon.png",
-      "category": "Development"
+      "icon": "resources/icon-512.png",
+      "category": "Development",
+      "desktop": {
+        "Name": "Luna",
+        "StartupWMClass": "luna"
+      }
     }
   },
   "devDependencies": {
