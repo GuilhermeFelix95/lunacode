@@ -29,3 +29,15 @@ describe('filterCommands', () => {
     expect(filterCommands(list, 'zzz')).toEqual([]);
   });
 });
+
+describe('Luna commands stay on top', () => {
+  it('lists Luna commands before the CLI ones, even when those match better', () => {
+    const make = (name: string, origin: 'cli' | 'luna') =>
+      ({ name, insert: `/${name}`, description: '', origin }) as CommandInfo;
+    const out = filterCommands(
+      [make('visual-notes', 'cli'), make('luna-app-visuals', 'luna')],
+      'visual',
+    );
+    expect(out.map((c) => c.name)).toEqual(['luna-app-visuals', 'visual-notes']);
+  });
+});

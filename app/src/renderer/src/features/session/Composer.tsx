@@ -11,6 +11,7 @@ import { ModePicker } from './ModePicker';
 import { ModelPicker } from './ModelPicker';
 import { SlashMenu } from './SlashMenu';
 import { BROWSER_COMMAND_NAME, browserPrompt, isBrowserCommand } from './browser-command';
+import { COMPUTER_COMMAND, VISUALS_COMMAND, isToolCommand, toolPrompt } from './tool-commands';
 import { isPluginCommand, pluginPrompt } from './plugin-command';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { filterCommands, slashQuery } from './slash-menu';
@@ -101,8 +102,30 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     argumentHint: t('slash.browserHint'),
     origin: 'luna',
   };
+  const computer = useQuery({ queryKey: ['computer'], queryFn: () => luna.computer.get() });
+  const lunaCommands: CommandInfo[] = [
+    ...(computer.data?.enabled
+      ? [
+          {
+            name: COMPUTER_COMMAND.name,
+            insert: `/${COMPUTER_COMMAND.name} `,
+            description: t('slash.computerDescription'),
+            argumentHint: t('slash.browserHint'),
+            origin: 'luna' as const,
+          },
+        ]
+      : []),
+    browserCommand,
+    {
+      name: VISUALS_COMMAND.name,
+      insert: `/${VISUALS_COMMAND.name} `,
+      description: t('slash.visualsDescription'),
+      argumentHint: t('slash.browserHint'),
+      origin: 'luna' as const,
+    },
+  ];
   const matches =
-    query === null ? [] : filterCommands([...(listed.data ?? []), browserCommand], query);
+    query === null ? [] : filterCommands([...(listed.data ?? []), ...lunaCommands], query);
   const menuOpen = matches.length > 0 && !dismissed;
   const pick = (insert: string): void => {
     setDraftText(session.localId, insert);
@@ -126,6 +149,12 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     if (isBrowserCommand(value)) {
       deliver(browserPrompt(value));
       return;
+    }
+    for (const command of [COMPUTER_COMMAND, VISUALS_COMMAND]) {
+      if (isToolCommand(command, value)) {
+        deliver(toolPrompt(command, value));
+        return;
+      }
     }
     deliver();
   };
