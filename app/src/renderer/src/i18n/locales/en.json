@@ -153,11 +153,21 @@
     "sidebar": "Minimize or expand sidebar",
     "panel": "Toggle side panel"
   },
+  "terminal": {
+    "tabs": "Terminals",
+    "new": "New terminal (Ctrl+Shift+`)",
+    "close": "Close {{name}}",
+    "shell": "Shell for new terminals",
+    "empty": "No terminal open in this folder.",
+    "error": "Couldn't start a shell. Check that PowerShell, cmd or another shell is on your PATH.",
+    "exited": "This shell ended with code {{code}}."
+  },
   "explorer": {
     "panel": "Project panel",
     "files": "Files",
     "changes": "Changes",
     "git": "Git",
+    "terminal": "Terminal",
     "loading": "Loading files",
     "tryAgain": "Try again",
     "readFailed": "Couldn't read this folder.",

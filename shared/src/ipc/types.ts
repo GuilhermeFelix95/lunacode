@@ -258,3 +258,33 @@ export interface PluginDraftsResult {
 
 export type PluginListResult =
   { ok: true; plugins: PluginInfo[] } | { ok: false; code: PluginErrorCode; message: string };
+
+/** A shell Luna found on the user's PATH. */
+export interface TerminalShell {
+  id: string;
+  name: string;
+}
+
+export interface TerminalCreateRequest {
+  cwd: string;
+  /** Falls back to the first detected shell. */
+  shellId?: string;
+  cols: number;
+  rows: number;
+}
+
+export interface TerminalCreateResult {
+  id: string;
+  shellName: string;
+}
+
+/** Terminal output. Its content is never logged. */
+export interface TerminalDataEvent {
+  id: string;
+  data: string;
+}
+
+export interface TerminalExitEvent {
+  id: string;
+  exitCode: number;
+}

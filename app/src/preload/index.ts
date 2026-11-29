@@ -8,6 +8,27 @@ import {
 } from '@luna/shared';
 
 const api: LunaApi = {
+  terminal: {
+    shells: () => ipcRenderer.invoke(IpcChannel.TerminalShells),
+    create: (request) => ipcRenderer.invoke(IpcChannel.TerminalCreate, request),
+    write: (id, data) => ipcRenderer.invoke(IpcChannel.TerminalWrite, { id, data }),
+    resize: (id, cols, rows) => ipcRenderer.invoke(IpcChannel.TerminalResize, { id, cols, rows }),
+    kill: (id) => ipcRenderer.invoke(IpcChannel.TerminalKill, { id }),
+    onData: (listener) => {
+      const wrapped = (_event: unknown, e: Parameters<typeof listener>[0]): void => listener(e);
+      ipcRenderer.on(IpcEvent.TerminalData, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.TerminalData, wrapped);
+      };
+    },
+    onExit: (listener) => {
+      const wrapped = (_event: unknown, e: Parameters<typeof listener>[0]): void => listener(e);
+      ipcRenderer.on(IpcEvent.TerminalExit, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.TerminalExit, wrapped);
+      };
+    },
+  },
   app: {
     getInfo: () => ipcRenderer.invoke(IpcChannel.AppGetInfo),
     setTitleBar: (colors) => ipcRenderer.invoke(IpcChannel.AppSetTitleBar, colors),
