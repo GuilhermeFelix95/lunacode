@@ -148,8 +148,8 @@ export interface IpcContract {
     response: void;
   };
   [IpcChannel.TerminalKill]: { request: { id: string }; response: void };
-  /** True when any terminal has a program running besides its shell. */
-  [IpcChannel.TerminalBusy]: { request: void; response: boolean };
+  /** True when the terminal (or, without an id, any terminal) runs a program besides its shell. */
+  [IpcChannel.TerminalBusy]: { request: { id?: string }; response: boolean };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
 }
 
@@ -170,6 +170,7 @@ export interface LunaApi {
     write(id: string, data: string): Promise<void>;
     resize(id: string, cols: number, rows: number): Promise<void>;
     kill(id: string): Promise<void>;
+    busy(id: string): Promise<boolean>;
     onData(listener: (event: TerminalDataEvent) => void): () => void;
     onExit(listener: (event: TerminalExitEvent) => void): () => void;
   };

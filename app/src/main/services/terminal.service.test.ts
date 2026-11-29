@@ -118,4 +118,12 @@ describe('TerminalService', () => {
     service.create({ cwd: '/p', cols: 80, rows: 24 });
     expect(await service.hasRunningProcess()).toBe(true);
   });
+
+  it('checks a single terminal by id', async () => {
+    const hasChildren = vi.fn(async () => true);
+    const { service } = setup({ hasChildren });
+    const { id } = service.create({ cwd: '/p', cols: 80, rows: 24 });
+    expect(await service.hasRunningProcess(id)).toBe(true);
+    expect(await service.hasRunningProcess('missing')).toBe(false);
+  });
 });

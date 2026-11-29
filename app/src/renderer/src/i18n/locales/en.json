@@ -160,7 +160,10 @@
     "shell": "Shell for new terminals",
     "empty": "No terminal open in this folder.",
     "error": "Couldn't start a shell. Check that PowerShell, cmd or another shell is on your PATH.",
-    "exited": "This shell ended with code {{code}}."
+    "exited": "This shell ended with code {{code}}.",
+    "confirmClose": "A program is still running in this terminal. Close it anyway?",
+    "keepOpen": "Keep open",
+    "closeAnyway": "Close"
   },
   "explorer": {
     "panel": "Project panel",
