@@ -81,6 +81,16 @@ export const TOOLS: Tool[] = [
     run: (c, a) => c.drag(arg(a, 'from'), arg(a, 'to')),
   },
   {
+    name: 'browser_upload',
+    description:
+      'Choose a file of the project in a file input (the "Choose file" button) by its ref. The path is relative to the project folder; files outside it are refused.',
+    inputSchema: object({ ref: text('Ref such as @e3'), path: text('File path in the project') }, [
+      'ref',
+      'path',
+    ]),
+    run: (c, a) => c.upload(arg(a, 'ref'), arg(a, 'path')),
+  },
+  {
     name: 'browser_select',
     description:
       'Choose an option in a dropdown (select) by its ref, giving the option text or value.',

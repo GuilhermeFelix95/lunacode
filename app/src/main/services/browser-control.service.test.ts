@@ -1,3 +1,6 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { BrowserControl, type ControlledPage } from './browser-control.service';
 import { buildSnapshot, type AxNode } from './browser-snapshot';
@@ -204,6 +207,24 @@ describe('BrowserControl', () => {
     expect(cdp).toHaveBeenCalledWith(
       'Runtime.callFunctionOn',
       expect.objectContaining({ objectId: 'by-text' }),
+    );
+  });
+
+  it('uploads only files that are inside the project', async () => {
+    const { page, cdp } = fakePage();
+    const root = mkdtempSync(join(tmpdir(), 'luna-up-'));
+    writeFileSync(join(root, 'a.txt'), 'x');
+    const control = new BrowserControl(page, noWait, undefined, root);
+    await control.snapshot();
+    await control.upload('@e1', 'a.txt');
+    expect(cdp).toHaveBeenCalledWith(
+      'DOM.setFileInputFiles',
+      expect.objectContaining({ backendNodeId: 41 }),
+    );
+    await expect(control.upload('@e1', '../outside.txt')).rejects.toThrow(/no file|inside/);
+    await expect(control.upload('@e1', 'missing.txt')).rejects.toThrow(/no file/);
+    await expect(new BrowserControl(page, noWait).upload('@e1', 'a.txt')).rejects.toThrow(
+      /not available/,
     );
   });
 
