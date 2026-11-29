@@ -3,6 +3,7 @@ import { Button } from '../../components/Button/Button';
 import { useClis } from '../cli/use-clis';
 import { cliHint, useStartSession } from '../sidebar/use-start-session';
 import { GtaEditionTag } from '../theme/GtaEditionTag';
+import { isGtaViTheme } from '../theme/resolve-theme';
 import { useResolvedTheme } from '../theme/use-resolved-theme';
 import styles from './EmptyState.module.css';
 
@@ -11,7 +12,7 @@ export function EmptyState() {
   const { t } = useTranslation();
   const { data, isPending, isError } = useClis();
   const startWith = useStartSession();
-  const isGtaVi = useResolvedTheme() === 'gta-vi';
+  const isGtaVi = isGtaViTheme(useResolvedTheme());
 
   return (
     <div className={styles.root}>

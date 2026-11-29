@@ -3,7 +3,8 @@ import type { ResolvedTheme } from './resolve-theme';
 
 function readTheme(): ResolvedTheme {
   const value = document.documentElement.dataset['theme'];
-  if (value === 'light' || value === 'gta-vi') return value;
+  if (value === 'light' || value === 'gta-vi-light' || value === 'gta-vi-dark') return value;
+  if (value === 'gta-vi') return 'gta-vi-dark';
   return 'dark';
 }
 

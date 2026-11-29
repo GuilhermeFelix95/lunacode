@@ -10,7 +10,8 @@
     "system": "Sistema",
     "light": "Claro",
     "dark": "Escuro",
-    "gta-vi": "GTA VI"
+    "gta-vi-light": "GTA VI Claro",
+    "gta-vi-dark": "GTA VI Noturno"
   },
   "slash": {
     "browserDescription": "Faz uma tarefa no painel do navegador do Luna",

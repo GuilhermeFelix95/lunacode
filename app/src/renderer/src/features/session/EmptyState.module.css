@@ -39,10 +39,10 @@
   border-radius: var(--radius-lg);
 }
 
-:global(:root[data-theme='gta-vi']) .item {
-  background: rgba(20, 10, 34, 0.78);
+:global(:root[data-theme^='gta-vi']) .item {
+  background: var(--color-fill-1);
   backdrop-filter: blur(10px);
-  box-shadow: 0 0 12px rgba(255, 46, 151, 0.16);
+  box-shadow: 0 0 12px var(--color-shadow);
 }
 
 .name {

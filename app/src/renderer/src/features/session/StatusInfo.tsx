@@ -7,6 +7,7 @@ import { AppInfoBadge } from '../app-info/AppInfoBadge';
 import { useClis } from '../cli/use-clis';
 import { BranchSwitcher } from '../git/BranchSwitcher';
 import { GtaEditionTag } from '../theme/GtaEditionTag';
+import { isGtaViTheme } from '../theme/resolve-theme';
 import { ThemeToggle } from '../theme/ThemeToggle';
 import { useResolvedTheme } from '../theme/use-resolved-theme';
 import { deriveSessionStatus, projectName } from './session-state';
@@ -31,7 +32,7 @@ export function StatusInfo() {
   const needsYou = all.filter((s) => deriveSessionStatus(s) === 'needs-you').length;
   const cli = active ? data?.find((c) => c.id === active.cliId) : undefined;
   const mode = cli?.permissionModes.find((m) => m.id === active?.permissionMode);
-  const isGtaVi = useResolvedTheme() === 'gta-vi';
+  const isGtaVi = isGtaViTheme(useResolvedTheme());
 
   return (
     <>

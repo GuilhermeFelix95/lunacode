@@ -74,7 +74,7 @@ export function SettingsModal() {
                     <b>{t('theme.label')}</b>
                     <span className={styles.hint}>{t('settings.modeHint')}</span>
                   </div>
-                  <ThemeToggle />
+                  <ThemeToggle placement="down" />
                 </div>
                 <AppearanceSection />
               </>

@@ -1,18 +1,72 @@
-.root select {
-  padding: 0 var(--space-1);
-  border: 0;
+.wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-text-muted);
   font: inherit;
   cursor: pointer;
+  transition:
+    background-color var(--motion-quick) var(--ease),
+    border-color var(--motion-quick) var(--ease),
+    color var(--motion-quick) var(--ease);
 }
 
-.root select:hover {
+.trigger:hover,
+.trigger[aria-expanded='true'] {
   background: var(--color-tint-hover-soft);
+  border-color: var(--color-border);
+  color: var(--color-text);
 }
 
-.root select option {
-  background: var(--color-surface);
-  color: var(--color-text);
+.trigger[data-gta='true'] {
+  color: var(--color-accent);
+  border-color: var(--color-border);
+  background: var(--color-accent-bg);
+}
+
+.trigger[data-gta='true']:hover,
+.trigger[data-gta='true'][aria-expanded='true'] {
+  border-color: var(--color-border-hover);
+  box-shadow: 0 0 10px var(--color-shadow);
+}
+
+.chevron {
+  opacity: 0.7;
+  transition: transform var(--motion-quick) var(--ease);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+.popupUp,
+.popupDown {
+  position: absolute;
+  right: 0;
+  z-index: 30;
+}
+
+.popupUp {
+  bottom: calc(100% + 6px);
+}
+
+.popupDown {
+  top: calc(100% + 6px);
+}
+
+.popupUp :global([role='menu']),
+.popupDown :global([role='menu']) {
+  min-width: 172px;
+  backdrop-filter: blur(12px);
 }

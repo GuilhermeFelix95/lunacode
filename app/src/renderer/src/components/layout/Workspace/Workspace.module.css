@@ -7,7 +7,7 @@
   background: var(--color-surface);
 }
 
-:global(:root[data-theme='gta-vi']) .root {
+:global(:root[data-theme='gta-vi-dark']) .root {
   position: relative;
   background:
     linear-gradient(
@@ -19,15 +19,26 @@
     url('../../../assets/themes/gta-vi/skyline.webp') center / cover no-repeat;
 }
 
-:global(:root[data-theme='gta-vi']) .root::after {
+:global(:root[data-theme='gta-vi-light']) .root {
+  position: relative;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 246, 253, 0.76) 0%,
+      rgba(255, 238, 248, 0.62) 55%,
+      rgba(251, 244, 255, 0.82) 100%
+    ),
+    url('../../../assets/themes/gta-vi/skyline.webp') center / cover no-repeat;
+}
+
+:global(:root[data-theme^='gta-vi']) .root::after {
   content: '';
   position: absolute;
   right: 0;
   bottom: 0;
   width: min(360px, 34%);
   height: min(500px, 68%);
-  background: url('../../../assets/themes/gta-vi/jason-lucia.webp') right bottom / contain
-    no-repeat;
+  background: url('../../../assets/themes/gta-vi/jason-lucia.webp') right bottom / contain no-repeat;
   pointer-events: none;
   z-index: 0;
   opacity: 0.92;
@@ -41,7 +52,7 @@
   mask-composite: intersect;
 }
 
-:global(:root[data-theme='gta-vi']) .root > * {
+:global(:root[data-theme^='gta-vi']) .root > * {
   position: relative;
   z-index: 1;
 }

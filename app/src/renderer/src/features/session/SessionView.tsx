@@ -15,6 +15,7 @@ import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { Markdown } from '../../components/Markdown/Markdown';
 import { GtaEditionTag } from '../theme/GtaEditionTag';
+import { isGtaViTheme } from '../theme/resolve-theme';
 import { useResolvedTheme } from '../theme/use-resolved-theme';
 import { ProjectPath } from './ProjectPath';
 import { ToolRow } from './ToolRow';
@@ -36,7 +37,7 @@ export function SessionView({
   const [candidateFolder, setCandidateFolder] = useState<string | null>(null);
   const { scrollRef, contentRef, atEnd, onScroll, toEnd } = useAutoScroll(session.localId);
   const cliName = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
-  const isGtaVi = useResolvedTheme() === 'gta-vi';
+  const isGtaVi = isGtaViTheme(useResolvedTheme());
   const { localId, cwd } = session;
   const codeSpan = useMemo(
     () =>
