@@ -47,6 +47,11 @@ const SELECT_OPTION = `function (wanted) {
   this.dispatchEvent(new Event('change', { bubbles: true }));
   return 'ok';
 }`;
+const LOCATE = `function () {
+  this.scrollIntoView({ block: 'center', inline: 'center' });
+  const r = this.getBoundingClientRect();
+  return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+}`;
 const DOM_CLICK = `function () { this.click(); }`;
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
@@ -165,6 +170,31 @@ export class BrowserControl {
     return await this.withDialogs([
       { type: 'text', text: `Typed into ${ref}${submit ? ' and pressed Enter' : ''}.` },
     ]);
+  }
+
+  /** Moves the mouse over an element, so hover menus and tooltips show up. */
+  async hover(ref: string): Promise<ToolContent[]> {
+    const backendNodeId = this.resolve(ref);
+    const node = obj(await this.page.cdp('DOM.resolveNode', { backendNodeId }));
+    const objectId = obj(node['object'])['objectId'];
+    if (typeof objectId !== 'string') throw new Error('That element is gone. Take a new snapshot.');
+    const located = obj(
+      await this.page.cdp('Runtime.callFunctionOn', {
+        objectId,
+        functionDeclaration: LOCATE,
+        returnByValue: true,
+      }),
+    );
+    const { x, y } = obj(obj(located['result'])['value']);
+    if (typeof x !== 'number' || typeof y !== 'number' || x < 0 || y < 0)
+      throw new Error(`${ref} is not on screen.`);
+    await withTimeout(
+      this.page.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none' }),
+      MOUSE_TIMEOUT_MS,
+    ).catch(() => {
+      throw new Error('The mouse could not reach the page. Open the Browser panel and try again.');
+    });
+    return [{ type: 'text', text: `Hovering ${ref}.` }];
   }
 
   /** Picks an option of a dropdown (select) by its text or value. */
