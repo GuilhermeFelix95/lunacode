@@ -32,7 +32,7 @@ export class CodexSession implements CliSession {
     number,
     { resolve(value: JsonObject): void; reject(error: Error): void }
   >();
-  private readonly approvals = new Map<string, string | number>();
+  private readonly approvals = new Map<string, { id: string | number; mcp: boolean }>();
   private nextId = 0;
   private threadId = '';
   private turnId = '';
@@ -93,10 +93,14 @@ export class CodexSession implements CliSession {
   }
 
   respondToPermission(requestId: string, decision: PermissionDecision): void {
-    const id = this.approvals.get(requestId);
-    if (id === undefined) return;
+    const pending = this.approvals.get(requestId);
+    if (!pending) return;
     this.approvals.delete(requestId);
-    this.write({ id, result: { decision: decision.behavior === 'allow' ? 'accept' : 'decline' } });
+    const answer = decision.behavior === 'allow' ? 'accept' : 'decline';
+    this.write({
+      id: pending.id,
+      result: pending.mcp ? { action: answer, content: null } : { decision: answer },
+    });
   }
 
   async interrupt(): Promise<void> {
@@ -205,6 +209,17 @@ export class CodexSession implements CliSession {
       {
         cwd: this.options.cwd,
         ...(this.options.resumeSessionId && { threadId: this.options.resumeSessionId }),
+        // Codex reads the name as a config key path, so a hyphen would break it.
+        ...(this.options.mcpServers?.length && {
+          config: {
+            mcp_servers: Object.fromEntries(
+              this.options.mcpServers.map((m) => [
+                m.name.replace(/\W/g, '_'),
+                { url: m.url, http_headers: m.headers },
+              ]),
+            ),
+          },
+        }),
         ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
       },
     );
@@ -308,15 +323,21 @@ export class CodexSession implements CliSession {
       }
       if (
         msg.method === 'item/commandExecution/requestApproval' ||
-        msg.method === 'item/fileChange/requestApproval'
+        msg.method === 'item/fileChange/requestApproval' ||
+        msg.method === 'mcpServer/elicitation/request'
       ) {
         const requestId = `codex-${String(msg.id)}`;
-        this.approvals.set(requestId, msg.id);
+        const mcp = msg.method === 'mcpServer/elicitation/request';
+        this.approvals.set(requestId, { id: msg.id, mcp });
         this.out.push({
           type: 'permission_request',
           request: {
             id: requestId,
-            toolName: msg.method.includes('commandExecution') ? 'commandExecution' : 'fileChange',
+            toolName: mcp
+              ? `mcp:${String(params.serverName ?? '')}`
+              : msg.method.includes('commandExecution')
+                ? 'commandExecution'
+                : 'fileChange',
             input: params,
             ...(typeof params.itemId === 'string' && { toolCallId: params.itemId }),
             canAlwaysAllow: false,
