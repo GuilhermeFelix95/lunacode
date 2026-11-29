@@ -243,6 +243,12 @@ export async function bootstrap(): Promise<void> {
 
   const open = (): BrowserWindow => {
     const win = createMainWindow({ trustedOrigins, isDev });
+    // Clear any native browser views when the renderer reloads (e.g. HMR) or closes so no blank box lingers.
+    win.webContents.on('did-start-navigation', (_event, _url, isInPlace, isMainFrame) => {
+      if (isMainFrame && !isInPlace) browser.hideAll();
+    });
+    win.webContents.on('render-process-gone', () => browser.hideAll());
+    win.on('closed', () => browser.hideAll());
     guardClose(win, () => terminal.hasRunningProcess());
     return win;
   };

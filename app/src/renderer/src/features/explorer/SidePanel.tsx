@@ -74,6 +74,7 @@ export function SidePanel() {
   useEffect(() => {
     if (focusRequest) setTab('terminal');
   }, [focusRequest]);
+  const panelOpen = useLayoutStore((s) => s.panelOpen);
   const openPanel = useLayoutStore((s) => s.openPanel);
   const pendingBrowserUrl = useLayoutStore((s) => s.pendingBrowserUrl);
   const [shown, setShown] = useState<string | null>(null);
@@ -225,7 +226,7 @@ export function SidePanel() {
           {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
           {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
           {tab === 'terminal' && <TerminalPanel key={session.cwd} cwd={session.cwd} />}
-          {tab === 'browser' && (
+          {tab === 'browser' && panelOpen && (
             <BrowserPanel key={session.cwd} cwd={session.cwd} openUrl={browserUrl} />
           )}
           {tab === 'visuals' && (
