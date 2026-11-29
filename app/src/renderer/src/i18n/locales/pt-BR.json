@@ -12,8 +12,10 @@
     "dark": "Escuro"
   },
   "slash": {
+    "browserDescription": "Faz uma tarefa no painel do navegador do Luna",
+    "browserHint": "<tarefa>",
     "title": "Comandos e skills",
-    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin" }
+    "origin": { "cli": "CLI", "skill": "Skill", "plugin": "Plugin", "luna": "Luna" }
   },
   "usage": {
     "title": "Uso do plano",
