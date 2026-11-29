@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import lunaIcon from '../../assets/luna-mascot.png';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { useClis } from '../cli/use-clis';
 import { useOrchestratorStore } from '../orchestrator/orchestrator.store';
@@ -56,7 +55,7 @@ export function AgentTabs({ cwd }: { cwd: string }) {
                 aria-hidden="true"
               >
                 {isOrch ? (
-                  <img src={lunaIcon} alt="" className={styles.lunaIcon} />
+                  <span className={styles.lunaMark}>L</span>
                 ) : (
                   <AgentIcon cliId={session.cliId} size={14} />
                 )}

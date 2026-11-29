@@ -89,11 +89,16 @@
   color: var(--color-text-muted);
 }
 
-.lunaIcon {
+.lunaMark {
+  display: grid;
+  place-items: center;
   width: 15px;
   height: 15px;
   border-radius: var(--radius-sm);
-  object-fit: cover;
+  background: var(--color-accent-bg);
+  color: var(--color-accent);
+  font: 700 10.5px/1 var(--font-sans);
+  letter-spacing: -0.02em;
 }
 .icon[data-status='working'] {
   color: var(--color-accent);
