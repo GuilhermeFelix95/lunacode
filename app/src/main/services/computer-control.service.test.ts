@@ -41,6 +41,23 @@ describe('ComputerControl', () => {
     expect(out[1]).toEqual({ type: 'image', data: 'PNG', mimeType: 'image/png' });
   });
 
+  it('opens an app and reports its window', async () => {
+    const win = {
+      opened: 'Calculator',
+      hwnd: 9,
+      app: 'CalculatorApp',
+      title: 'Calculator',
+      x: 1,
+      y: 2,
+      width: 300,
+      height: 500,
+    };
+    const { control, runtime } = setup({}, win);
+    const out = await control.openApp('calc');
+    expect(runtime.request).toHaveBeenCalledWith('open_app', { name: 'calc', guard: 'balanced' });
+    expect((out[0] as { text: string }).text).toContain('hwnd 9 - CalculatorApp');
+  });
+
   it('refuses every action while switched off', async () => {
     const { control, runtime } = setup({ enabled: false });
     await expect(control.listApps()).rejects.toThrow('turned off');
