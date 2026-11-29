@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, nativeImage } from 'electron';
 import { applyNavigationGuards } from '../security/navigation-guard';
 import type { TrustedOrigins } from '../security/trusted-origins';
 import { secureWebPreferences } from '../security/web-preferences';
@@ -13,7 +13,15 @@ export interface MainWindowOptions {
   isDev: boolean;
 }
 
+function resolveWindowIcon(isDev: boolean): Electron.NativeImage | undefined {
+  const ext = process.platform === 'win32' ? 'ico' : 'png';
+  const file = isDev ? `icon-dev.${ext}` : `icon.${ext}`;
+  const icon = nativeImage.createFromPath(join(__dirname, '../../resources', file));
+  return icon.isEmpty() ? undefined : icon;
+}
+
 export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): BrowserWindow {
+  const icon = resolveWindowIcon(isDev);
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -21,7 +29,7 @@ export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): 
     minHeight: 600,
     show: false,
     title: 'Luna',
-    icon: join(__dirname, isDev ? '../../resources/icon-dev.png' : '../../resources/icon.png'),
+    ...(icon && { icon }),
     titleBarStyle: 'hidden',
     // Colors are replaced by the renderer as soon as the theme is applied.
     titleBarOverlay: { color: '#00000000', symbolColor: '#808080', height: TITLE_BAR_HEIGHT },
