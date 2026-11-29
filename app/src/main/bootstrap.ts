@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, utilityProcess } from 'electron';
 import { join } from 'node:path';
+import { createAntigravityAdapter } from '@luna/adapter-antigravity';
 import { createClaudeCodeAdapter } from '@luna/adapter-claude-code';
 import { createCodexAdapter } from '@luna/adapter-codex';
 import { IpcEvent, type TerminalDataEvent, type TerminalExitEvent } from '@luna/shared';
@@ -45,7 +46,11 @@ export async function bootstrap(): Promise<void> {
     version: app.getVersion(),
     platform: process.platform,
   });
-  const registry = new AdapterRegistry([createClaudeCodeAdapter(), createCodexAdapter()]);
+  const registry = new AdapterRegistry([
+    createClaudeCodeAdapter(),
+    createCodexAdapter(),
+    createAntigravityAdapter(),
+  ]);
   const sessions = new SessionManager(registry, (envelope) => {
     for (const win of BrowserWindow.getAllWindows()) {
       win.webContents.send(IpcEvent.SessionEvent, envelope);
