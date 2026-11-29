@@ -5,10 +5,21 @@ import type {
   OrchestratorConfigChangedEvent,
   OrchestratorSessionConfig,
   OrchestratorTaskRecord,
+  PermissionDecision,
 } from '@luna/shared';
 import type { AdapterRegistry } from './adapter-registry.service';
 import type { GitService } from './git.service';
 import type { SessionManager } from './session-manager.service';
+
+export interface AskUserQuestionInput {
+  question: string;
+  header?: string;
+  multiSelect?: boolean;
+  options: Array<{ label: string; description?: string }>;
+}
+
+const AGENTS_CACHE_TTL_MS = 5 * 60 * 1000;
+const MODEL_LIST_TIMEOUT_MS = 3500;
 
 export interface AvailableAgentInfo {
   cliId: string;
@@ -36,6 +47,11 @@ export class OrchestratorService {
   private readonly configs = new Map<string, OrchestratorSessionConfig>();
   private readonly tasks = new Map<string, OrchestratorTaskRecord[]>();
   private readonly workerIds = new Set<string>();
+  private readonly agentsCache = new Map<
+    string,
+    { expiresAt: number; data: AvailableAgentInfo[] }
+  >();
+  private readonly inflightAgents = new Map<string, Promise<AvailableAgentInfo[]>>();
 
   constructor(
     private readonly sessions: SessionManager,
@@ -49,13 +65,32 @@ export class OrchestratorService {
   async listAvailableAgents(sessionId: string): Promise<AvailableAgentInfo[]> {
     if (!this.registry) return [];
     const cwd = this.sessions.getMeta(sessionId)?.cwd ?? process.cwd();
+    const cached = this.agentsCache.get(cwd);
+    if (cached && cached.expiresAt > Date.now()) return cached.data;
+
+    const existing = this.inflightAgents.get(cwd);
+    if (existing) return existing;
+
+    const promise = this.fetchAvailableAgents(cwd).finally(() => {
+      this.inflightAgents.delete(cwd);
+    });
+    this.inflightAgents.set(cwd, promise);
+    return promise;
+  }
+
+  private async fetchAvailableAgents(cwd: string): Promise<AvailableAgentInfo[]> {
+    if (!this.registry) return [];
     const clis = await this.registry.list();
     const installed = clis.filter((c) => c.detection.status === 'installed');
-    return Promise.all(
+    const data = await Promise.all(
       installed.map(async (c) => {
         let models: ModelInfo[] = [];
         try {
-          models = await this.sessions.listModelsFor(c.id, cwd);
+          models = await withTimeout(
+            this.sessions.listModelsFor(c.id, cwd),
+            MODEL_LIST_TIMEOUT_MS,
+            [],
+          );
         } catch {
           models = [];
         }
@@ -67,6 +102,38 @@ export class OrchestratorService {
         };
       }),
     );
+    this.agentsCache.set(cwd, { expiresAt: Date.now() + AGENTS_CACHE_TTL_MS, data });
+    return data;
+  }
+
+  async askUser(
+    sessionId: string,
+    questions: AskUserQuestionInput[],
+  ): Promise<{ answered: boolean; answers: Record<string, string> }> {
+    const requestId = `orch-q-${randomUUID()}`;
+    return new Promise((resolve) => {
+      this.sessions.registerCustomPermission(requestId, (decision: PermissionDecision) => {
+        if (decision.behavior === 'deny') {
+          resolve({ answered: false, answers: {} });
+          return;
+        }
+        const rawAnswers = decision.updatedInput?.['answers'];
+        const answers =
+          typeof rawAnswers === 'object' && rawAnswers !== null
+            ? (rawAnswers as Record<string, string>)
+            : {};
+        resolve({ answered: true, answers });
+      });
+      this.sessions.emitLocalEvent(sessionId, {
+        type: 'permission_request',
+        request: {
+          id: requestId,
+          toolName: 'AskUserQuestion',
+          input: { questions },
+          description: 'Orchestrator setup question',
+        },
+      });
+    });
   }
 
   isWorker(sessionId: string): boolean {
@@ -84,6 +151,9 @@ export class OrchestratorService {
     };
     this.configs.set(sessionId, normalized);
     this.onConfigChanged({ sessionId, config: normalized });
+    if (normalized.enabled && this.registry) {
+      void this.listAvailableAgents(sessionId).catch(() => undefined);
+    }
   }
 
   listTasks(sessionId: string): OrchestratorTaskRecord[] {
@@ -235,4 +305,20 @@ function buildWorkerPrompt(
     'Execute the task directly in this workspace and end with a concise summary of what you did, files changed or inspected, and any verification results.',
   ];
   return parts.filter(Boolean).join('\n\n');
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      },
+    );
+  });
 }

@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { McpServerConfig, OrchestratorRole } from '@luna/shared';
 import { arg, handleMcp, object, text, type Tool } from './browser-mcp';
 import { readBody } from './browser-mcp-server';
-import type { OrchestratorService } from './orchestrator.service';
+import type { AskUserQuestionInput, OrchestratorService } from './orchestrator.service';
 
 const NAME = 'luna-orchestrator';
 
@@ -21,6 +21,48 @@ const TOOLS: Tool<Scope>[] = [
     run: async ({ sessionId, orchestrator }) => {
       const agents = await orchestrator.listAvailableAgents(sessionId);
       return [{ type: 'text', text: JSON.stringify({ agents }, null, 2) }];
+    },
+  },
+  {
+    name: 'ask_user',
+    description:
+      'Show an interactive question selector in the Luna chat UI so the user can pick options (or skip/close it to type freely). Works across all CLIs.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        questions: {
+          type: 'array',
+          description: 'Questions to present to the user',
+          items: {
+            type: 'object',
+            properties: {
+              question: text('The question text'),
+              header: text('Optional short category label'),
+              multiSelect: { type: 'boolean', description: 'Allow selecting multiple options' },
+              options: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    label: text('Option label'),
+                    description: text('Optional short explanation'),
+                  },
+                  required: ['label'],
+                },
+              },
+            },
+            required: ['question', 'options'],
+          },
+        },
+      },
+      required: ['questions'],
+    },
+    run: async ({ sessionId, orchestrator }, args) => {
+      const questions = Array.isArray(args['questions'])
+        ? (args['questions'] as AskUserQuestionInput[])
+        : [];
+      const res = await orchestrator.askUser(sessionId, questions);
+      return [{ type: 'text', text: JSON.stringify(res, null, 2) }];
     },
   },
   {

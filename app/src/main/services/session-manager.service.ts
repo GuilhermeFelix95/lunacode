@@ -6,6 +6,7 @@ import type {
   ModelInfo,
   PermissionDecision,
   SessionEnvelope,
+  SessionEvent,
   StartSessionRequest,
   UsageInfo,
 } from '@luna/shared';
@@ -22,6 +23,7 @@ export class SessionManager {
   private readonly sessions = new Map<string, CliSession>();
   private readonly meta = new Map<string, SessionMeta>();
   private readonly listeners = new Set<(envelope: SessionEnvelope) => void>();
+  private readonly customPermissions = new Map<string, (decision: PermissionDecision) => void>();
   private readonly starting = new Set<string>();
   private readonly cancelled = new Set<string>();
 
@@ -78,7 +80,24 @@ export class SessionManager {
     this.require(localId).send(text);
   }
 
+  emitLocalEvent(localId: string, event: SessionEvent): void {
+    this.dispatch({ localId, event });
+  }
+
+  registerCustomPermission(
+    requestId: string,
+    handler: (decision: PermissionDecision) => void,
+  ): void {
+    this.customPermissions.set(requestId, handler);
+  }
+
   respondToPermission(localId: string, requestId: string, decision: PermissionDecision): void {
+    const custom = this.customPermissions.get(requestId);
+    if (custom) {
+      this.customPermissions.delete(requestId);
+      custom(decision);
+      return;
+    }
     this.require(localId).respondToPermission(requestId, decision);
   }
 

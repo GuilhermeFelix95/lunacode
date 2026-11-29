@@ -30,7 +30,7 @@ export function buildOrchestratorInterviewPrompt(): string {
     '[Luna Orchestrator — Setup Interview]',
     'The user wants to set up multi-agent Orchestrator mode for this session.',
     '1. First call `list_available_agents` from `luna-orchestrator` to see which CLIs and models are installed.',
-    '2. Interview the user concisely in their language (one short round at a time, using your interactive question/selector tool if available, or clear numbered options so they can either pick or dismiss and type freely) to decide:',
+    '2. Interview the user concisely in their language (one short round at a time) using `ask_user` from `luna-orchestrator` so they get a native clickable selector (and if `answered` is false, invite them to type their preferences freely) to decide:',
     '   - Which specialist roles they want (suggest Planner, Executor, Review/Bugfix, Frontend, Backend, or custom).',
     '   - Which CLI and model should handle each role.',
     '3. Once the user confirms (either via the selector or by typing their preferences), call `configure_roles` from `luna-orchestrator` with `enabled: true` and the chosen roles.',

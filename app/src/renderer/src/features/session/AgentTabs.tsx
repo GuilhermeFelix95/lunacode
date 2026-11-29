@@ -17,7 +17,15 @@ export function AgentTabs({ cwd }: { cwd: string }) {
   const siblings = Object.values(sessions).filter((s) => s.cwd === cwd);
 
   return (
-    <div className={styles.tabs} role="tablist">
+    <div
+      className={styles.tabs}
+      role="tablist"
+      onWheel={(e) => {
+        if (e.deltaY !== 0 && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
+          e.currentTarget.scrollLeft += e.deltaY;
+        }
+      }}
+    >
       {siblings.map((session) => {
         const name = data?.find((c) => c.id === session.cliId)?.displayName ?? session.cliId;
         return (
