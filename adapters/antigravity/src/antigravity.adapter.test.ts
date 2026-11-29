@@ -46,13 +46,14 @@ describe('AntigravityAdapter.detect', () => {
     expect(await adapter.detect()).toMatchObject({ version: null, auth: 'unknown' });
   });
 
-  it('mirrors the permission modes of agy without a skip-everything mode', () => {
+  it('mirrors the permission modes of agy including Allow all', () => {
     const adapter = createAntigravityAdapter();
     expect(adapter.permissionModes.map((mode) => mode.id)).toEqual([
       'default',
       'accept-edits',
       'auto',
       'plan',
+      'bypass',
     ]);
     expect(adapter.effortLevels.map((level) => level.id)).toEqual([
       'low',
