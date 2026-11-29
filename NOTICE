@@ -1,0 +1,8 @@
+Luna is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-Party Artwork Notice (GTA VI Theme):
+The Grand Theft Auto VI logo, Jason and Lucia character artwork, and related
+visual assets in `app/src/renderer/src/assets/themes/gta-vi/` are trademarks
+and/or copyrighted works of Rockstar Games / Take-Two Interactive Software, Inc.
+They are included solely for the optional built-in GTA VI theme and are
+excluded from the Apache-2.0 license grant.

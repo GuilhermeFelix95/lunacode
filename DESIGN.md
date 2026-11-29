@@ -60,6 +60,7 @@ Never like: a crowded IDE panel, a generic SaaS dashboard, neon / gamer / hacker
 - 2026-11-28 — Superseded by the conversation setup decision above: new sessions previously started in Luna's own empty folder (`Documents/Luna Workspace`); "Open project…" picked another folder.
 - 2026-11-28 — Plugin API specified: Git repo installed per user by URL through the user's `git`, `plugin.json`, Node code in an isolated process with full user power and a trust warning, visual customisation through CSS/tokens/contributions only (no JS injected into the renderer), manual updates — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
 - 2026-11-28 — Screen 5 approved as option A (Settings as a tab beside the conversation; install field on top; one row per plugin with switch, update and uninstall; trust step before the clone is kept; no automatic update checks) — see [docs/design/05-plugins.md](docs/design/05-plugins.md).
+- 2026-11-29 — Replaced the native `<select>` theme picker in the status bar and Settings with a custom trigger + `Menu` popover (`ThemeToggle`) and added built-in `GTA VI Light` (`gta-vi-light`) and `GTA VI Night` (`gta-vi-dark`) themes always listed in the picker.
 
 ## Open questions
 
