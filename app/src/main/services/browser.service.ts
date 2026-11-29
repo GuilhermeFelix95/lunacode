@@ -116,6 +116,8 @@ export class BrowserService {
   }
 
   setBounds(cwd: string, bounds: BrowserBounds): void {
+    // A late resize from a panel that already closed must not bring the page back on screen.
+    if (!this.visible.has(cwd)) return;
     this.bounds.set(cwd, bounds);
     this.live.get(cwd)?.setBounds(bounds);
   }
