@@ -35,6 +35,10 @@ export function EditorPane({ localId, root, file }: Props) {
 
   useEffect(() => {
     if (!canPreview || !previewing) return;
+    if (!luna.preview?.url) {
+      setPreviewUrl(null);
+      return;
+    }
     let cancelled = false;
     void luna.preview
       .url(root, file.path)
@@ -207,14 +211,24 @@ export function EditorPane({ localId, root, file }: Props) {
       )}
 
       <div className={styles.editor}>
-        {canPreview && previewing && previewUrl ? (
-          <iframe
-            key={`${previewUrl}::${file.mtimeMs ?? 0}::${reloadTick}`}
-            src={`${previewUrl}?v=${file.mtimeMs ?? 0}-${reloadTick}`}
-            sandbox="allow-scripts allow-forms allow-same-origin"
-            className={styles.previewFrame}
-            title={file.path}
-          />
+        {canPreview && previewing ? (
+          previewUrl ? (
+            <iframe
+              key={`${previewUrl}::${file.mtimeMs ?? 0}::${reloadTick}`}
+              src={`${previewUrl}?v=${file.mtimeMs ?? 0}-${reloadTick}`}
+              sandbox="allow-scripts allow-forms allow-same-origin"
+              className={styles.previewFrame}
+              title={file.path}
+            />
+          ) : (
+            <iframe
+              key={`doc::${file.mtimeMs ?? 0}::${reloadTick}`}
+              srcDoc={file.content}
+              sandbox="allow-scripts allow-forms"
+              className={styles.previewFrame}
+              title={file.path}
+            />
+          )
         ) : (
           <Editor
             path={`${root}::${file.path}`}
