@@ -137,7 +137,7 @@ describe('CodexSession', () => {
     await tick();
     expect(sent.at(-1)).toMatchObject({
       method: 'turn/start',
-      params: { approvalPolicy: 'never' },
+      params: { approvalPolicy: 'never', sandboxPolicy: { type: 'dangerFullAccess' } },
     });
     await expect(session.setEffort('high')).resolves.toBeUndefined();
     await expect(session.setEffort('turbo')).rejects.toThrow();
@@ -354,5 +354,16 @@ describe('CodexSession', () => {
     expect((await events.next()).value).toMatchObject({ type: 'error' });
     expect(sent.some((message) => message.method === 'turn/start')).toBe(false);
     await expect(events.next()).resolves.toMatchObject({ done: true });
+  });
+
+  it('sets danger-full-access sandbox when started in never approval mode', async () => {
+    const session = new CodexSession('codex', { cwd: '.', permissionMode: 'never' });
+    emit(child, { id: 1, result: {} });
+    await tick();
+    expect(sent[2]).toMatchObject({
+      method: 'thread/start',
+      params: { approvalPolicy: 'never', sandbox: 'danger-full-access' },
+    });
+    session.close();
   });
 });
