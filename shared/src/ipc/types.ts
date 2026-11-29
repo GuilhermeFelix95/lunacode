@@ -310,6 +310,21 @@ export interface ComputerSettings {
   noticeSeen: boolean;
 }
 
+/** A page an agent showed in Luna Visuals (a mockup, a diagram...). The HTML is read on demand. */
+export interface Visual {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Pushed when an agent shows, replaces or removes a visual of a session. */
+export interface VisualsChange {
+  sessionId: string;
+  /** Set when a visual was shown or replaced, so the panel can open it. */
+  shown?: string;
+}
+
 /** One tab of a project's browser panel. */
 export interface BrowserTab {
   id: number;

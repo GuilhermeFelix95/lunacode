@@ -206,7 +206,8 @@
     "readFailedHint": "Confira se você consegue abri-la e tente de novo.",
     "emptyTitle": "Esta pasta está vazia",
     "empty": "Arquivos novos aparecem aqui assim que existirem.",
-    "showing": "Mostrando {{shown}} de {{total}} itens"
+    "showing": "Mostrando {{shown}} de {{total}} itens",
+    "visuals": "Visuais"
   },
   "editor": {
     "loading": "Carregando arquivo",
@@ -475,5 +476,17 @@
       "balancedHint": "Bloqueia gerenciadores de senha, recusa apps de administrador e oculta campos de senha.",
       "strictHint": "Equilibrado, mais só apps já abertos quando a Luna iniciou; sem ferramentas de sistema nem atalhos com a tecla Windows."
     }
+  },
+  "visuals": {
+    "emptyTitle": "Nada exibido ainda",
+    "empty": "Quando um agente criar um mockup ou uma página, ele aparece aqui.",
+    "list": "Visuais",
+    "light": "Prévia clara",
+    "dark": "Prévia escura",
+    "phone": "Largura de celular",
+    "openInBrowser": "Abrir no navegador da Luna",
+    "copy": "Copiar HTML",
+    "copied": "Copiado",
+    "remove": "Excluir"
   }
 }

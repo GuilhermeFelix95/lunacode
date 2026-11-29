@@ -19,6 +19,8 @@ import { BrowserMcpServer } from './services/browser-mcp-server';
 import { BrowserService } from './services/browser.service';
 import { ComputerControl } from './services/computer-control.service';
 import { ComputerMcpServer } from './services/computer-mcp-server';
+import { VisualsMcpServer } from './services/visuals-mcp-server';
+import { VisualsService } from './services/visuals.service';
 import { ComputerRuntime } from './services/computer-runtime.service';
 import { spawnPowerShellRuntime } from './services/computer-runtime-process';
 import { ComputerSettingsStore } from './services/computer-settings.service';
@@ -113,7 +115,15 @@ export async function bootstrap(): Promise<void> {
     await writeFile(computerScript, computerRuntimeSource, 'utf8');
     void computerMcp.start().catch(() => undefined);
   }
+  const visuals = new VisualsService(join(app.getPath('userData'), 'visuals'), (change) => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.webContents.send(IpcEvent.VisualsChanged, change);
+    }
+  });
+  const visualsServer = new VisualsMcpServer(visuals);
+  void visualsServer.start().catch(() => undefined);
   app.on('will-quit', () => {
+    visualsServer.stop();
     computerMcp.stop();
     computerRuntime.stop();
     overlay.hide();
@@ -125,7 +135,11 @@ export async function bootstrap(): Promise<void> {
         win.webContents.send(IpcEvent.SessionEvent, envelope);
       }
     },
-    (cwd) => [...browserMcp.configFor(cwd), ...computerMcp.configFor()],
+    (cwd, localId) => [
+      ...browserMcp.configFor(cwd),
+      ...computerMcp.configFor(),
+      ...visualsServer.configFor(localId),
+    ],
   );
   app.on('before-quit', () => sessions.closeAll());
   const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
@@ -178,6 +192,8 @@ export async function bootstrap(): Promise<void> {
       browserAgent,
       computerControl,
       computerSettings,
+      visuals,
+      visualsServer,
       conversationLayout: new ConversationLayoutService(
         join(app.getPath('userData'), 'conversation-layout.json'),
       ),

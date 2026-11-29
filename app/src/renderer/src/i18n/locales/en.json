@@ -206,7 +206,8 @@
     "readFailedHint": "Check that you can open it, then try again.",
     "emptyTitle": "This folder is empty",
     "empty": "New files show up here as soon as they exist.",
-    "showing": "Showing {{shown}} of {{total}} entries"
+    "showing": "Showing {{shown}} of {{total}} entries",
+    "visuals": "Visuals"
   },
   "editor": {
     "loading": "Loading file",
@@ -475,5 +476,17 @@
       "balancedHint": "Blocks password managers, refuses admin apps and hides password fields.",
       "strictHint": "Balanced, plus only apps already open when Luna started; no system tools or Windows-key shortcuts."
     }
+  },
+  "visuals": {
+    "emptyTitle": "Nothing shown yet",
+    "empty": "When an agent builds a mockup or a page, it shows up here.",
+    "list": "Visuals",
+    "light": "Light preview",
+    "dark": "Dark preview",
+    "phone": "Phone width",
+    "openInBrowser": "Open in the Luna browser",
+    "copy": "Copy HTML",
+    "copied": "Copied",
+    "remove": "Delete"
   }
 }

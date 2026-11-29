@@ -32,7 +32,7 @@ const IDLE: BrowserState = {
  * Page of one project folder. The page is drawn by the main process over `viewport`, and
  * it only exists while this panel is mounted: leaving the tab frees its memory.
  */
-export function BrowserPanel({ cwd }: { cwd: string }) {
+export function BrowserPanel({ cwd, openUrl }: { cwd: string; openUrl?: string | null }) {
   const { t } = useTranslation();
   const viewport = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<BrowserState>({ ...IDLE, cwd });
@@ -43,6 +43,8 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
   const covered = useOverlayOpen();
   const coveredRef = useRef(covered);
   const syncRef = useRef<() => void>(() => undefined);
+  // Only the address given when the tab opens: it loads once the page exists.
+  const firstUrl = useRef(openUrl);
 
   useEffect(() => {
     void luna.browser.getAgentControl().then(setAgents);
@@ -68,7 +70,11 @@ export function BrowserPanel({ cwd }: { cwd: string }) {
     const offState = luna.browser.onState((next) => {
       if (next.cwd === cwd) setState(next);
     });
-    void luna.browser.show(cwd, bounds()).then(setState);
+    void luna.browser.show(cwd, bounds()).then((next) => {
+      setState(next);
+      if (firstUrl.current) void luna.browser.navigate(cwd, firstUrl.current);
+      firstUrl.current = null;
+    });
     let last = '';
     const sync = () => {
       const next = bounds();
