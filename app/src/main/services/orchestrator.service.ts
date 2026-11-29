@@ -84,7 +84,7 @@ export class OrchestratorService {
     const installed = clis.filter((c) => c.detection.status === 'installed');
     const data = await Promise.all(
       installed.map(async (c) => {
-        let models: ModelInfo[] = [];
+        let models: ModelInfo[];
         try {
           models = await withTimeout(
             this.sessions.listModelsFor(c.id, cwd),
@@ -97,7 +97,7 @@ export class OrchestratorService {
         return {
           cliId: c.id,
           displayName: c.displayName,
-          auth: c.detection.auth,
+          auth: c.detection.status === 'installed' ? c.detection.auth : 'unknown',
           models,
         };
       }),
@@ -117,12 +117,7 @@ export class OrchestratorService {
           resolve({ answered: false, answers: {} });
           return;
         }
-        const rawAnswers = decision.updatedInput?.['answers'];
-        const answers =
-          typeof rawAnswers === 'object' && rawAnswers !== null
-            ? (rawAnswers as Record<string, string>)
-            : {};
-        resolve({ answered: true, answers });
+        resolve({ answered: true, answers: decision.answers ?? {} });
       });
       this.sessions.emitLocalEvent(sessionId, {
         type: 'permission_request',
@@ -130,7 +125,7 @@ export class OrchestratorService {
           id: requestId,
           toolName: 'AskUserQuestion',
           input: { questions },
-          description: 'Orchestrator setup question',
+          canAlwaysAllow: false,
         },
       });
     });

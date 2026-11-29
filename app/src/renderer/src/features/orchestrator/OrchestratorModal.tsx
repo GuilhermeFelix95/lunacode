@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2, Workflow, X } from 'lucide-react';
+import { Bookmark, Plus, Trash2, Workflow, X } from 'lucide-react';
 import type { CliSummary, ModelInfo, OrchestratorRole } from '@luna/shared';
 import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { Button } from '../../components/Button/Button';
@@ -10,6 +10,7 @@ import { useClis } from '../cli/use-clis';
 import {
   ORCHESTRATOR_ROLE_PRESETS,
   useOrchestratorStore,
+  type SavedOrchestratorProfile,
   type SavedOrchestratorSetup,
 } from './orchestrator.store';
 import styles from './OrchestratorModal.module.css';
@@ -38,6 +39,9 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   const loadingModels = useOrchestratorStore((s) => s.loadingModels);
   const preloadModels = useOrchestratorStore((s) => s.preloadModels);
   const lastSetup = useOrchestratorStore((s) => s.lastSetup);
+  const profiles = useOrchestratorStore((s) => s.profiles);
+  const saveProfile = useOrchestratorStore((s) => s.saveProfile);
+  const deleteProfile = useOrchestratorStore((s) => s.deleteProfile);
 
   const installed = useMemo(
     () => (clis ?? []).filter((c) => c.detection.status === 'installed'),
@@ -47,6 +51,9 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   const pickCli = (preferred: string) =>
     installed.some((c) => c.id === preferred) ? preferred : fallbackCli;
 
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileName, setProfileName] = useState('');
   const [maestroCliId, setMaestroCliId] = useState(() =>
     pickCli(lastSetup?.maestroCliId ?? defaultMaestroCliId),
   );
@@ -77,7 +84,32 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   const maestroModels = modelsByCli[maestroCliId] ?? [];
   const maestroEfforts = effortsFor(maestroCli, maestroModels, maestroModelId);
 
+  const currentSetup = (): SavedOrchestratorSetup => ({
+    maestroCliId,
+    maestroModelId,
+    maestroEffortId,
+    roles,
+  });
+
+  const applyProfile = (profile: SavedOrchestratorProfile) => {
+    setActiveProfileId(profile.id);
+    setMaestroCliId(pickCli(profile.setup.maestroCliId));
+    setMaestroModelId(profile.setup.maestroModelId);
+    setMaestroEffortId(profile.setup.maestroEffortId);
+    setRoles(profile.setup.roles.map((r) => ({ ...r, cliId: pickCli(r.cliId) })));
+  };
+
+  const commitSaveProfile = () => {
+    const trimmed = profileName.trim();
+    if (!trimmed) return;
+    const saved = saveProfile(trimmed, currentSetup());
+    setActiveProfileId(saved.id);
+    setProfileName('');
+    setSavingProfile(false);
+  };
+
   const togglePreset = (presetId: string) => {
+    setActiveProfileId(null);
     const exists = roles.some((r) => r.id === presetId);
     if (exists) {
       setRoles((prev) => prev.filter((r) => r.id !== presetId));
@@ -99,6 +131,7 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   };
 
   const addCustomRole = () => {
+    setActiveProfileId(null);
     const id = `custom-${Date.now().toString(36).slice(-4)}`;
     setRoles((prev) => [
       ...prev,
@@ -114,10 +147,12 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
   };
 
   const updateRole = (id: string, patch: Partial<OrchestratorRole>) => {
+    setActiveProfileId(null);
     setRoles((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 
   const removeRole = (id: string) => {
+    setActiveProfileId(null);
     setRoles((prev) => prev.filter((r) => r.id !== id));
   };
 
@@ -131,7 +166,9 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
       <div className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="orch-title">
         <header className={styles.head}>
           <div className={styles.titleRow}>
-            <Workflow size={18} strokeWidth={1.8} aria-hidden="true" />
+            <span className={styles.headIcon} aria-hidden="true">
+              <Workflow size={16} strokeWidth={1.75} />
+            </span>
             <div>
               <h2 id="orch-title" className={styles.title}>
                 {t('orchestrator.title')}
@@ -146,15 +183,86 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
 
         <div className={styles.body}>
           <section className={styles.section}>
+            <div className={styles.sectionHead}>
+              <h3 className={styles.sectionTitle}>{t('orchestrator.profilesSection')}</h3>
+              {!savingProfile && (
+                <Button variant="ghost" onClick={() => setSavingProfile(true)}>
+                  <Bookmark size={13} strokeWidth={1.75} aria-hidden="true" />
+                  {t('orchestrator.saveProfile')}
+                </Button>
+              )}
+            </div>
+            {savingProfile && (
+              <div className={styles.saveBar}>
+                <input
+                  type="text"
+                  className={styles.field}
+                  value={profileName}
+                  placeholder={t('orchestrator.profileNamePlaceholder')}
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') commitSaveProfile();
+                    if (e.key === 'Escape') setSavingProfile(false);
+                  }}
+                  onChange={(e) => setProfileName(e.target.value)}
+                />
+                <Button
+                  variant="secondary"
+                  disabled={!profileName.trim()}
+                  onClick={commitSaveProfile}
+                >
+                  {t('orchestrator.save')}
+                </Button>
+                <Button variant="ghost" onClick={() => setSavingProfile(false)}>
+                  {t('orchestrator.cancel')}
+                </Button>
+              </div>
+            )}
+            {profiles.length > 0 ? (
+              <div className={styles.chips}>
+                {profiles.map((p) => (
+                  <div
+                    key={p.id}
+                    className={styles.profileChip}
+                    data-on={activeProfileId === p.id || undefined}
+                  >
+                    <button
+                      type="button"
+                      className={styles.profileMain}
+                      onClick={() => applyProfile(p)}
+                    >
+                      {p.name}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.profileDel}
+                      aria-label={t('orchestrator.deleteProfile', { name: p.name })}
+                      onClick={() => {
+                        if (activeProfileId === p.id) setActiveProfileId(null);
+                        deleteProfile(p.id);
+                      }}
+                    >
+                      <X size={12} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              !savingProfile && <p className={styles.hint}>{t('orchestrator.noProfiles')}</p>
+            )}
+          </section>
+
+          <section className={styles.section}>
             <h3 className={styles.sectionTitle}>{t('orchestrator.maestroSection')}</h3>
-            <div className={styles.row}>
-              <div className={styles.cliBadge}>
-                <AgentIcon cliId={maestroCliId} size={15} />
+            <div className={styles.maestroGrid}>
+              <div className={styles.cliField}>
+                <AgentIcon cliId={maestroCliId} size={14} />
                 <select
                   className={styles.select}
                   aria-label={t('orchestrator.maestro')}
                   value={maestroCliId}
                   onChange={(e) => {
+                    setActiveProfileId(null);
                     setMaestroCliId(e.target.value);
                     setMaestroModelId(null);
                     setMaestroEffortId(null);
@@ -172,6 +280,7 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                 aria-label={t('orchestrator.roleModel')}
                 value={maestroModelId ?? ''}
                 onChange={(e) => {
+                  setActiveProfileId(null);
                   setMaestroModelId(e.target.value || null);
                   setMaestroEffortId(null);
                 }}
@@ -187,31 +296,33 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                   </option>
                 ))}
               </select>
-              {maestroEfforts.length > 0 && (
-                <select
-                  className={styles.select}
-                  aria-label={t('orchestrator.roleEffort')}
-                  value={maestroEffortId ?? ''}
-                  onChange={(e) => setMaestroEffortId(e.target.value || null)}
-                >
-                  <option value="">{t('orchestrator.defaultEffort')}</option>
-                  {maestroEfforts.map((ef) => (
-                    <option key={ef.id} value={ef.id}>
-                      {ef.label}
-                    </option>
-                  ))}
-                </select>
-              )}
+              <select
+                className={styles.select}
+                aria-label={t('orchestrator.roleEffort')}
+                disabled={maestroEfforts.length === 0}
+                value={maestroEffortId ?? ''}
+                onChange={(e) => {
+                  setActiveProfileId(null);
+                  setMaestroEffortId(e.target.value || null);
+                }}
+              >
+                <option value="">{t('orchestrator.defaultEffort')}</option>
+                {maestroEfforts.map((ef) => (
+                  <option key={ef.id} value={ef.id}>
+                    {ef.label}
+                  </option>
+                ))}
+              </select>
             </div>
           </section>
 
           <section className={styles.section}>
             <div className={styles.sectionHead}>
               <h3 className={styles.sectionTitle}>{t('orchestrator.rolesSection')}</h3>
-              <button type="button" className={styles.addBtn} onClick={addCustomRole}>
-                <Plus size={12} strokeWidth={2} aria-hidden="true" />
+              <Button variant="ghost" onClick={addCustomRole}>
+                <Plus size={13} strokeWidth={2} aria-hidden="true" />
                 {t('orchestrator.customRole')}
-              </button>
+              </Button>
             </div>
             <div className={styles.chips}>
               {ORCHESTRATOR_ROLE_PRESETS.map((preset) => {
@@ -238,10 +349,10 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                   const efforts = effortsFor(cli, models, role.modelId);
                   return (
                     <div key={role.id} className={styles.roleCard}>
-                      <div className={styles.row}>
+                      <div className={styles.roleGrid}>
                         <input
                           type="text"
-                          className={styles.nameInput}
+                          className={styles.field}
                           value={role.name}
                           aria-label={t('orchestrator.roleName')}
                           onChange={(e) => updateRole(role.id, { name: e.target.value })}
@@ -286,23 +397,22 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
                             </option>
                           ))}
                         </select>
-                        {efforts.length > 0 && (
-                          <select
-                            className={styles.select}
-                            aria-label={t('orchestrator.roleEffort')}
-                            value={role.effortId ?? ''}
-                            onChange={(e) =>
-                              updateRole(role.id, { effortId: e.target.value || null })
-                            }
-                          >
-                            <option value="">{t('orchestrator.defaultEffort')}</option>
-                            {efforts.map((ef) => (
-                              <option key={ef.id} value={ef.id}>
-                                {ef.label}
-                              </option>
-                            ))}
-                          </select>
-                        )}
+                        <select
+                          className={styles.select}
+                          aria-label={t('orchestrator.roleEffort')}
+                          disabled={efforts.length === 0}
+                          value={role.effortId ?? ''}
+                          onChange={(e) =>
+                            updateRole(role.id, { effortId: e.target.value || null })
+                          }
+                        >
+                          <option value="">{t('orchestrator.defaultEffort')}</option>
+                          {efforts.map((ef) => (
+                            <option key={ef.id} value={ef.id}>
+                              {ef.label}
+                            </option>
+                          ))}
+                        </select>
                         <Button
                           iconOnly
                           variant="ghost"
@@ -338,14 +448,7 @@ export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose
             <Button
               variant="primary"
               disabled={!maestroCliId}
-              onClick={() =>
-                onConfirm({
-                  maestroCliId,
-                  maestroModelId,
-                  maestroEffortId,
-                  roles,
-                })
-              }
+              onClick={() => onConfirm(currentSetup())}
             >
               {t('orchestrator.startSession')}
             </Button>

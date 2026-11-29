@@ -53,6 +53,12 @@
   "orchestrator": {
     "title": "Orchestrator",
     "subtitle": "Pick the Maestro CLI, model & effort and toggle any optional specialist roles.",
+    "profilesSection": "Saved profiles",
+    "saveProfile": "Save profile",
+    "profileNamePlaceholder": "Profile name (e.g. Fullstack, Fast Review)…",
+    "noProfiles": "Save combinations here to switch and test setups with one click.",
+    "deleteProfile": "Delete profile {{name}}",
+    "save": "Save",
     "maestroSection": "Orchestrator (Maestro)",
     "maestro": "Maestro CLI",
     "rolesSection": "Optional specialist roles",

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SessionEnvelope, SessionEvent } from '@luna/shared';
+import type { SessionEnvelope } from '@luna/shared';
 import type { AdapterRegistry } from './adapter-registry.service';
 import type { GitService } from './git.service';
 import { OrchestratorMcpServer } from './orchestrator-mcp-server';

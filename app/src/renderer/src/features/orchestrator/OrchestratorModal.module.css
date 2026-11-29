@@ -7,19 +7,41 @@
   padding: var(--space-4);
   background: var(--color-overlay);
   backdrop-filter: blur(8px);
+  animation: fade var(--motion-fast) var(--ease);
 }
 
 .dialog {
   display: flex;
   flex-direction: column;
-  width: min(740px, 100%);
+  width: min(760px, 100%);
   max-height: min(680px, 88vh);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 16px 40px var(--color-shadow-strong);
+  box-shadow: 0 12px 32px var(--color-shadow-strong);
   overflow: hidden;
+  animation: pop var(--motion-medium) var(--spring);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
 }
 
 .head {
@@ -37,15 +59,27 @@
   gap: var(--space-3);
 }
 
+.headIcon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-fill-1);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  flex: none;
+}
+
 .title {
   margin: 0;
-  font: 600 16px/22px var(--font-sans);
+  font: 500 16px/24px var(--font-sans);
 }
 
 .subtitle {
   margin: 2px 0 0;
   color: var(--color-text-muted);
-  font: 400 12.5px/18px var(--font-sans);
+  font: 400 13px/18px var(--font-sans);
 }
 
 .body {
@@ -67,121 +101,188 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: 28px;
 }
 
 .sectionTitle {
   margin: 0;
-  font: 600 13px/18px var(--font-sans);
+  font: 500 13px/18px var(--font-sans);
   color: var(--color-text);
 }
 
-.addBtn {
-  display: inline-flex;
+.saveBar {
+  display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  font: 500 11.5px/16px var(--font-sans);
-  cursor: pointer;
+  gap: var(--space-2);
 }
 
-.addBtn:hover {
-  border-color: var(--color-border-hover);
-  color: var(--color-text);
-  background: var(--color-tint-hover-soft);
+.saveBar .field {
+  flex: 1;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
-.chip {
-  padding: 4px 11px;
+.chip,
+.profileChip {
+  display: inline-flex;
+  align-items: center;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   background: var(--color-fill-1);
   color: var(--color-text-muted);
-  font: 500 12px/16px var(--font-sans);
-  cursor: pointer;
+  font: 400 13px/18px var(--font-sans);
   transition:
     border-color var(--motion-quick) var(--ease),
     background-color var(--motion-quick) var(--ease),
     color var(--motion-quick) var(--ease);
 }
 
-.chip:hover {
+.chip {
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.chip:hover,
+.profileChip:hover {
   border-color: var(--color-border-hover);
   color: var(--color-text);
 }
 
-.chip[data-on='true'] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-bg);
+.chip[data-on='true'],
+.profileChip[data-on='true'] {
+  background: var(--color-tint-selected);
   color: var(--color-text);
+}
+
+.profileMain {
+  padding: 5px 8px 5px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profileDel {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.profileDel:hover {
+  background: var(--color-tint-hover-soft);
+  color: var(--color-text);
+}
+
+.maestroGrid {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(180px, 1.2fr) minmax(140px, 0.9fr);
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.cliField {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cliField .select {
+  flex: 1;
 }
 
 .roles {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .roleCard {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--color-fill-1);
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.roleGrid {
+  display: grid;
+  grid-template-columns:
+    minmax(120px, 1.1fr) minmax(120px, 0.9fr) minmax(140px, 1.1fr) minmax(110px, 0.8fr)
+    28px;
   gap: var(--space-2);
-}
-
-.cliBadge {
-  display: inline-flex;
   align-items: center;
-  gap: 6px;
 }
 
-.nameInput,
-.focusInput,
-.select {
-  padding: 5px 8px;
+.field,
+.select,
+.focusInput {
+  min-width: 0;
+  width: 100%;
+  padding: 7px 10px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  background: var(--color-fill-1);
   color: var(--color-text);
-  font: 400 12.5px/18px var(--font-sans);
+  font: 400 13px/18px var(--font-sans);
+  transition: border-color var(--motion-quick) var(--ease);
 }
 
-.nameInput {
-  flex: 1;
-  min-width: 120px;
-  font-weight: 500;
+.roleCard .field,
+.roleCard .select,
+.roleCard .focusInput {
+  background: var(--color-surface);
+}
+
+.field:hover:not(:disabled),
+.select:hover:not(:disabled),
+.focusInput:hover:not(:disabled) {
+  border-color: var(--color-border-hover);
+}
+
+.field:focus-visible,
+.select:focus-visible,
+.focusInput:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.select:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
 }
 
 .focusInput {
-  width: 100%;
   color: var(--color-text-muted);
   font-size: 12px;
+  line-height: 16px;
+}
+
+.focusInput::placeholder,
+.field::placeholder {
+  color: var(--color-text-placeholder);
 }
 
 .hint {
-  margin: 4px 0 0;
+  margin: 0;
   color: var(--color-text-muted);
-  font: 400 12px/18px var(--font-sans);
+  font: 400 12px/16px var(--font-sans);
 }
 
 .foot {

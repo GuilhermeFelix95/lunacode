@@ -11,6 +11,7 @@ import { luna } from '../../ipc/luna';
 const EMPTY_CONFIG: OrchestratorSessionConfig = { enabled: false, roles: [] };
 const EMPTY_TASKS: OrchestratorTaskRecord[] = [];
 const STORAGE_KEY = 'luna-orchestrator-last';
+const PROFILES_KEY = 'luna-orchestrator-profiles';
 
 export interface RolePresetDef {
   id: string;
@@ -83,6 +84,31 @@ export interface SavedOrchestratorSetup {
   roles: OrchestratorRole[];
 }
 
+export interface SavedOrchestratorProfile {
+  id: string;
+  name: string;
+  setup: SavedOrchestratorSetup;
+}
+
+function loadProfiles(): SavedOrchestratorProfile[] {
+  try {
+    const raw = localStorage.getItem(PROFILES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as SavedOrchestratorProfile[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistProfiles(profiles: SavedOrchestratorProfile[]): void {
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+  } catch {
+    // Ignore storage quota / private mode failures.
+  }
+}
+
 function loadSavedSetup(): SavedOrchestratorSetup | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -116,7 +142,10 @@ interface OrchestratorStore {
   modelsByCli: Record<string, ModelInfo[]>;
   loadingModels: Record<string, boolean>;
   lastSetup: SavedOrchestratorSetup | null;
+  profiles: SavedOrchestratorProfile[];
   saveLastSetup(setup: SavedOrchestratorSetup): void;
+  saveProfile(name: string, setup: SavedOrchestratorSetup): SavedOrchestratorProfile;
+  deleteProfile(id: string): void;
   preloadModels(cliId: string, cwd: string): Promise<ModelInfo[]>;
   setConfig(sessionId: string, config: OrchestratorSessionConfig): Promise<void>;
   applyConfigEvent(sessionId: string, config: OrchestratorSessionConfig): void;
@@ -151,10 +180,32 @@ export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
   modelsByCli: {},
   loadingModels: {},
   lastSetup: loadSavedSetup(),
+  profiles: loadProfiles(),
 
   saveLastSetup: (setup) => {
     persistSavedSetup(setup);
     set({ lastSetup: setup });
+  },
+
+  saveProfile: (name, setup) => {
+    const trimmed = name.trim();
+    const current = get().profiles;
+    const existing = current.find((p) => p.name.toLowerCase() === trimmed.toLowerCase());
+    const entry: SavedOrchestratorProfile = existing
+      ? { ...existing, name: trimmed, setup }
+      : { id: `prof-${Date.now().toString(36)}`, name: trimmed, setup };
+    const next = existing
+      ? current.map((p) => (p.id === existing.id ? entry : p))
+      : [...current, entry];
+    persistProfiles(next);
+    set({ profiles: next });
+    return entry;
+  },
+
+  deleteProfile: (id) => {
+    const next = get().profiles.filter((p) => p.id !== id);
+    persistProfiles(next);
+    set({ profiles: next });
   },
 
   preloadModels: async (cliId, cwd) => {

@@ -53,6 +53,12 @@
   "orchestrator": {
     "title": "Orquestrador",
     "subtitle": "Escolha a CLI, modelo e esforço do Maestro e ative os papéis opcionais que quiser.",
+    "profilesSection": "Perfis salvos",
+    "saveProfile": "Salvar perfil",
+    "profileNamePlaceholder": "Nome do perfil (ex.: Fullstack, Review rápido)…",
+    "noProfiles": "Salve combinações aqui para alternar e testar configurações com um clique.",
+    "deleteProfile": "Remover perfil {{name}}",
+    "save": "Salvar",
     "maestroSection": "Orquestrador (Maestro)",
     "maestro": "CLI do Maestro",
     "rolesSection": "Papéis especialistas (opcionais)",
