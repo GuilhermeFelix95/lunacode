@@ -46,11 +46,13 @@ Vitest unit tests are required for adapter logic. If a check cannot be run, say 
 
 ## Open a pull request
 
+- Center each PR on one problem or one feature. It may touch multiple packages when those changes are needed for the same outcome.
+- Split unrelated changes into separate PRs. If the change spans several features or needs a broad design decision, discuss it in an issue first and consider delivering it in reviewable steps.
+- There is no fixed line-count limit. The maintainer may ask to split a diff when its scope makes careful review difficult.
 - Open the PR against `main` and describe the problem, the solution, and the user-visible effects.
 - Link a related issue when there is one.
 - List the checks you ran and include screenshots for UI changes.
-- Keep the PR focused; propose changes with different scopes separately.
-- Wait for the required `check` CI job. A maintainer reviews and merges the PR.
+- A PR is ready to merge when the required `check` CI job passes, review feedback is resolved, and a maintainer approves it.
 
 Commit messages follow the style used in the repository, for example `feat(area): summary` or `fix(area): summary`.
 
