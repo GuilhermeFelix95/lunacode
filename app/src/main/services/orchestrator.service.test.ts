@@ -115,4 +115,56 @@ describe('OrchestratorService', () => {
     expect(result.worktreePath).toBeDefined();
     expect(started[0]?.cwd).toBe(result.worktreePath);
   });
+
+  it('uses each role native permissionMode and never forwards an incompatible parent mode', async () => {
+    const { service, started } = createHarness({
+      cliId: 'antigravity',
+      cwd: '/repo',
+      permissionMode: 'bypass',
+    });
+    const fakeRegistry = {
+      get: vi.fn((id: string) =>
+        id === 'claude-code'
+          ? {
+              permissionModes: [
+                { id: 'default', label: 'Default', skipsApproval: false },
+                { id: 'bypassPermissions', label: 'Bypass', skipsApproval: true },
+              ],
+            }
+          : { permissionModes: [{ id: 'bypass', label: 'Allow all', skipsApproval: true }] },
+      ),
+    };
+    const svc = new OrchestratorService(
+      (service as unknown as { sessions: SessionManager }).sessions,
+      (service as unknown as { git: GitService }).git,
+      undefined,
+      undefined,
+      fakeRegistry as unknown as import('./adapter-registry.service').AdapterRegistry,
+    );
+
+    svc.setConfig('parent-1', {
+      enabled: true,
+      roles: [
+        {
+          id: 'exec',
+          name: 'Executor',
+          cliId: 'claude-code',
+          modelId: 'sonnet',
+          permissionMode: 'bypassPermissions',
+        },
+        {
+          id: 'fallback',
+          name: 'Fallback',
+          cliId: 'claude-code',
+          modelId: null,
+        },
+      ],
+    });
+
+    await svc.delegateTask('parent-1', { roleId: 'exec', title: 'Run', brief: 'Do it' });
+    expect(started[0]?.permissionMode).toBe('bypassPermissions');
+
+    await svc.delegateTask('parent-1', { roleId: 'fallback', title: 'Run 2', brief: 'Do it' });
+    expect(started[1]?.permissionMode).toBeUndefined();
+  });
 });

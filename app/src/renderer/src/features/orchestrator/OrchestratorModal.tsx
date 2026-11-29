@@ -33,7 +33,8 @@ function effortsFor(cli: CliSummary | undefined, models: ModelInfo[], modelId: s
 
 function permissiveModeFor(cli: CliSummary | undefined): string | null {
   if (!cli || cli.permissionModes.length === 0) return null;
-  return cli.permissionModes.find((m) => m.skipsApproval)?.id ?? cli.permissionModes[0]?.id ?? null;
+  const fullSkip = [...cli.permissionModes].reverse().find((m) => m.skipsApproval);
+  return fullSkip?.id ?? cli.permissionModes[0]?.id ?? null;
 }
 
 export function OrchestratorModal({ cwd, defaultMaestroCliId, onConfirm, onClose }: Props) {
