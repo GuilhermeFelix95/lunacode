@@ -8,6 +8,7 @@ import { AgentTabs } from './AgentTabs';
 import { ApprovalCard } from './ApprovalCard';
 import { Composer } from './Composer';
 import { DecisionRow } from './DecisionRow';
+import { HandoffButton } from './HandoffButton';
 import { NewAgentButton } from './NewAgentButton';
 import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
@@ -46,6 +47,7 @@ export function SessionView({
     <section className={styles.root}>
       <header className={showToggles ? `${styles.header} ${styles.top}` : styles.header}>
         <AgentTabs cwd={session.cwd} />
+        <HandoffButton session={session} cliName={cliName} />
         <NewAgentButton cwd={session.cwd} />
       </header>
 
