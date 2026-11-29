@@ -1,6 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
+import { acpMcpServers } from '@luna/shared';
 import type {
   CliSession,
   CommandInfo,
@@ -298,7 +299,7 @@ export class AntigravitySession implements CliSession {
       result = await this.request(resuming ? 'session/load' : 'session/new', {
         ...(resuming && { sessionId: resuming }),
         cwd: this.options.cwd,
-        mcpServers: [],
+        mcpServers: acpMcpServers(this.options.mcpServers),
       });
     } catch (error) {
       if ((error as { code?: number }).code === AUTH_REQUIRED)

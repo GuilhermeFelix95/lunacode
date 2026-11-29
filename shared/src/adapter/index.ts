@@ -6,4 +6,5 @@ export * from './commands';
 export * from './usage';
 export * from './models';
 export * from './permissions';
+export * from './mcp';
 export * from './session';

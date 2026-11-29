@@ -80,6 +80,14 @@ export class ClaudeCodeSession implements CliSession {
         ...(permissionMode && { permissionMode }),
         ...(permissionMode === 'bypassPermissions' && { allowDangerouslySkipPermissions: true }),
         ...(options.resumeSessionId && { resume: options.resumeSessionId }),
+        ...(options.mcpServers?.length && {
+          mcpServers: Object.fromEntries(
+            options.mcpServers.map((s) => [
+              s.name,
+              { type: 'http' as const, url: s.url, headers: s.headers },
+            ]),
+          ),
+        }),
         hooks: {
           Stop: [
             {

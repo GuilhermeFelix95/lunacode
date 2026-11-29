@@ -1,0 +1,167 @@
+import { describe, expect, it, vi } from 'vitest';
+import { BrowserControl, type ControlledPage } from './browser-control.service';
+import { buildSnapshot, type AxNode } from './browser-snapshot';
+import { handleMcp } from './browser-mcp';
+
+const node = (
+  nodeId: string,
+  role: string,
+  name: string,
+  childIds: string[] = [],
+  backendDOMNodeId?: number,
+): AxNode => ({
+  nodeId,
+  role: { value: role },
+  name: { value: name },
+  childIds,
+  ...(backendDOMNodeId !== undefined && { backendDOMNodeId }),
+});
+
+const TREE: AxNode[] = [
+  node('1', 'RootWebArea', 'Shop', ['2', '3', '4', '5']),
+  node('2', 'heading', 'Welcome'),
+  node('3', 'button', 'Buy now', [], 41),
+  node('4', 'textbox', 'Email', [], 42),
+  { ...node('5', 'generic', ''), ignored: true },
+];
+
+function fakePage(url = 'http://localhost:3000/') {
+  let current = url;
+  const cdp = vi.fn(async (method: string) => {
+    if (method === 'Accessibility.getFullAXTree') return { nodes: TREE };
+    if (method === 'DOM.resolveNode') return { object: { objectId: 'obj-1' } };
+    if (method === 'DOM.getBoxModel')
+      return { model: { content: [10, 20, 30, 20, 30, 40, 10, 40] } };
+    return {};
+  });
+  const page: ControlledPage = {
+    load: vi.fn((next: string) => {
+      current = next;
+    }),
+    navigate: vi.fn(),
+    state: () => ({
+      url: current,
+      title: 'Shop',
+      canGoBack: false,
+      canGoForward: false,
+      loading: false,
+      failed: false,
+    }),
+    cdp,
+    screenshot: vi.fn(async () => 'PNG'),
+  };
+  return { page, cdp, setUrl: (next: string) => (current = next) };
+}
+
+const noWait = () => Promise.resolve();
+
+describe('buildSnapshot', () => {
+  it('numbers what can be acted on and skips ignored nodes', () => {
+    const { text, refs } = buildSnapshot(TREE);
+    expect(text).toContain('- button "Buy now" [@e1]');
+    expect(text).toContain('- textbox "Email" [@e2]');
+    expect(text).not.toContain('generic');
+    expect(refs.get('e1')).toBe(41);
+    expect(refs.get('e2')).toBe(42);
+  });
+
+  it('cuts very long pages', () => {
+    const many = Array.from({ length: 700 }, (_, i) => node(`n${i}`, 'heading', `H${i}`));
+    const root = node(
+      'r',
+      'RootWebArea',
+      'Big',
+      many.map((n) => n.nodeId),
+    );
+    expect(buildSnapshot([root, ...many]).text).toContain('page truncated');
+  });
+});
+
+describe('BrowserControl', () => {
+  it('clicks the element behind a ref from the last snapshot', async () => {
+    const { page, cdp } = fakePage();
+    const control = new BrowserControl(page, noWait);
+    await control.snapshot();
+    await control.click('@e1');
+    expect(cdp).toHaveBeenCalledWith('DOM.resolveNode', { backendNodeId: 41 });
+    expect(cdp).toHaveBeenCalledWith(
+      'Runtime.callFunctionOn',
+      expect.objectContaining({ objectId: 'obj-1' }),
+    );
+  });
+
+  it('refuses refs before a snapshot, unknown refs and refs from an older page', async () => {
+    const { page, setUrl } = fakePage();
+    const control = new BrowserControl(page, noWait);
+    await expect(control.click('@e1')).rejects.toThrow(/snapshot first/);
+    await control.snapshot();
+    await expect(control.click('@e9')).rejects.toThrow(/Unknown ref/);
+    setUrl('http://localhost:3000/other');
+    await expect(control.click('@e1')).rejects.toThrow(/changed/);
+  });
+
+  it('types into a ref and can press Enter', async () => {
+    const { page, cdp } = fakePage();
+    const control = new BrowserControl(page, noWait);
+    await control.snapshot();
+    await control.type('@e2', 'a@b.c', true);
+    expect(cdp).toHaveBeenCalledWith('DOM.focus', { backendNodeId: 42 });
+    expect(cdp).toHaveBeenCalledWith('Input.insertText', { text: 'a@b.c' });
+    expect(cdp).toHaveBeenCalledWith(
+      'Input.dispatchKeyEvent',
+      expect.objectContaining({ type: 'keyDown', key: 'Enter' }),
+    );
+  });
+
+  it('navigates only to http(s) and forgets refs afterwards', async () => {
+    const { page } = fakePage();
+    const control = new BrowserControl(page, noWait);
+    await expect(control.navigate('file:///etc/passwd')).rejects.toThrow(/http/);
+    await control.snapshot();
+    await control.navigate('localhost:3000/next');
+    expect(page.load).toHaveBeenCalledWith('http://localhost:3000/next');
+    await expect(control.click('@e1')).rejects.toThrow(/snapshot first/);
+  });
+});
+
+describe('handleMcp', () => {
+  const control = () => new BrowserControl(fakePage().page, noWait);
+
+  it('answers initialize and lists the tools', async () => {
+    const init = await handleMcp({ jsonrpc: '2.0', id: 1, method: 'initialize' }, control);
+    expect(init).toMatchObject({ id: 1, result: { serverInfo: { name: 'luna-browser' } } });
+    const list = await handleMcp({ jsonrpc: '2.0', id: 2, method: 'tools/list' }, control);
+    const names = (list?.['result'] as { tools: { name: string }[] }).tools.map((t) => t.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['browser_snapshot', 'browser_click', 'browser_type']),
+    );
+  });
+
+  it('does not reply to notifications', async () => {
+    expect(
+      await handleMcp({ jsonrpc: '2.0', method: 'notifications/initialized' }, control),
+    ).toBeNull();
+  });
+
+  it('reports a failed tool as an error result, not a protocol error', async () => {
+    const reply = await handleMcp(
+      {
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: { name: 'browser_click', arguments: { ref: '@e1' } },
+      },
+      control,
+    );
+    expect(reply).toMatchObject({ result: { isError: true } });
+  });
+
+  it('rejects unknown tools and methods', async () => {
+    expect(
+      await handleMcp({ id: 4, method: 'tools/call', params: { name: 'nope' } }, control),
+    ).toMatchObject({ error: { code: -32602 } });
+    expect(await handleMcp({ id: 5, method: 'nope' }, control)).toMatchObject({
+      error: { code: -32601 },
+    });
+  });
+});
