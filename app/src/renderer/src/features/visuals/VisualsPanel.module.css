@@ -84,11 +84,20 @@
 .frame {
   width: 100%;
 }
-.phone {
+.fullBox {
+  width: 100%;
+  height: 100%;
+}
+.phoneBox {
   flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+.phone {
   width: 390px;
-  max-width: 100%;
+  height: 844px;
   border-radius: 0;
+  transform-origin: top left;
 }
 .empty {
   display: flex;
