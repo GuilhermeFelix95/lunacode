@@ -5,6 +5,9 @@ interface LayoutState {
   sidebarOpen: boolean;
   /** Not persisted: the right panel starts collapsed on every launch. */
   panelOpen: boolean;
+  /** Not persisted: width of the right panel in px, or null for its default. */
+  panelWidth: number | null;
+  setPanelWidth(width: number | null): void;
   /** Not persisted: the folder the explorer should expand next. */
   reveal: { path: string } | null;
   /** Opens the right panel on the file tree with this folder expanded. */
@@ -18,6 +21,8 @@ export const useLayoutStore = create<LayoutState>()(
     (set) => ({
       sidebarOpen: true,
       panelOpen: false,
+      panelWidth: null,
+      setPanelWidth: (panelWidth) => set({ panelWidth }),
       reveal: null,
       revealFolder: (path) => set({ panelOpen: true, reveal: { path } }),
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),

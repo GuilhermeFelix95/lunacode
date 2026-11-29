@@ -49,6 +49,8 @@ export function App() {
   const active = useSessionStore((s) => (s.activeId ? s.sessions[s.activeId] : undefined));
   const sidebarOpen = useLayoutStore((s) => s.sidebarOpen);
   const panelOpen = useLayoutStore((s) => s.panelOpen);
+  const panelWidth = useLayoutStore((s) => s.panelWidth);
+  const setPanelWidth = useLayoutStore((s) => s.setPanelWidth);
 
   if (initializationError)
     return (
@@ -92,6 +94,8 @@ export function App() {
         }
         sidebarOpen={sidebarOpen}
         panelOpen={panelOpen && !!active}
+        panelWidth={panelWidth}
+        onPanelResize={setPanelWidth}
         hasPanel={!!active}
         panel={<SidePanel />}
         statusBar={<StatusInfo />}

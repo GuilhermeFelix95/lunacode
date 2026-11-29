@@ -39,6 +39,11 @@ export function SidePanel() {
   useEffect(() => {
     if (focusRequest) setTab('terminal');
   }, [focusRequest]);
+  const setPanelWidth = useLayoutStore((s) => s.setPanelWidth);
+  // The browser opens wide (60% of the window); every other tab uses the default width.
+  useEffect(() => {
+    setPanelWidth(tab === 'browser' ? Math.round(window.innerWidth * 0.6) : null);
+  }, [tab, setPanelWidth]);
   const open = useWorkspaceStore((s) => s.open);
   const openDiff = useWorkspaceStore((s) => s.openDiff);
   if (!session) return null;
