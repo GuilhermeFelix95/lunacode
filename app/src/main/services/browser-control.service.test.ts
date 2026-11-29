@@ -221,7 +221,10 @@ describe('BrowserControl', () => {
       'DOM.setFileInputFiles',
       expect.objectContaining({ backendNodeId: 41 }),
     );
-    await expect(control.upload('@e1', '../outside.txt')).rejects.toThrow(/no file|inside/);
+    await expect(control.upload('@e1', '../outside.txt')).rejects.toThrow(/inside the project/);
+    await expect(control.upload('@e1', '../nope/missing.txt')).rejects.toThrow(
+      /inside the project/,
+    );
     await expect(control.upload('@e1', 'missing.txt')).rejects.toThrow(/no file/);
     await expect(new BrowserControl(page, noWait).upload('@e1', 'a.txt')).rejects.toThrow(
       /not available/,

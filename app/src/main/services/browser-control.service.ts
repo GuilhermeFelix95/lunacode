@@ -283,15 +283,20 @@ export class BrowserControl {
   /** The real path of a file inside the project folder; anything else is refused. */
   private projectFile(file: string): string {
     if (!this.root) throw new Error('Uploads are not available.');
+    const outside = (from: string, to: string): boolean => {
+      const rel = relative(from, to);
+      return rel === '' || rel.startsWith('..') || isAbsolute(rel);
+    };
+    const refuse = (): Error => new Error('Only files inside the project folder can be uploaded.');
+    const wanted = resolve(this.root, file);
+    if (outside(resolve(this.root), wanted)) throw refuse();
     let path: string;
     try {
-      path = realpathSync(resolve(this.root, file));
+      path = realpathSync(wanted);
     } catch {
       throw new Error(`There is no file "${file}" in the project.`);
     }
-    const inside = relative(realpathSync(this.root), path);
-    if (inside === '' || inside.startsWith('..') || isAbsolute(inside))
-      throw new Error('Only files inside the project folder can be uploaded.');
+    if (outside(realpathSync(this.root), path)) throw refuse();
     return path;
   }
 
