@@ -8,7 +8,7 @@
   height: 100%;
   background: var(--color-bg);
   color: var(--color-text);
-  transition: grid-template-columns var(--motion-medium) var(--spring);
+  transition: grid-template-columns var(--motion-fast) var(--spring);
   /* Space the native window controls take at the top right (0 without them). */
   --controls-width: calc(100vw - env(titlebar-area-x, 100vw) - env(titlebar-area-width, 100vw));
   --window-controls: var(--controls-width);
@@ -53,7 +53,7 @@
 /* A collapsed panel has no width left; its content is hidden once the animation ends. */
 .panel[data-open='false'] > aside {
   visibility: hidden;
-  transition: visibility 0s var(--motion-medium);
+  transition: visibility 0s var(--motion-fast);
 }
 .panel[data-open='false'] {
   border-left: 0;
