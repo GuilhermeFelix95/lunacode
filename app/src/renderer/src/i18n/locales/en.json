@@ -165,12 +165,23 @@
     "keepOpen": "Keep open",
     "closeAnyway": "Close"
   },
+  "browser": {
+    "back": "Back",
+    "forward": "Forward",
+    "reload": "Reload",
+    "address": "Address",
+    "placeholder": "localhost:3000",
+    "empty": "Type an address to preview your app.",
+    "invalid": "Enter an http or https address.",
+    "failed": "Couldn't load this page."
+  },
   "explorer": {
     "panel": "Project panel",
     "files": "Files",
     "changes": "Changes",
     "git": "Git",
     "terminal": "Terminal",
+    "browser": "Browser",
     "loading": "Loading files",
     "tryAgain": "Try again",
     "readFailed": "Couldn't read this folder.",

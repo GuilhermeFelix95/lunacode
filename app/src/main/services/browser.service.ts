@@ -1,0 +1,125 @@
+import { createHash } from 'node:crypto';
+import type { BrowserBounds, BrowserNavAction, BrowserState } from '@luna/shared';
+
+/** What a live page reports; the service adds the project it belongs to. */
+export type ViewState = Omit<BrowserState, 'cwd'>;
+
+/** One page in its own process. The Electron side implements it; the service only decides when it lives. */
+export interface BrowserViewHandle {
+  load(url: string): void;
+  setBounds(bounds: BrowserBounds): void;
+  navigate(action: BrowserNavAction): void;
+  state(): ViewState;
+  getScroll(): Promise<number>;
+  /** Applied once the page finishes loading. */
+  setScroll(y: number): void;
+  onChange(listener: () => void): void;
+  destroy(): void;
+}
+
+export interface BrowserDeps {
+  createView(partition: string): BrowserViewHandle;
+  onState(state: BrowserState): void;
+}
+
+interface Saved {
+  url: string;
+  scrollY: number;
+}
+
+const SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
+const LOCAL_HOST = /^(localhost|127(\.\d{1,3}){3}|\[::1\])(:\d+)?([/?#]|$)/i;
+
+/** Turns what the user typed into an http(s) address, or null when it is not one. */
+export function normalizeUrl(input: string): string | null {
+  const text = input.trim();
+  if (!text || /\s/.test(text)) return null;
+  const typedScheme = SCHEME.test(text);
+  const local = LOCAL_HOST.test(text);
+  try {
+    const url = new URL(typedScheme ? text : `${local ? 'http' : 'https'}://${text}`);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    // A bare word such as "hello" is not an address.
+    return typedScheme || local || url.hostname.includes('.') ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Each project gets its own cookie jar, kept between runs and never shared with the user's browser. */
+export function partitionFor(cwd: string): string {
+  return `persist:luna-browser-${createHash('sha1').update(cwd).digest('hex').slice(0, 16)}`;
+}
+
+/**
+ * One page per project. A page only exists while its panel is shown: hiding it frees the
+ * renderer process and keeps the address and scroll, so showing it again resumes there.
+ */
+export class BrowserService {
+  private readonly live = new Map<string, BrowserViewHandle>();
+  private readonly saved = new Map<string, Saved>();
+
+  constructor(private readonly deps: BrowserDeps) {}
+
+  show(cwd: string, bounds: BrowserBounds): BrowserState {
+    let view = this.live.get(cwd);
+    if (!view) {
+      view = this.deps.createView(partitionFor(cwd));
+      view.onChange(() => this.deps.onState(this.stateOf(cwd)));
+      this.live.set(cwd, view);
+      const saved = this.saved.get(cwd);
+      if (saved) {
+        view.setScroll(saved.scrollY);
+        view.load(saved.url);
+      }
+    }
+    view.setBounds(bounds);
+    return this.stateOf(cwd);
+  }
+
+  setBounds(cwd: string, bounds: BrowserBounds): void {
+    this.live.get(cwd)?.setBounds(bounds);
+  }
+
+  navigate(cwd: string, input: string): boolean {
+    const url = normalizeUrl(input);
+    const view = this.live.get(cwd);
+    if (!url || !view) return false;
+    view.load(url);
+    return true;
+  }
+
+  nav(cwd: string, action: BrowserNavAction): void {
+    this.live.get(cwd)?.navigate(action);
+  }
+
+  async hide(cwd: string): Promise<void> {
+    const view = this.live.get(cwd);
+    if (!view) return;
+    this.live.delete(cwd);
+    const url = view.state().url;
+    const scrollY = await view.getScroll().catch(() => 0);
+    view.destroy();
+    if (url) this.saved.set(cwd, { url, scrollY });
+  }
+
+  hideAll(): void {
+    for (const view of this.live.values()) view.destroy();
+    this.live.clear();
+  }
+
+  private stateOf(cwd: string): BrowserState {
+    const view = this.live.get(cwd);
+    return {
+      cwd,
+      ...(view?.state() ?? {
+        url: '',
+        title: '',
+        canGoBack: false,
+        canGoForward: false,
+        loading: false,
+        failed: false,
+      }),
+    };
+  }
+}

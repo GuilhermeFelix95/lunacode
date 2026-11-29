@@ -7,6 +7,7 @@ import { diffTarget, isDiffTab } from '../git/unified-diff';
 import { useSessionStore } from '../session/session.store';
 import { emptyTabs } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
+import { BrowserPanel } from '../browser/BrowserPanel';
 import { PluginPanelFrame } from '../plugins/PluginPanelFrame';
 import { usePluginContributions } from '../plugins/use-plugin-contributions';
 import { PanelToggle } from '../layout/PanelToggle';
@@ -16,8 +17,8 @@ import { useTerminalStore } from '../terminal/terminal.store';
 import { FileTree } from './FileTree';
 import styles from './SidePanel.module.css';
 
-type Builtin = 'files' | 'changes' | 'git' | 'terminal';
-const TABS: Builtin[] = ['files', 'changes', 'git', 'terminal'];
+type Builtin = 'files' | 'changes' | 'git' | 'terminal' | 'browser';
+const TABS: Builtin[] = ['files', 'changes', 'git', 'terminal', 'browser'];
 const panelKey = (p: PluginPanel): string => `plugin:${p.pluginId}:${p.id}`;
 
 /** Right panel of the active session: files, changes and git (branches, worktrees). */
@@ -72,7 +73,11 @@ export function SidePanel() {
             </button>
           ))}
         </div>
-        <div className={pluginPanel || tab === 'terminal' ? styles.panel : styles.tree}>
+        <div
+          className={
+            pluginPanel || tab === 'terminal' || tab === 'browser' ? styles.panel : styles.tree
+          }
+        >
           {tab === 'files' && (
             <FileTree
               key={session.localId}
@@ -94,6 +99,7 @@ export function SidePanel() {
           {pluginPanel && <PluginPanelFrame key={panelKey(pluginPanel)} panel={pluginPanel} />}
           {tab === 'git' && <GitPanel key={session.localId} root={session.cwd} />}
           {tab === 'terminal' && <TerminalPanel key={session.cwd} cwd={session.cwd} />}
+          {tab === 'browser' && <BrowserPanel key={session.cwd} cwd={session.cwd} />}
         </div>
       </aside>
     </>

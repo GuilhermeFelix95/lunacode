@@ -54,6 +54,11 @@ export const IpcChannel = {
   TerminalResize: 'terminal:resize',
   TerminalKill: 'terminal:kill',
   TerminalBusy: 'terminal:busy',
+  BrowserShow: 'browser:show',
+  BrowserBounds: 'browser:bounds',
+  BrowserNavigate: 'browser:navigate',
+  BrowserNav: 'browser:nav',
+  BrowserHide: 'browser:hide',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
@@ -65,6 +70,7 @@ export const IpcEvent = {
   PluginsPanelPost: 'plugins:panel-post',
   TerminalData: 'terminal:data',
   TerminalExit: 'terminal:exit',
+  BrowserState: 'browser:state',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */
