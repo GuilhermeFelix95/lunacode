@@ -53,7 +53,9 @@
   "orchestrator": {
     "title": "Orchestrator",
     "startPrompt": "Set up Orchestrator mode",
-    "reconfigure": "Reconfigure Orchestrator roles",
+    "startInterview": "Start interview",
+    "draftTitle": "New Orchestrator",
+    "draftHint": "Pick the Maestro CLI above, choose Model & Effort below, then start the interview in {{project}}.",
     "tasksLabel": "Delegated tasks",
     "brief": "Brief"
   },

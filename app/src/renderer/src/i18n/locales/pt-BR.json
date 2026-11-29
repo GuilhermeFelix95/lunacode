@@ -53,7 +53,9 @@
   "orchestrator": {
     "title": "Orquestrador",
     "startPrompt": "Configurar modo Orquestrador",
-    "reconfigure": "Reconfigurar papéis do Orquestrador",
+    "startInterview": "Iniciar entrevista",
+    "draftTitle": "Novo Orquestrador",
+    "draftHint": "Escolha a CLI Maestro acima, selecione Modelo e Esforço abaixo e inicie a entrevista em {{project}}.",
     "tasksLabel": "Tarefas delegadas",
     "brief": "Brief"
   },

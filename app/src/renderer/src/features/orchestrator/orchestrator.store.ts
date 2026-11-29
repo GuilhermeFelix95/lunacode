@@ -15,6 +15,8 @@ interface OrchestratorStore {
   tasksBySession: Record<string, OrchestratorTaskRecord[]>;
   pendingPermissions: Record<string, PermissionRequest[]>;
   injectedSnapshot: Record<string, string>;
+  draftInterviewBySession: Record<string, boolean>;
+  markDraftInterview(sessionId: string, pending: boolean): void;
   setConfig(sessionId: string, config: OrchestratorSessionConfig): Promise<void>;
   applyConfigEvent(sessionId: string, config: OrchestratorSessionConfig): void;
   upsertTask(task: OrchestratorTaskRecord): void;
@@ -55,6 +57,12 @@ export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
   tasksBySession: {},
   pendingPermissions: {},
   injectedSnapshot: {},
+  draftInterviewBySession: {},
+
+  markDraftInterview: (sessionId, pending) =>
+    set((s) => ({
+      draftInterviewBySession: { ...s.draftInterviewBySession, [sessionId]: pending },
+    })),
 
   setConfig: async (sessionId, config) => {
     await luna.orchestrator.setConfig(sessionId, config);
@@ -92,6 +100,12 @@ export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
 
   decorateOutgoing: (sessionId, text) => {
     if (text.startsWith('[Luna Orchestrator')) return text;
+    if (get().draftInterviewBySession[sessionId]) {
+      set((s) => ({
+        draftInterviewBySession: { ...s.draftInterviewBySession, [sessionId]: false },
+      }));
+      return `${buildOrchestratorInterviewPrompt()}\n\n---\n\n${text}`;
+    }
     const config = get().configBySession[sessionId] ?? EMPTY_CONFIG;
     if (!config.enabled || config.roles.length === 0) return text;
     const snapshot = JSON.stringify(config.roles);

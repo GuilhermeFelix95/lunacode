@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AgentIcon } from '../../components/AgentIcon/AgentIcon';
 import { Button } from '../../components/Button/Button';
 import { Mascot } from '../../components/Mascot/Mascot';
 import { luna } from '../../ipc/luna';
@@ -12,6 +13,10 @@ import { HandoffButton } from './HandoffButton';
 import { NewAgentButton } from './NewAgentButton';
 import { OrchestratorButton } from '../orchestrator/OrchestratorButton';
 import { OrchestratorTaskList } from '../orchestrator/OrchestratorTaskList';
+import {
+  buildOrchestratorInterviewPrompt,
+  useOrchestratorStore,
+} from '../orchestrator/orchestrator.store';
 import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
@@ -35,6 +40,12 @@ export function SessionView({
   const retryRestore = useSessionStore((s) => s.retryRestore);
   const locateProject = useSessionStore((s) => s.locateProject);
   const start = useSessionStore((s) => s.start);
+  const changeDraftCli = useSessionStore((s) => s.changeDraftCli);
+  const send = useSessionStore((s) => s.send);
+  const isOrchestratorDraft = useOrchestratorStore(
+    (s) => !!s.draftInterviewBySession[session.localId],
+  );
+  const markDraftInterview = useOrchestratorStore((s) => s.markDraftInterview);
   const { data } = useClis();
   const [candidateFolder, setCandidateFolder] = useState<string | null>(null);
   const { scrollRef, contentRef, atEnd, onScroll, toEnd } = useAutoScroll(session.localId);
@@ -66,13 +77,57 @@ export function SessionView({
             {session.draft && session.items.length === 0 && (
               <div className={styles.draftIntro}>
                 <Mascot size={140} />
-                <h1>{t('onboarding.conversationTitle')}</h1>
+                <h1>
+                  {isOrchestratorDraft
+                    ? t('orchestrator.draftTitle')
+                    : t('onboarding.conversationTitle')}
+                </h1>
                 <p>
-                  {t('onboarding.conversationBody', {
-                    cli: cliName,
-                    project: projectName(session.cwd),
-                  })}
+                  {isOrchestratorDraft
+                    ? t('orchestrator.draftHint', {
+                        cli: cliName,
+                        project: projectName(session.cwd),
+                      })
+                    : t('onboarding.conversationBody', {
+                        cli: cliName,
+                        project: projectName(session.cwd),
+                      })}
                 </p>
+                {isOrchestratorDraft && (
+                  <div className={styles.orchSetup}>
+                    <div className={styles.cliPills} role="group" aria-label={t('cli.chooseAgent')}>
+                      {(data ?? [])
+                        .filter((c) => c.detection.status === 'installed')
+                        .map((cli) => (
+                          <button
+                            key={cli.id}
+                            type="button"
+                            className={styles.cliPill}
+                            data-on={cli.id === session.cliId || undefined}
+                            onClick={() => changeDraftCli(session.localId, cli.id)}
+                          >
+                            <AgentIcon cliId={cli.id} size={14} />
+                            <span>{cli.displayName}</span>
+                          </button>
+                        ))}
+                    </div>
+                    <div>
+                      <Button
+                        variant="primary"
+                        onClick={() => {
+                          markDraftInterview(session.localId, false);
+                          void send(
+                            session.localId,
+                            t('orchestrator.startPrompt'),
+                            buildOrchestratorInterviewPrompt(),
+                          );
+                        }}
+                      >
+                        {t('orchestrator.startInterview')}
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
             {session.restoring && <p role="status">{t('onboarding.restoring')}</p>}
