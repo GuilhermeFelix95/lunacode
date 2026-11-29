@@ -112,6 +112,13 @@ export const COMPUTER_TOOLS: Tool<ComputerControl>[] = [
     run: (c, a) => c.key(arg(a, 'keys'), optNum(a, 'hwnd')),
   },
   {
+    name: 'computer_close_window',
+    description:
+      'Close a window the way its close button does. Prefer this to clicking the X or pressing Alt+F4. Says if the window is still open (for example a save prompt).',
+    inputSchema: object({ hwnd }, ['hwnd']),
+    run: (c, a) => c.closeWindow(num(a, 'hwnd')),
+  },
+  {
     name: 'computer_scroll',
     description: 'Scroll at an element or pixel. dy > 0 scrolls down, dx > 0 scrolls right.',
     inputSchema: object({

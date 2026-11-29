@@ -148,6 +148,15 @@ export class ComputerControl {
     return say(`Pressed ${keys}.`);
   }
 
+  async closeWindow(hwnd: number): Promise<ToolContent[]> {
+    const r = await this.run<{ closed: boolean }>('close_window', { hwnd });
+    return say(
+      r.closed
+        ? 'Window closed.'
+        : 'Asked the window to close, but it is still open (it may be asking to save). Call computer_get_state to see.',
+    );
+  }
+
   async scroll(point: PointArgs, dx: number, dy: number): Promise<ToolContent[]> {
     await this.run('scroll', { ...point, dx, dy });
     return say('Scrolled.');
