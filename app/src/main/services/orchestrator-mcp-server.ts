@@ -88,6 +88,7 @@ const TOOLS: Tool<Scope>[] = [
               modelId: text(
                 'Optional model id from list_available_agents, or empty for CLI default',
               ),
+              effortId: text('Optional effort level id, or empty for CLI default'),
               instructions: text('Optional focus/instructions for this role'),
             },
             required: ['id', 'name', 'cliId'],
@@ -105,6 +106,7 @@ const TOOLS: Tool<Scope>[] = [
           name: typeof r['name'] === 'string' ? r['name'] : 'Specialist',
           cliId: typeof r['cliId'] === 'string' ? r['cliId'] : 'claude-code',
           modelId: typeof r['modelId'] === 'string' && r['modelId'] ? r['modelId'] : null,
+          effortId: typeof r['effortId'] === 'string' && r['effortId'] ? r['effortId'] : null,
           ...(typeof r['instructions'] === 'string' &&
             r['instructions'] && { instructions: r['instructions'] }),
         }));

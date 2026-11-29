@@ -21,8 +21,11 @@ export function AgentTabs({ cwd }: { cwd: string }) {
       className={styles.tabs}
       role="tablist"
       onWheel={(e) => {
-        if (e.deltaY !== 0 && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
-          e.currentTarget.scrollLeft += e.deltaY;
+        if (e.currentTarget.scrollWidth <= e.currentTarget.clientWidth) return;
+        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (delta !== 0) {
+          e.preventDefault();
+          e.currentTarget.scrollLeft += delta;
         }
       }}
     >

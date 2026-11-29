@@ -4,6 +4,7 @@ export interface OrchestratorRole {
   name: string;
   cliId: string;
   modelId: string | null;
+  effortId?: string | null;
   instructions?: string;
 }
 

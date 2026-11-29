@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type {
+  ModelInfo,
   OrchestratorRole,
   OrchestratorSessionConfig,
   OrchestratorTaskRecord,
@@ -9,14 +10,114 @@ import { luna } from '../../ipc/luna';
 
 const EMPTY_CONFIG: OrchestratorSessionConfig = { enabled: false, roles: [] };
 const EMPTY_TASKS: OrchestratorTaskRecord[] = [];
+const STORAGE_KEY = 'luna-orchestrator-last';
+
+export interface RolePresetDef {
+  id: string;
+  labelKey: string;
+  defaultCliId: string;
+  instructions: string;
+}
+
+export const ORCHESTRATOR_ROLE_PRESETS: RolePresetDef[] = [
+  {
+    id: 'planner',
+    labelKey: 'orchestrator.presets.planner',
+    defaultCliId: 'antigravity',
+    instructions: 'Analyze the codebase and produce a concise, step-by-step plan.',
+  },
+  {
+    id: 'executor',
+    labelKey: 'orchestrator.presets.executor',
+    defaultCliId: 'claude-code',
+    instructions: 'Implement the planned changes cleanly in the repository.',
+  },
+  {
+    id: 'reviewer',
+    labelKey: 'orchestrator.presets.reviewer',
+    defaultCliId: 'codex',
+    instructions: 'Review the diff for bugs, regressions, and edge cases.',
+  },
+  {
+    id: 'qa',
+    labelKey: 'orchestrator.presets.qa',
+    defaultCliId: 'codex',
+    instructions: 'Write and run automated tests, validate edge cases and regressions.',
+  },
+  {
+    id: 'web-research',
+    labelKey: 'orchestrator.presets.webResearch',
+    defaultCliId: 'antigravity',
+    instructions: 'Research official docs, APIs, and best practices on the web and cite sources.',
+  },
+  {
+    id: 'bugfix',
+    labelKey: 'orchestrator.presets.bugfix',
+    defaultCliId: 'codex',
+    instructions: 'Reproduce bugs, identify root causes, and apply minimal targeted fixes.',
+  },
+  {
+    id: 'frontend',
+    labelKey: 'orchestrator.presets.frontend',
+    defaultCliId: 'claude-code',
+    instructions: 'Handle UI components, CSS Modules, accessibility, and frontend state.',
+  },
+  {
+    id: 'backend',
+    labelKey: 'orchestrator.presets.backend',
+    defaultCliId: 'codex',
+    instructions: 'Handle services, IPC contracts, adapters, and server-side logic.',
+  },
+  {
+    id: 'architecture',
+    labelKey: 'orchestrator.presets.architecture',
+    defaultCliId: 'antigravity',
+    instructions: 'Design system architecture, trade-offs, and technical documentation.',
+  },
+];
+
+export interface SavedOrchestratorSetup {
+  maestroCliId: string;
+  maestroModelId: string | null;
+  maestroEffortId: string | null;
+  roles: OrchestratorRole[];
+}
+
+function loadSavedSetup(): SavedOrchestratorSetup | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedOrchestratorSetup>;
+    if (typeof parsed.maestroCliId !== 'string' || !Array.isArray(parsed.roles)) return null;
+    return {
+      maestroCliId: parsed.maestroCliId,
+      maestroModelId: typeof parsed.maestroModelId === 'string' ? parsed.maestroModelId : null,
+      maestroEffortId: typeof parsed.maestroEffortId === 'string' ? parsed.maestroEffortId : null,
+      roles: parsed.roles,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function persistSavedSetup(setup: SavedOrchestratorSetup): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(setup));
+  } catch {
+    // Ignore storage quota / private mode failures.
+  }
+}
 
 interface OrchestratorStore {
   configBySession: Record<string, OrchestratorSessionConfig>;
   tasksBySession: Record<string, OrchestratorTaskRecord[]>;
   pendingPermissions: Record<string, PermissionRequest[]>;
   injectedSnapshot: Record<string, string>;
-  draftInterviewBySession: Record<string, boolean>;
-  markDraftInterview(sessionId: string, pending: boolean): void;
+  modelsByCli: Record<string, ModelInfo[]>;
+  loadingModels: Record<string, boolean>;
+  lastSetup: SavedOrchestratorSetup | null;
+  saveLastSetup(setup: SavedOrchestratorSetup): void;
+  preloadModels(cliId: string, cwd: string): Promise<ModelInfo[]>;
   setConfig(sessionId: string, config: OrchestratorSessionConfig): Promise<void>;
   applyConfigEvent(sessionId: string, config: OrchestratorSessionConfig): void;
   upsertTask(task: OrchestratorTaskRecord): void;
@@ -25,44 +126,60 @@ interface OrchestratorStore {
   decorateOutgoing(sessionId: string, text: string): string;
 }
 
-export function buildOrchestratorInterviewPrompt(): string {
-  return [
-    '[Luna Orchestrator — Setup Interview]',
-    'The user wants to set up multi-agent Orchestrator mode for this session.',
-    '1. First call `list_available_agents` from `luna-orchestrator` to see which CLIs and models are installed.',
-    '2. Interview the user concisely in their language (one short round at a time) using `ask_user` from `luna-orchestrator` so they get a native clickable selector (and if `answered` is false, invite them to type their preferences freely) to decide:',
-    '   - Which specialist roles they want (suggest Planner, Executor, Review/Bugfix, Frontend, Backend, or custom).',
-    '   - Which CLI and model should handle each role.',
-    '3. Once the user confirms (either via the selector or by typing their preferences), call `configure_roles` from `luna-orchestrator` with `enabled: true` and the chosen roles.',
-    '4. From then on, act as the Maestro: use `delegate_task` with focused briefs (`title`, `brief`, `files`, `acceptance`, and `worktree: true` only for parallel tasks) and synthesize the results.',
-  ].join('\n');
-}
-
 export function buildOrchestratorPreamble(roles: OrchestratorRole[]): string {
   const lines = roles.map(
     (r) =>
-      `- ${r.id} (${r.name}): cli=${r.cliId}, model=${r.modelId ?? 'default'}${r.instructions ? ` — ${r.instructions}` : ''}`,
+      `- ${r.id} (${r.name}): cli=${r.cliId}, model=${r.modelId ?? 'default'}${r.effortId ? `, effort=${r.effortId}` : ''}${r.instructions ? ` — ${r.instructions}` : ''}`,
   );
   return [
     '[Luna Orchestrator Active]',
     'You are the Maestro for this session. You have MCP tools `list_available_agents`, `configure_roles`, `list_roles`, and `delegate_task` from `luna-orchestrator`.',
-    'Configured specialist roles:',
-    ...lines,
-    'Delegate planning, implementation, or review/bugfix subtasks to the matching role with a focused brief (`title`, `brief`, `files`, `acceptance`), and synthesize the returned results for the user. If the user asks to change roles/models, call `configure_roles`.',
+    roles.length > 0
+      ? 'Configured specialist roles:\n' + lines.join('\n')
+      : 'No specialist roles are configured yet. If the user asks to configure roles in chat, call `list_available_agents` and `configure_roles`.',
+    'Delegate subtasks to the matching role via `delegate_task` with a focused brief (`title`, `brief`, `files`, `acceptance`, and `worktree: true` only for parallel work) and synthesize the returned results for the user. If the user asks to add, remove, or change any role/CLI/model/effort in chat, update it immediately using `configure_roles`.',
   ].join('\n');
 }
+
+const inflightModelLoads = new Map<string, Promise<ModelInfo[]>>();
 
 export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
   configBySession: {},
   tasksBySession: {},
   pendingPermissions: {},
   injectedSnapshot: {},
-  draftInterviewBySession: {},
+  modelsByCli: {},
+  loadingModels: {},
+  lastSetup: loadSavedSetup(),
 
-  markDraftInterview: (sessionId, pending) =>
-    set((s) => ({
-      draftInterviewBySession: { ...s.draftInterviewBySession, [sessionId]: pending },
-    })),
+  saveLastSetup: (setup) => {
+    persistSavedSetup(setup);
+    set({ lastSetup: setup });
+  },
+
+  preloadModels: async (cliId, cwd) => {
+    const cached = get().modelsByCli[cliId];
+    if (cached !== undefined) return cached;
+    const inflight = inflightModelLoads.get(cliId);
+    if (inflight) return inflight;
+
+    set((s) => ({ loadingModels: { ...s.loadingModels, [cliId]: true } }));
+    const promise = luna.session
+      .listModelsFor(cliId, cwd)
+      .catch(() => [] as ModelInfo[])
+      .then((list) => {
+        set((s) => ({
+          modelsByCli: { ...s.modelsByCli, [cliId]: list },
+          loadingModels: { ...s.loadingModels, [cliId]: false },
+        }));
+        return list;
+      })
+      .finally(() => {
+        inflightModelLoads.delete(cliId);
+      });
+    inflightModelLoads.set(cliId, promise);
+    return promise;
+  },
 
   setConfig: async (sessionId, config) => {
     await luna.orchestrator.setConfig(sessionId, config);
@@ -100,14 +217,8 @@ export const useOrchestratorStore = create<OrchestratorStore>()((set, get) => ({
 
   decorateOutgoing: (sessionId, text) => {
     if (text.startsWith('[Luna Orchestrator')) return text;
-    if (get().draftInterviewBySession[sessionId]) {
-      set((s) => ({
-        draftInterviewBySession: { ...s.draftInterviewBySession, [sessionId]: false },
-      }));
-      return `${buildOrchestratorInterviewPrompt()}\n\n---\n\n${text}`;
-    }
     const config = get().configBySession[sessionId] ?? EMPTY_CONFIG;
-    if (!config.enabled || config.roles.length === 0) return text;
+    if (!config.enabled) return text;
     const snapshot = JSON.stringify(config.roles);
     if (get().injectedSnapshot[sessionId] === snapshot) return text;
     set((s) => ({ injectedSnapshot: { ...s.injectedSnapshot, [sessionId]: snapshot } }));

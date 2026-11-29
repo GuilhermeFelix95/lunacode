@@ -2,13 +2,30 @@
   display: flex;
   align-items: center;
   gap: 2px;
+  flex: 0 1 auto;
   min-width: 0;
+  padding-bottom: 4px;
+  margin-bottom: -4px;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: stable;
   -webkit-app-region: no-drag;
 }
 
 .tabs::-webkit-scrollbar {
-  height: 4px;
+  height: 6px;
+}
+
+.tabs::-webkit-scrollbar-thumb {
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-text) 34%, transparent);
+  background-clip: content-box;
+}
+
+.tabs::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-text) 56%, transparent);
+  background-clip: content-box;
 }
 
 .tab {

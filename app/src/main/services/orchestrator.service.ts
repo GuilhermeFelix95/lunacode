@@ -229,6 +229,9 @@ export class OrchestratorService {
       if (role.modelId) {
         await this.sessions.setModel(workerSessionId, role.modelId);
       }
+      if (role.effortId) {
+        await this.sessions.setEffort(workerSessionId, role.effortId);
+      }
 
       const summary = await this.runTurn(workerSessionId, buildWorkerPrompt(role, input));
       const completed: OrchestratorTaskRecord = {
