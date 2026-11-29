@@ -19,6 +19,7 @@ export interface Snapshot {
 
 const INTERACTIVE = new Set([
   'button',
+  'image',
   'link',
   'textbox',
   'searchbox',
