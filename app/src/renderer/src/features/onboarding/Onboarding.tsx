@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Code2, FolderOpen, RefreshCw, ShieldCheck } from 'lucide-react';
 import type { CliSummary } from '@luna/shared';
-import mascot from '../../assets/luna-mascot.png';
 import { Button } from '../../components/Button/Button';
+import { Mascot } from '../../components/Mascot/Mascot';
 import styles from './Onboarding.module.css';
 
 interface OnboardingProps {
@@ -28,7 +28,7 @@ export function Onboarding({ clis, onPickFolder, onComplete, onRefresh }: Onboar
     <main className={styles.root}>
       <section className={styles.panel} aria-labelledby="onboarding-title">
         <div className={styles.mark} aria-hidden="true">
-          <img className={styles.mascot} src={mascot} alt="" />
+          <Mascot size={72} />
         </div>
         <div
           className={styles.steps}

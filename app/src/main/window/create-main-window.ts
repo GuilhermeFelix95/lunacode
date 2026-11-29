@@ -19,6 +19,7 @@ export function createMainWindow({ trustedOrigins }: MainWindowOptions): Browser
     minHeight: 600,
     show: false,
     title: 'Luna',
+    icon: join(__dirname, '../../resources/icon.png'),
     titleBarStyle: 'hidden',
     // Colors are replaced by the renderer as soon as the theme is applied.
     titleBarOverlay: { color: '#00000000', symbolColor: '#808080', height: TITLE_BAR_HEIGHT },
