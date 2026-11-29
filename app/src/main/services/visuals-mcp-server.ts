@@ -3,6 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { VISUAL_CSP, type McpServerConfig } from '@luna/shared';
 import { arg, handleMcp, object, text, type Tool } from './browser-mcp';
 import { readBody } from './browser-mcp-server';
+import { applyVisualTheme } from './visual-theme';
 import type { VisualsService } from './visuals.service';
 
 const NAME = 'luna-app-visuals';
@@ -153,12 +154,8 @@ export class VisualsMcpServer {
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'no-store',
     });
-    // The panel asks for a theme so a page that follows the system look matches Luna.
+    // The panel asks for a theme so the page shows in it, whatever the system theme is.
     const theme = url.searchParams.get('theme');
-    res.end(
-      theme === 'dark' || theme === 'light'
-        ? `<style>:root{color-scheme:${theme}}</style><script>document.documentElement.dataset.theme="${theme}"</script>${html}`
-        : html,
-    );
+    res.end(theme === 'dark' || theme === 'light' ? applyVisualTheme(html, theme) : html);
   }
 }
