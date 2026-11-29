@@ -11,9 +11,17 @@ import type {
 } from '@luna/shared';
 import type { AdapterRegistry } from './adapter-registry.service';
 
+export interface SessionMeta {
+  cliId: string;
+  cwd: string;
+  permissionMode?: string;
+}
+
 /** Owns the running CLI sessions and forwards their events, tagged with a local id. */
 export class SessionManager {
   private readonly sessions = new Map<string, CliSession>();
+  private readonly meta = new Map<string, SessionMeta>();
+  private readonly listeners = new Set<(envelope: SessionEnvelope) => void>();
   private readonly starting = new Set<string>();
   private readonly cancelled = new Set<string>();
 
@@ -22,6 +30,17 @@ export class SessionManager {
     private readonly emit: (envelope: SessionEnvelope) => void,
     private readonly mcpFor: (cwd: string, localId: string) => McpServerConfig[] = () => [],
   ) {}
+
+  getMeta(localId: string): SessionMeta | undefined {
+    return this.meta.get(localId);
+  }
+
+  onEvent(listener: (envelope: SessionEnvelope) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
 
   async start(request: StartSessionRequest): Promise<{ localId: string }> {
     const localId = request.localId ?? randomUUID();
@@ -42,6 +61,11 @@ export class SessionManager {
         throw new Error('Session was closed while starting');
       }
       this.sessions.set(localId, session);
+      this.meta.set(localId, {
+        cliId: request.cliId,
+        cwd: request.cwd,
+        ...(request.permissionMode !== undefined && { permissionMode: request.permissionMode }),
+      });
       void this.pump(localId, session);
       return { localId };
     } finally {
@@ -62,8 +86,10 @@ export class SessionManager {
     return this.require(localId).interrupt();
   }
 
-  setPermissionMode(localId: string, modeId: string): Promise<void> {
-    return this.require(localId).setPermissionMode(modeId);
+  async setPermissionMode(localId: string, modeId: string): Promise<void> {
+    await this.require(localId).setPermissionMode(modeId);
+    const current = this.meta.get(localId);
+    if (current) current.permissionMode = modeId;
   }
 
   listCommands(localId: string): Promise<CommandInfo[]> {
@@ -117,6 +143,7 @@ export class SessionManager {
     const session = this.sessions.get(localId);
     if (!session) return;
     this.sessions.delete(localId);
+    this.meta.delete(localId);
     session.close();
   }
 
@@ -131,16 +158,24 @@ export class SessionManager {
     return session;
   }
 
+  private dispatch(envelope: SessionEnvelope): void {
+    this.emit(envelope);
+    for (const listener of this.listeners) listener(envelope);
+  }
+
   private async pump(localId: string, session: CliSession): Promise<void> {
     try {
       for await (const event of session.events()) {
-        if (this.sessions.get(localId) === session) this.emit({ localId, event });
+        if (this.sessions.get(localId) === session) this.dispatch({ localId, event });
       }
     } catch {
       if (this.sessions.get(localId) === session)
-        this.emit({ localId, event: { type: 'error', message: 'Session stream failed.' } });
+        this.dispatch({ localId, event: { type: 'error', message: 'Session stream failed.' } });
     } finally {
-      if (this.sessions.get(localId) === session) this.sessions.delete(localId);
+      if (this.sessions.get(localId) === session) {
+        this.sessions.delete(localId);
+        this.meta.delete(localId);
+      }
     }
   }
 }

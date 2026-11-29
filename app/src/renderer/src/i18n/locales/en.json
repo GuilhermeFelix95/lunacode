@@ -50,6 +50,36 @@
     "empty": "Nothing to hand off yet",
     "shown": "Continuing the work from {{from}}"
   },
+  "orchestrator": {
+    "title": "Orchestrator",
+    "subtitle": "Pick the Maestro CLI and configure specialist roles for each task.",
+    "newSessionHint": "Combine multiple CLIs & models (Planner, Executor, Reviewer…)",
+    "badge": "multi-agent",
+    "maestro": "Maestro agent",
+    "enableToggle": "Enable Orchestrator mode in this session",
+    "addPreset": "Quick roles:",
+    "customRole": "Custom role",
+    "customRoleName": "Specialist {{index}}",
+    "roleName": "Role name",
+    "roleCli": "Agent CLI",
+    "roleModel": "Model",
+    "defaultModel": "CLI default",
+    "removeRole": "Remove role",
+    "instructionsPlaceholder": "Optional focus or instructions for this role…",
+    "noRoles": "Add at least one specialist role above.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "startSession": "Start Orchestrator",
+    "tasksLabel": "Delegated tasks",
+    "brief": "Brief",
+    "presets": {
+      "planner": "Planner",
+      "executor": "Executor",
+      "reviewer": "Review / Bugfix",
+      "frontend": "Frontend",
+      "backend": "Backend"
+    }
+  },
   "cli": {
     "notInstalled": "Not found on PATH",
     "newSession": "New session",

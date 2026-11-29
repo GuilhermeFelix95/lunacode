@@ -7,6 +7,7 @@ import type { ComputerSettingsStore } from '../services/computer-settings.servic
 import type { ConversationLayoutService } from '../services/conversation-layout.service';
 import type { FileService } from '../services/file.service';
 import type { GitService } from '../services/git.service';
+import type { OrchestratorService } from '../services/orchestrator.service';
 import type { PluginRuntime } from '../services/plugin-runtime.service';
 import type { PluginService } from '../services/plugin.service';
 import type { TerminalService } from '../services/terminal.service';
@@ -20,6 +21,7 @@ import { registerComputerHandlers } from './handlers/computer.handler';
 import { registerDialogHandlers } from './handlers/dialog.handler';
 import { registerFsHandlers } from './handlers/fs.handler';
 import { registerGitHandlers } from './handlers/git.handler';
+import { registerOrchestratorHandlers } from './handlers/orchestrator.handler';
 import { registerPluginsHandlers } from './handlers/plugins.handler';
 import { registerSessionHandlers } from './handlers/session.handler';
 import { registerVisualsHandlers } from './handlers/visuals.handler';
@@ -38,6 +40,7 @@ export interface IpcServices {
   conversationLayout: ConversationLayoutService;
   files: FileService;
   git: GitService;
+  orchestrator: OrchestratorService;
   plugins: PluginService;
   pluginRuntime: PluginRuntime;
   registry: AdapterRegistry;
@@ -57,6 +60,7 @@ export function registerIpcHandlers(services: IpcServices, trusted: TrustedOrigi
   registerDialogHandlers(trusted);
   registerFsHandlers(services, trusted);
   registerGitHandlers(services, trusted);
+  registerOrchestratorHandlers(services, trusted);
   registerPluginsHandlers(services, trusted);
   registerSessionHandlers(services, trusted);
   registerTerminalHandlers(services, trusted);

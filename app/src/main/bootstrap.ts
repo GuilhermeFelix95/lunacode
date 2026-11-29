@@ -26,6 +26,8 @@ import { spawnPowerShellRuntime } from './services/computer-runtime-process';
 import { ComputerSettingsStore } from './services/computer-settings.service';
 import { ConversationLayoutService } from './services/conversation-layout.service';
 import { GitService } from './services/git.service';
+import { OrchestratorMcpServer } from './services/orchestrator-mcp-server';
+import { OrchestratorService } from './services/orchestrator.service';
 import { FileService } from './services/file.service';
 import { PluginRuntime } from './services/plugin-runtime.service';
 import computerRuntimeSource from './native/computer-runtime.ps1?raw';
@@ -128,6 +130,8 @@ export async function bootstrap(): Promise<void> {
     computerRuntime.stop();
     overlay.hide();
   });
+  const git = new GitService();
+  const orchestratorMcpRef: { current?: OrchestratorMcpServer } = {};
   const sessions = new SessionManager(
     registry,
     (envelope) => {
@@ -139,8 +143,27 @@ export async function bootstrap(): Promise<void> {
       ...browserMcp.configFor(cwd),
       ...computerMcp.configFor(),
       ...visualsServer.configFor(localId),
+      ...(orchestratorMcpRef.current?.configFor(localId) ?? []),
     ],
   );
+  const orchestrator = new OrchestratorService(
+    sessions,
+    git,
+    (task) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IpcEvent.OrchestratorTaskChanged, task);
+      }
+    },
+    (event) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IpcEvent.OrchestratorConfigChanged, event);
+      }
+    },
+  );
+  const orchestratorMcp = new OrchestratorMcpServer(orchestrator);
+  orchestratorMcpRef.current = orchestratorMcp;
+  void orchestratorMcp.start().catch(() => undefined);
+  app.on('will-quit', () => orchestratorMcp.stop());
   app.on('before-quit', () => sessions.closeAll());
   const broadcast = (channel: string, payload: TerminalDataEvent | TerminalExitEvent): void => {
     for (const win of BrowserWindow.getAllWindows()) win.webContents.send(channel, payload);
@@ -198,7 +221,8 @@ export async function bootstrap(): Promise<void> {
         join(app.getPath('userData'), 'conversation-layout.json'),
       ),
       files: new FileService(),
-      git: new GitService(),
+      git,
+      orchestrator,
       plugins,
       pluginRuntime,
       registry,

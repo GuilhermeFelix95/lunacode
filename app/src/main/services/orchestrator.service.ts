@@ -1,0 +1,205 @@
+import { randomUUID } from 'node:crypto';
+import { basename, dirname, join } from 'node:path';
+import type {
+  OrchestratorConfigChangedEvent,
+  OrchestratorSessionConfig,
+  OrchestratorTaskRecord,
+} from '@luna/shared';
+import type { GitService } from './git.service';
+import type { SessionManager } from './session-manager.service';
+
+export interface DelegateTaskInput {
+  roleId: string;
+  title: string;
+  brief: string;
+  files?: string;
+  acceptance?: string;
+  worktree?: boolean;
+}
+
+const DEFAULT_CONFIG: OrchestratorSessionConfig = { enabled: false, roles: [] };
+
+/**
+ * Coordinates multi-agent delegation: stores per-session role configs, launches worker CLI
+ * sessions inheriting the parent's permission mode, and collects their structured results.
+ */
+export class OrchestratorService {
+  private readonly configs = new Map<string, OrchestratorSessionConfig>();
+  private readonly tasks = new Map<string, OrchestratorTaskRecord[]>();
+  private readonly workerIds = new Set<string>();
+
+  constructor(
+    private readonly sessions: SessionManager,
+    private readonly git: GitService,
+    private readonly onTaskChanged: (task: OrchestratorTaskRecord) => void = () => undefined,
+    private readonly onConfigChanged: (event: OrchestratorConfigChangedEvent) => void = () =>
+      undefined,
+  ) {}
+
+  isWorker(sessionId: string): boolean {
+    return this.workerIds.has(sessionId);
+  }
+
+  getConfig(sessionId: string): OrchestratorSessionConfig {
+    return this.configs.get(sessionId) ?? DEFAULT_CONFIG;
+  }
+
+  setConfig(sessionId: string, config: OrchestratorSessionConfig): void {
+    const normalized: OrchestratorSessionConfig = {
+      enabled: config.enabled,
+      roles: config.roles.map((r) => ({ ...r })),
+    };
+    this.configs.set(sessionId, normalized);
+    this.onConfigChanged({ sessionId, config: normalized });
+  }
+
+  listTasks(sessionId: string): OrchestratorTaskRecord[] {
+    return this.tasks.get(sessionId) ?? [];
+  }
+
+  async delegateTask(
+    parentSessionId: string,
+    input: DelegateTaskInput,
+  ): Promise<OrchestratorTaskRecord> {
+    const config = this.getConfig(parentSessionId);
+    if (!config.enabled) {
+      throw new Error('Orchestrator mode is not enabled for this session.');
+    }
+    const role = config.roles.find((r) => r.id === input.roleId);
+    if (!role) {
+      const available = config.roles.map((r) => `${r.id} (${r.name})`).join(', ') || 'none';
+      throw new Error(`Unknown role "${input.roleId}". Available roles: ${available}.`);
+    }
+    const parentMeta = this.sessions.getMeta(parentSessionId);
+    if (!parentMeta) {
+      throw new Error('Parent session is not active.');
+    }
+
+    const taskId = randomUUID();
+    const workerSessionId = `orch-${taskId}`;
+    let targetCwd = parentMeta.cwd;
+    let worktreePath: string | undefined;
+
+    if (input.worktree) {
+      const candidate = join(
+        dirname(parentMeta.cwd),
+        `${basename(parentMeta.cwd)}-orch-${taskId.slice(0, 6)}`,
+      );
+      const branch = `orch/${taskId.slice(0, 8)}`;
+      const wt = await this.git.addWorktree(parentMeta.cwd, candidate, branch);
+      if (wt.ok) {
+        targetCwd = candidate;
+        worktreePath = candidate;
+      }
+    }
+
+    this.workerIds.add(workerSessionId);
+    const record: OrchestratorTaskRecord = {
+      id: taskId,
+      parentSessionId,
+      workerSessionId,
+      roleId: role.id,
+      roleName: role.name,
+      cliId: role.cliId,
+      modelId: role.modelId,
+      title: input.title,
+      brief: input.brief,
+      cwd: targetCwd,
+      ...(worktreePath !== undefined && { worktreePath }),
+      status: 'running',
+      startedAt: Date.now(),
+    };
+
+    const list = this.tasks.get(parentSessionId) ?? [];
+    this.tasks.set(parentSessionId, [...list, record]);
+    this.onTaskChanged(record);
+
+    try {
+      await this.sessions.start({
+        localId: workerSessionId,
+        cliId: role.cliId,
+        cwd: targetCwd,
+        ...(parentMeta.permissionMode !== undefined && {
+          permissionMode: parentMeta.permissionMode,
+        }),
+      });
+      if (role.modelId) {
+        await this.sessions.setModel(workerSessionId, role.modelId);
+      }
+
+      const summary = await this.runTurn(workerSessionId, buildWorkerPrompt(role, input));
+      const completed: OrchestratorTaskRecord = {
+        ...record,
+        status: 'completed',
+        summary,
+        finishedAt: Date.now(),
+      };
+      this.replaceTask(parentSessionId, completed);
+      return completed;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const failed: OrchestratorTaskRecord = {
+        ...record,
+        status: 'failed',
+        error: message,
+        finishedAt: Date.now(),
+      };
+      this.replaceTask(parentSessionId, failed);
+      return failed;
+    }
+  }
+
+  private replaceTask(parentSessionId: string, updated: OrchestratorTaskRecord): void {
+    const list = this.tasks.get(parentSessionId) ?? [];
+    this.tasks.set(
+      parentSessionId,
+      list.map((t) => (t.id === updated.id ? updated : t)),
+    );
+    this.onTaskChanged(updated);
+  }
+
+  private runTurn(workerSessionId: string, prompt: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      let buffer = '';
+      let lastMessage = '';
+      const unsubscribe = this.sessions.onEvent(({ localId, event }) => {
+        if (localId !== workerSessionId) return;
+        if (event.type === 'text_delta') {
+          buffer += event.text;
+        } else if (event.type === 'message') {
+          lastMessage = event.text;
+        } else if (event.type === 'turn_completed') {
+          unsubscribe();
+          const output = (buffer || lastMessage).trim();
+          if (event.isError) reject(new Error(output || 'Worker turn failed.'));
+          else resolve(output || '(no text output)');
+        } else if (event.type === 'error') {
+          unsubscribe();
+          reject(new Error(event.message));
+        }
+      });
+      try {
+        this.sessions.send(workerSessionId, prompt);
+      } catch (err) {
+        unsubscribe();
+        reject(err instanceof Error ? err : new Error(String(err)));
+      }
+    });
+  }
+}
+
+function buildWorkerPrompt(
+  role: { name: string; instructions?: string },
+  input: DelegateTaskInput,
+): string {
+  const parts = [
+    `You are acting as the "${role.name}" specialist in a multi-agent workflow.`,
+    role.instructions ? `Role focus: ${role.instructions}` : '',
+    `Task: ${input.title}`,
+    `Brief:\n${input.brief}`,
+    input.files ? `Relevant files:\n${input.files}` : '',
+    input.acceptance ? `Acceptance criteria:\n${input.acceptance}` : '',
+    'Execute the task directly in this workspace and end with a concise summary of what you did, files changed or inspected, and any verification results.',
+  ];
+  return parts.filter(Boolean).join('\n\n');
+}

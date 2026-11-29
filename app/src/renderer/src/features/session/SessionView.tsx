@@ -10,6 +10,8 @@ import { Composer } from './Composer';
 import { DecisionRow } from './DecisionRow';
 import { HandoffButton } from './HandoffButton';
 import { NewAgentButton } from './NewAgentButton';
+import { OrchestratorButton } from '../orchestrator/OrchestratorButton';
+import { OrchestratorTaskList } from '../orchestrator/OrchestratorTaskList';
 import { projectName } from './session-state';
 import { useAutoScroll } from './use-auto-scroll';
 import { useSessionStore, type SessionEntry } from './session.store';
@@ -52,6 +54,7 @@ export function SessionView({
       <header className={showToggles ? `${styles.header} ${styles.top}` : styles.header}>
         {isGtaVi && <GtaEditionTag cliName={cliName} />}
         <AgentTabs cwd={session.cwd} />
+        <OrchestratorButton session={session} />
         <HandoffButton session={session} cliName={cliName} />
         <NewAgentButton cwd={session.cwd} />
       </header>
@@ -59,6 +62,7 @@ export function SessionView({
       <div className={styles.scrollArea}>
         <div className={styles.scroll} ref={scrollRef} onScroll={onScroll}>
           <div className={styles.column} ref={contentRef}>
+            <OrchestratorTaskList sessionId={session.localId} />
             {session.draft && session.items.length === 0 && (
               <div className={styles.draftIntro}>
                 <Mascot size={140} />

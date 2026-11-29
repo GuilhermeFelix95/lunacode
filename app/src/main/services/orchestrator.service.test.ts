@@ -1,0 +1,118 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { SessionEnvelope, SessionEvent } from '@luna/shared';
+import type { GitService } from './git.service';
+import type { SessionManager, SessionMeta } from './session-manager.service';
+import { OrchestratorService } from './orchestrator.service';
+
+function createHarness(
+  parentMeta: SessionMeta = { cliId: 'claude-code', cwd: '/repo', permissionMode: 'acceptEdits' },
+) {
+  const listeners = new Set<(envelope: SessionEnvelope) => void>();
+  const started: Array<{ localId?: string; cliId: string; cwd: string; permissionMode?: string }> =
+    [];
+  const models: Array<{ localId: string; modelId: string }> = [];
+  const sent: Array<{ localId: string; text: string }> = [];
+
+  const sessions = {
+    getMeta: vi.fn((id: string) => (id === 'parent-1' ? parentMeta : undefined)),
+    onEvent: vi.fn((fn: (e: SessionEnvelope) => void) => {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    }),
+    start: vi.fn(
+      async (req: { localId?: string; cliId: string; cwd: string; permissionMode?: string }) => {
+        started.push(req);
+        return { localId: req.localId ?? 'worker-1' };
+      },
+    ),
+    setModel: vi.fn(async (localId: string, modelId: string) => {
+      models.push({ localId, modelId });
+    }),
+    send: vi.fn((localId: string, text: string) => {
+      sent.push({ localId, text });
+      const emit = (event: SessionEvent) => {
+        for (const fn of listeners) fn({ localId, event });
+      };
+      queueMicrotask(() => {
+        emit({ type: 'text_delta', text: 'Plan ready: step 1, step 2.' });
+        emit({ type: 'turn_completed', isError: false });
+      });
+    }),
+  } as unknown as SessionManager;
+
+  const git = {
+    addWorktree: vi.fn(async (_root: string, path: string) => ({ ok: true, path })),
+  } as unknown as GitService;
+
+  const taskEvents: string[] = [];
+  const service = new OrchestratorService(sessions, git, (t) =>
+    taskEvents.push(`${t.id}:${t.status}`),
+  );
+
+  return { service, sessions, git, started, models, sent, taskEvents };
+}
+
+describe('OrchestratorService', () => {
+  it('rejects delegation when orchestrator mode is disabled', async () => {
+    const { service } = createHarness();
+    await expect(
+      service.delegateTask('parent-1', { roleId: 'planner', title: 'Plan', brief: 'Do plan' }),
+    ).rejects.toThrow(/not enabled/i);
+  });
+
+  it('delegates to the configured role, inherits permissionMode, sets model, and returns summary', async () => {
+    const { service, started, models, sent, taskEvents } = createHarness();
+    service.setConfig('parent-1', {
+      enabled: true,
+      roles: [
+        {
+          id: 'planner',
+          name: 'Planejamento',
+          cliId: 'antigravity',
+          modelId: 'gemini-pro',
+          instructions: 'Plan only.',
+        },
+      ],
+    });
+
+    const result = await service.delegateTask('parent-1', {
+      roleId: 'planner',
+      title: 'Design auth flow',
+      brief: 'Inspect auth modules and propose a plan.',
+      files: 'src/auth.ts',
+    });
+
+    expect(result.status).toBe('completed');
+    expect(result.summary).toBe('Plan ready: step 1, step 2.');
+    expect(started[0]).toMatchObject({
+      cliId: 'antigravity',
+      cwd: '/repo',
+      permissionMode: 'acceptEdits',
+    });
+    expect(models).toEqual([{ localId: result.workerSessionId, modelId: 'gemini-pro' }]);
+    expect(sent[0]?.text).toContain('Design auth flow');
+    expect(sent[0]?.text).toContain('src/auth.ts');
+    expect(service.isWorker(result.workerSessionId)).toBe(true);
+    expect(taskEvents.some((e) => e.endsWith(':running'))).toBe(true);
+    expect(taskEvents.some((e) => e.endsWith(':completed'))).toBe(true);
+  });
+
+  it('creates an isolated git worktree when worktree=true', async () => {
+    const { service, git, started } = createHarness();
+    service.setConfig('parent-1', {
+      enabled: true,
+      roles: [{ id: 'reviewer', name: 'Review', cliId: 'codex', modelId: null }],
+    });
+
+    const result = await service.delegateTask('parent-1', {
+      roleId: 'reviewer',
+      title: 'Parallel review',
+      brief: 'Check for bugs.',
+      worktree: true,
+    });
+
+    expect(git.addWorktree).toHaveBeenCalledTimes(1);
+    expect(result.worktreePath).toBeDefined();
+    expect(started[0]?.cwd).toBe(result.worktreePath);
+  });
+});

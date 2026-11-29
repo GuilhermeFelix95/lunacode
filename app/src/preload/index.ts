@@ -167,6 +167,28 @@ const api: LunaApi = {
       };
     },
   },
+  orchestrator: {
+    getConfig: (sessionId) => ipcRenderer.invoke(IpcChannel.OrchestratorGetConfig, { sessionId }),
+    setConfig: (sessionId, config) =>
+      ipcRenderer.invoke(IpcChannel.OrchestratorSetConfig, { sessionId, config }),
+    listTasks: (sessionId) => ipcRenderer.invoke(IpcChannel.OrchestratorListTasks, { sessionId }),
+    onTaskChanged: (listener) => {
+      const wrapped = (_event: unknown, task: Parameters<typeof listener>[0]): void =>
+        listener(task);
+      ipcRenderer.on(IpcEvent.OrchestratorTaskChanged, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.OrchestratorTaskChanged, wrapped);
+      };
+    },
+    onConfigChanged: (listener) => {
+      const wrapped = (_event: unknown, event: Parameters<typeof listener>[0]): void =>
+        listener(event);
+      ipcRenderer.on(IpcEvent.OrchestratorConfigChanged, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.OrchestratorConfigChanged, wrapped);
+      };
+    },
+  },
 };
 
 contextBridge.exposeInMainWorld(LUNA_API_KEY, api);

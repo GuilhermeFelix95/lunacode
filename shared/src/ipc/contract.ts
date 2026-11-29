@@ -1,4 +1,9 @@
 import type { CommandInfo, ModelInfo, PermissionDecision, UsageInfo } from '../adapter';
+import type {
+  OrchestratorConfigChangedEvent,
+  OrchestratorSessionConfig,
+  OrchestratorTaskRecord,
+} from '../orchestrator';
 import type { IpcChannel } from './channels';
 import type {
   AppInfo,
@@ -188,6 +193,18 @@ export interface IpcContract {
     response: string | null;
   };
   [IpcChannel.AppSetTitleBar]: { request: TitleBarColors; response: void };
+  [IpcChannel.OrchestratorGetConfig]: {
+    request: { sessionId: string };
+    response: OrchestratorSessionConfig;
+  };
+  [IpcChannel.OrchestratorSetConfig]: {
+    request: { sessionId: string; config: OrchestratorSessionConfig };
+    response: void;
+  };
+  [IpcChannel.OrchestratorListTasks]: {
+    request: { sessionId: string };
+    response: OrchestratorTaskRecord[];
+  };
 }
 
 /** CSS colors for the window controls drawn over Luna's top bar. */
@@ -317,5 +334,12 @@ export interface LunaApi {
     close(localId: string): Promise<void>;
     /** Subscribes to session events; returns an unsubscribe function. */
     onEvent(listener: (envelope: SessionEnvelope) => void): () => void;
+  };
+  orchestrator: {
+    getConfig(sessionId: string): Promise<OrchestratorSessionConfig>;
+    setConfig(sessionId: string, config: OrchestratorSessionConfig): Promise<void>;
+    listTasks(sessionId: string): Promise<OrchestratorTaskRecord[]>;
+    onTaskChanged(listener: (task: OrchestratorTaskRecord) => void): () => void;
+    onConfigChanged(listener: (event: OrchestratorConfigChangedEvent) => void): () => void;
   };
 }
