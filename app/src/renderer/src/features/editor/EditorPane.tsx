@@ -5,6 +5,7 @@ import { Button } from '../../components/Button/Button';
 import { Kbd } from '../../components/Kbd/Kbd';
 import { isDirty, type OpenFile } from '../workspace/workspace.logic';
 import { useWorkspaceStore } from '../workspace/workspace.store';
+import { useResolvedTheme } from '../theme/use-resolved-theme';
 import { applyLunaTheme } from './monaco-setup';
 import styles from './EditorPane.module.css';
 
@@ -16,29 +17,15 @@ interface Props {
   file: OpenFile;
 }
 
-function useIsDark(): boolean {
-  const read = () => document.documentElement.dataset['theme'] !== 'light';
-  const [dark, setDark] = useState(read);
-  useEffect(() => {
-    const observer = new MutationObserver(() => setDark(read()));
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-  }, []);
-  return dark;
-}
-
 export function EditorPane({ localId, root, file }: Props) {
   const { t } = useTranslation();
   const { open, edit, save, checkDisk, keepMine, loadTheirs, clearNotice } = useWorkspaceStore();
-  const dark = useIsDark();
+  const resolvedTheme = useResolvedTheme();
   const [theme, setTheme] = useState('vs-dark');
   const saveRef = useRef<() => void>(() => undefined);
   saveRef.current = () => void save(localId, root, file.path);
 
-  useEffect(() => setTheme(applyLunaTheme(dark)), [dark]);
+  useEffect(() => setTheme(applyLunaTheme(resolvedTheme)), [resolvedTheme]);
 
   // Look for changes made by the CLI (or anything else) while the file is open.
   useEffect(() => {

@@ -9,7 +9,9 @@
     "label": "Theme",
     "system": "System",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "gta-vi-light": "GTA VI Light",
+    "gta-vi-dark": "GTA VI Night"
   },
   "slash": {
     "browserDescription": "Do a task in the Luna browser panel",
@@ -341,6 +343,8 @@
   "appearance": {
     "title": "Appearance",
     "default": "Luna (default)",
+    "builtIn": "built-in",
+    "gtaViNotice": "GTA VI logo and characters belong to Rockstar Games / Take-Two Interactive and are not covered by Luna's Apache-2.0 license.",
     "none": "Plugins can add more themes. Install one below."
   },
   "commands": {

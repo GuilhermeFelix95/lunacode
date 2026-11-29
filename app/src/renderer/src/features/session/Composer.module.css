@@ -25,6 +25,18 @@
   border-color: var(--color-focus);
 }
 
+:global(:root[data-theme^='gta-vi']) .box {
+  background: var(--color-fill-1);
+  backdrop-filter: blur(12px);
+  border-color: var(--color-border-hover);
+  box-shadow: 0 0 18px var(--color-shadow);
+}
+
+:global(:root[data-theme^='gta-vi']) .box:focus-within {
+  border-color: var(--color-focus);
+  box-shadow: 0 0 24px var(--color-shadow);
+}
+
 .field {
   display: flex;
   align-items: flex-start;
