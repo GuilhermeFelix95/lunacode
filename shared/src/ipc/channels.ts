@@ -72,6 +72,11 @@ export const IpcChannel = {
   OrchestratorSetConfig: 'orchestrator:set-config',
   OrchestratorListTasks: 'orchestrator:list-tasks',
   PreviewUrl: 'preview:url',
+  UpdaterGetState: 'updater:get-state',
+  UpdaterCheck: 'updater:check',
+  UpdaterDownload: 'updater:download',
+  UpdaterInstall: 'updater:install',
+  UpdaterOpenRelease: 'updater:open-release',
 } as const;
 
 export type IpcChannelName = (typeof IpcChannel)[keyof typeof IpcChannel];
@@ -87,6 +92,7 @@ export const IpcEvent = {
   VisualsChanged: 'visuals:changed',
   OrchestratorTaskChanged: 'orchestrator:task-changed',
   OrchestratorConfigChanged: 'orchestrator:config-changed',
+  UpdaterChanged: 'updater:changed',
 } as const;
 
 /** Name under which the preload script exposes the API on `window`. */

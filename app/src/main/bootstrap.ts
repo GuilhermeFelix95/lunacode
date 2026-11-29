@@ -1,4 +1,5 @@
-import { app, BrowserWindow, Menu, utilityProcess } from 'electron';
+import { app, BrowserWindow, Menu, shell, utilityProcess } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createAntigravityAdapter } from '@luna/adapter-antigravity';
@@ -36,6 +37,7 @@ import pluginDocs from '../../../docs/plugins.md?raw';
 import { PluginService } from './services/plugin.service';
 import { SessionManager } from './services/session-manager.service';
 import { TerminalService } from './services/terminal.service';
+import { UpdaterService, type NativeUpdaterDriver } from './services/updater.service';
 import { hasChildProcess, shellsOnPath, spawnPty } from './services/terminal-system';
 import { WorkspaceService } from './services/workspace.service';
 import { applyCsp } from './security/csp';
@@ -217,6 +219,37 @@ export async function bootstrap(): Promise<void> {
     },
   );
   app.on('before-quit', () => pluginRuntime.stopAll());
+  let updaterDriver: NativeUpdaterDriver | undefined;
+  if (!isDev) {
+    autoUpdater.autoDownload = false;
+    autoUpdater.autoInstallOnAppQuit = true;
+    updaterDriver = {
+      onChecking: (fn) => void autoUpdater.on('checking-for-update', fn),
+      onAvailable: (fn) => void autoUpdater.on('update-available', fn),
+      onNotAvailable: (fn) => void autoUpdater.on('update-not-available', fn),
+      onProgress: (fn) => void autoUpdater.on('download-progress', (p) => fn(p.percent)),
+      onDownloaded: (fn) => void autoUpdater.on('update-downloaded', fn),
+      onError: (fn) => void autoUpdater.on('error', (err) => fn(err.message)),
+      checkForUpdates: async () => {
+        await autoUpdater.checkForUpdates();
+      },
+      downloadUpdate: async () => {
+        await autoUpdater.downloadUpdate();
+      },
+      quitAndInstall: () => autoUpdater.quitAndInstall(),
+    };
+  }
+  const updater = new UpdaterService({
+    currentVersion: app.getVersion(),
+    canAutoInstall: !isDev,
+    ...(updaterDriver && { driver: updaterDriver }),
+    openExternal: (url) => shell.openExternal(url),
+    onChange: (state) => {
+      for (const win of BrowserWindow.getAllWindows()) {
+        win.webContents.send(IpcEvent.UpdaterChanged, state);
+      }
+    },
+  });
   registerIpcHandlers(
     {
       appInfo,
@@ -238,6 +271,7 @@ export async function bootstrap(): Promise<void> {
       registry,
       sessions,
       terminal,
+      updater,
       workspace: new WorkspaceService(app.getPath('documents')),
     },
     trustedOrigins,

@@ -582,5 +582,19 @@
     "copy": "Copiar HTML",
     "copied": "Copiado",
     "remove": "Excluir"
+  },
+  "updater": {
+    "badge": "Atualização disponível",
+    "check": "Verificar atualizações",
+    "checking": "Verificando…",
+    "available": "Nova versão v{{version}} disponível.",
+    "downloading": "Baixando atualização… {{percent}}%",
+    "downloaded": "Versão v{{version}} pronta para instalar.",
+    "upToDate": "Você já está na versão mais recente.",
+    "error": "Não foi possível verificar atualizações: {{message}}",
+    "download": "Baixar atualização",
+    "install": "Reiniciar e instalar",
+    "openRelease": "Abrir release",
+    "notes": "Notas da versão"
   }
 }

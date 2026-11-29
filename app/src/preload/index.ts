@@ -192,6 +192,21 @@ const api: LunaApi = {
   preview: {
     url: (root, path) => ipcRenderer.invoke(IpcChannel.PreviewUrl, { root, path }),
   },
+  updater: {
+    getState: () => ipcRenderer.invoke(IpcChannel.UpdaterGetState),
+    check: () => ipcRenderer.invoke(IpcChannel.UpdaterCheck),
+    download: () => ipcRenderer.invoke(IpcChannel.UpdaterDownload),
+    install: () => ipcRenderer.invoke(IpcChannel.UpdaterInstall),
+    openRelease: () => ipcRenderer.invoke(IpcChannel.UpdaterOpenRelease),
+    onChanged: (listener) => {
+      const wrapped = (_event: unknown, state: Parameters<typeof listener>[0]): void =>
+        listener(state);
+      ipcRenderer.on(IpcEvent.UpdaterChanged, wrapped);
+      return () => {
+        ipcRenderer.removeListener(IpcEvent.UpdaterChanged, wrapped);
+      };
+    },
+  },
 };
 
 contextBridge.exposeInMainWorld(LUNA_API_KEY, api);
