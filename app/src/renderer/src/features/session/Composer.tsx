@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Square, X } from 'lucide-react';
+import { ArrowUp, Globe, LayoutTemplate, MousePointer2, Slash, Square, X } from 'lucide-react';
 import type { CommandInfo } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
@@ -17,6 +17,14 @@ import { useSessionStore, type SessionEntry } from './session.store';
 import { filterCommands, slashQuery } from './slash-menu';
 import { useSessionModels } from './use-session-models';
 import styles from './Composer.module.css';
+
+function ChipIcon({ name }: { name: string }) {
+  const props = { size: 13, strokeWidth: 1.75, 'aria-hidden': true } as const;
+  if (name === COMPUTER_COMMAND.name) return <MousePointer2 {...props} />;
+  if (name === BROWSER_COMMAND_NAME) return <Globe {...props} />;
+  if (name === VISUALS_COMMAND.name) return <LayoutTemplate {...props} />;
+  return <Slash {...props} />;
+}
 
 function ModeSelect({ session }: { session: SessionEntry }) {
   const { data } = useClis();
@@ -159,7 +167,24 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     deliver();
   };
 
+  // A picked command shows as a chip; the draft keeps it as the leading `/name `.
+  const known = [...(listed.data ?? []), ...lunaCommands];
+  const lead = /^[/$]([^\s/$]+) /.exec(text);
+  const chip = lead ? known.find((c) => c.name === lead[1]) : undefined;
+  const prefix = chip && lead ? lead[0] : '';
+  const rest = text.slice(prefix.length);
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if (
+      chip &&
+      e.key === 'Backspace' &&
+      e.currentTarget.selectionStart === 0 &&
+      e.currentTarget.selectionEnd === 0
+    ) {
+      e.preventDefault();
+      setDraftText(session.localId, rest);
+      return;
+    }
     if (menuOpen) {
       const at = Math.min(index, matches.length - 1);
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -221,20 +246,37 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
             ))}
           </ul>
         )}
-        <textarea
-          className={styles.input}
-          disabled={session.restoring || Boolean(session.restoreError)}
-          rows={1}
-          value={text}
-          onChange={(e) => {
-            setDraftText(session.localId, e.target.value);
-            setIndex(0);
-            setDismissed(false);
-          }}
-          onKeyDown={onKeyDown}
-          placeholder={t('session.placeholder', { cli: cliName })}
-          aria-label={t('session.placeholder', { cli: cliName })}
-        />
+        <div className={styles.field}>
+          {chip && (
+            <span className={styles.chip} data-luna={chip.origin === 'luna' || undefined}>
+              <ChipIcon name={chip.name} />
+              <span className={styles.chipName}>{chip.name}</span>
+              <button
+                type="button"
+                className={styles.chipRemove}
+                aria-label={t('session.removeCommand')}
+                title={t('session.removeCommand')}
+                onClick={() => setDraftText(session.localId, rest)}
+              >
+                <X size={12} strokeWidth={2} aria-hidden="true" />
+              </button>
+            </span>
+          )}
+          <textarea
+            className={styles.input}
+            disabled={session.restoring || Boolean(session.restoreError)}
+            rows={1}
+            value={rest}
+            onChange={(e) => {
+              setDraftText(session.localId, prefix + e.target.value);
+              setIndex(0);
+              setDismissed(false);
+            }}
+            onKeyDown={onKeyDown}
+            placeholder={chip ? '' : t('session.placeholder', { cli: cliName })}
+            aria-label={t('session.placeholder', { cli: cliName })}
+          />
+        </div>
         <div className={styles.bar}>
           <ModeSelect session={session} />
           <ModelPicker session={session} />

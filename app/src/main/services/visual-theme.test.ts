@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { applyVisualTheme } from './visual-theme';
+import { applyVisualMobile, applyVisualTheme } from './visual-theme';
+
+describe('applyVisualMobile', () => {
+  it('adds a device-width viewport and flips the touch media queries', () => {
+    const out = applyVisualMobile(
+      '@media (hover: hover){a{x:1}}@media (pointer:coarse){a{x:2}}@media (hover:none){a{x:3}}',
+    );
+    expect(out).toContain('width=device-width');
+    expect(out).toContain('@media (max-width: 0px){a{x:1}}');
+    expect(out).toContain('@media (min-width: 0px){a{x:2}}');
+    expect(out).toContain('@media (min-width: 0px){a{x:3}}');
+  });
+});
 
 describe('applyVisualTheme', () => {
   const html =
