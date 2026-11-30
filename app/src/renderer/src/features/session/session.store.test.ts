@@ -8,6 +8,7 @@ const { luna, forget } = vi.hoisted(() => ({
       send: vi.fn(),
       close: vi.fn(),
       setEffort: vi.fn(),
+      setModel: vi.fn(),
       interrupt: vi.fn(),
     },
   },
@@ -408,5 +409,20 @@ describe('session store', () => {
     expect(useSessionStore.getState().sessions[localId].queue.map((q) => q.text)).toEqual([
       'first',
     ]);
+  });
+
+  it('still sends the prompt if setEffort or setModel fails on start', async () => {
+    await useSessionStore.getState().initialize();
+    await useSessionStore.getState().start('codex', 'C:/work/resilient');
+    const localId = useSessionStore.getState().activeId!;
+    await useSessionStore.getState().setEffort(localId, 'high');
+    await useSessionStore.getState().setModel(localId, 'gpt-5');
+    luna.session.setEffort.mockRejectedValueOnce(new Error('unsupported effort'));
+    luna.session.setModel.mockRejectedValueOnce(new Error('unsupported model'));
+
+    await useSessionStore.getState().send(localId, 'run anyway');
+
+    expect(luna.session.send).toHaveBeenCalledWith(localId, 'run anyway');
+    expect(useSessionStore.getState().sessions[localId].restoreError).toBeUndefined();
   });
 });

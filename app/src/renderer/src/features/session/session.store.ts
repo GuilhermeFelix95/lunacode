@@ -315,11 +315,13 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
       if (!session || session.restoring || session.restoreError) return;
       update(localId, (s) => ({ ...s, ...addUserMessage(s, text, images) }));
       try {
-        if (session.draft) {
+        if (session.draft || !session.connected) {
           await luna.session.start({
             cliId: session.cliId,
             cwd: session.cwd,
             localId,
+            ...(!session.draft &&
+              session.nativeSessionId && { resumeSessionId: session.nativeSessionId }),
             ...(session.permissionMode && { permissionMode: session.permissionMode }),
           });
           if (!get().sessions[localId]) {
@@ -328,8 +330,8 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
           }
           if (get().sessions[localId]?.restoreError) return;
           update(localId, (s) => ({ ...s, draft: false, connected: true, interrupted: true }));
-          if (session.effort) await luna.session.setEffort(localId, session.effort);
-          if (session.model) await luna.session.setModel(localId, session.model);
+          if (session.effort) await luna.session.setEffort(localId, session.effort).catch(() => {});
+          if (session.model) await luna.session.setModel(localId, session.model).catch(() => {});
         }
         update(localId, (s) => ({ ...s, interrupted: true }));
         const finalText = useOrchestratorStore
