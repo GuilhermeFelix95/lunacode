@@ -1,8 +1,9 @@
-import type { ImageAttachment, PermissionRequest, SessionEvent } from '@luna/shared';
+import type { AsyncQuestion, ImageAttachment, PermissionRequest, SessionEvent } from '@luna/shared';
 
 export type ChatItem =
   | { kind: 'user'; id: string; text: string; images?: ImageAttachment[] }
   | { kind: 'assistant'; id: string; text: string }
+  | { kind: 'async-question'; id: string; text: string; questions: AsyncQuestion[] }
   | {
       kind: 'tool';
       id: string;
@@ -59,7 +60,7 @@ export function addUserMessage(
     ...state,
     busy: true,
     items: [
-      ...state.items,
+      ...state.items.filter((item) => item.kind !== 'async-question'),
       { kind: 'user', id: nextId(), text, ...(images?.length && { images }) },
     ],
   };
@@ -70,24 +71,40 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
     case 'history':
       return {
         ...state,
-        items: event.messages.map((message) =>
-          message.role === 'tool'
-            ? {
-                kind: 'tool',
-                id: message.id,
-                name: message.name,
-                input: message.input,
-                ...(message.output !== undefined && { output: message.output }),
-                ...(message.isError !== undefined && { isError: message.isError }),
-              }
-            : {
-                kind: message.role,
-                id: message.id,
-                text: message.text,
-                ...(message.role === 'user' &&
-                  message.images?.length && { images: message.images }),
-              },
-        ),
+        items: event.messages
+          .filter(
+            (message, index) =>
+              !(
+                message.role === 'assistant' &&
+                message.questions?.length &&
+                event.messages.slice(index + 1).some((later) => later.role === 'user')
+              ),
+          )
+          .map((message) =>
+            message.role === 'tool'
+              ? {
+                  kind: 'tool',
+                  id: message.id,
+                  name: message.name,
+                  input: message.input,
+                  ...(message.output !== undefined && { output: message.output }),
+                  ...(message.isError !== undefined && { isError: message.isError }),
+                }
+              : message.role === 'assistant' && message.questions?.length
+                ? {
+                    kind: 'async-question',
+                    id: message.id,
+                    text: message.text,
+                    questions: message.questions,
+                  }
+                : {
+                    kind: message.role,
+                    id: message.id,
+                    text: message.text,
+                    ...(message.role === 'user' &&
+                      message.images?.length && { images: message.images }),
+                  },
+          ),
       };
     case 'session_started':
       return { ...state, permissionMode: event.permissionMode };
@@ -96,8 +113,13 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
     case 'message':
       return {
         ...state,
-        streaming: '',
-        items: [...state.items, { kind: 'assistant', id: event.id, text: event.text }],
+        streaming: event.questions?.length ? state.streaming : '',
+        items: [
+          ...state.items,
+          event.questions?.length
+            ? { kind: 'async-question', id: event.id, text: event.text, questions: event.questions }
+            : { kind: 'assistant', id: event.id, text: event.text },
+        ],
       };
     case 'tool_call':
       return {

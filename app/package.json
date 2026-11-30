@@ -50,6 +50,7 @@
       }
     ],
     "win": {
+      "appId": "dev.lunacode.desktop",
       "target": [
         {
           "target": "nsis",
@@ -61,6 +62,7 @@
       "icon": "resources/icon.ico"
     },
     "nsis": {
+      "guid": "a0c4ee4e-332a-5833-a11f-a886cb03992b",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,

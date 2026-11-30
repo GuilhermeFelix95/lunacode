@@ -1,9 +1,17 @@
 import type { CommandInfo } from '@luna/shared';
 
-/** The text after the leading `/` (or `$`) while the whole draft is still that one token; otherwise null. */
-export function slashQuery(text: string): string | null {
-  const match = /^[/$]([^\s/$]*)$/.exec(text);
+/** The leading command token up to the cursor, optionally preceded by whitespace. */
+export function slashQuery(text: string, caret = text.length): string | null {
+  const match = /^\s*[/$]([^\s/$]*)$/.exec(text.slice(0, caret));
   return match ? (match[1] ?? '') : null;
+}
+
+/** Replace only the leading command token and retain any remaining draft text. */
+export function insertSlashCommand(text: string, caret: number, insert: string): string {
+  if (slashQuery(text, caret) === null) return text;
+  const prefix = /^\s*/.exec(text)?.[0] ?? '';
+  const suffix = text.slice(caret).trimStart();
+  return prefix + insert + suffix;
 }
 
 /** Luna's own commands first, then commands whose name starts with the query, then those that merely contain it. */

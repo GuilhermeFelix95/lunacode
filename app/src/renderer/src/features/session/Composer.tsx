@@ -14,7 +14,7 @@ import { BROWSER_COMMAND_NAME, browserPrompt, isBrowserCommand } from './browser
 import { COMPUTER_COMMAND, VISUALS_COMMAND, isToolCommand, toolPrompt } from './tool-commands';
 import { isPluginCommand, pluginPrompt } from './plugin-command';
 import { useSessionStore, type SessionEntry } from './session.store';
-import { filterCommands, slashQuery } from './slash-menu';
+import { filterCommands, insertSlashCommand, slashQuery } from './slash-menu';
 import { useSessionModels } from './use-session-models';
 import styles from './Composer.module.css';
 
@@ -122,7 +122,8 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   };
   const [index, setIndex] = useState(0);
   const [dismissed, setDismissed] = useState(false);
-  const query = slashQuery(text);
+  const [caret, setCaret] = useState(text.length);
+  const query = slashQuery(text, caret);
   const listed = useQuery({
     queryKey: session.draft
       ? ['cli', session.cliId, session.cwd, 'commands']
@@ -167,8 +168,9 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     query === null ? [] : filterCommands([...(listed.data ?? []), ...lunaCommands], query);
   const menuOpen = matches.length > 0 && !dismissed;
   const pick = (insert: string): void => {
-    setDraftText(session.localId, insert);
+    setDraftText(session.localId, insertSlashCommand(text, caret, insert));
     setIndex(0);
+    setDismissed(true);
   };
   const canSend =
     (text.trim().length > 0 || images.length > 0) && !session.restoring && !session.restoreError;
@@ -204,7 +206,7 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
 
   // A picked command shows as a chip; the draft keeps it as the leading `/name `.
   const known = [...(listed.data ?? []), ...lunaCommands];
-  const lead = /^[/$]([^\s/$]+) /.exec(text);
+  const lead = /^\s*[/$]([^\s/$]+) /.exec(text);
   const chip = lead ? known.find((c) => c.name === lead[1]) : undefined;
   const prefix = chip && lead ? lead[0] : '';
   const rest = text.slice(prefix.length);
@@ -330,10 +332,12 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
             value={rest}
             onChange={(e) => {
               setDraftText(session.localId, prefix + e.target.value);
+              setCaret(prefix.length + e.currentTarget.selectionStart);
               setIndex(0);
               setDismissed(false);
             }}
             onKeyDown={onKeyDown}
+            onSelect={(e) => setCaret(prefix.length + e.currentTarget.selectionStart)}
             onPaste={(e) => {
               const files = Array.from(e.clipboardData.files);
               if (files.length) {
