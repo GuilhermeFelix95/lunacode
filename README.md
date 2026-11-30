@@ -1,5 +1,7 @@
 # Luna
 
+[Leia em português](README.pt-BR.md)
+
 **Open-source Agentic Development Environment (ADE)** that runs the coding CLIs already installed on your machine.
 
 Luna is a native desktop GUI orchestrator — **not** a CLI replacement and **not** an AI provider. It detects the coding agents on your `PATH`, reuses their native logins and session history, and gives you a unified workspace with parallel sessions, multi-agent orchestration, diffs, file explorer, Monaco editor, Git, and an integrated terminal.
