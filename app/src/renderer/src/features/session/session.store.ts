@@ -352,26 +352,45 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
     interrupt: (localId) => luna.session.interrupt(localId),
 
     async setPermissionMode(localId, modeId) {
-      if (!get().sessions[localId]?.draft) await luna.session.setPermissionMode(localId, modeId);
+      const session = get().sessions[localId];
+      if (!session) return;
+      const prev = session.permissionMode;
+      if (prev === modeId) return;
       update(localId, (s) => ({ ...s, permissionMode: modeId }));
+      if (session.draft || !session.connected) return;
+      try {
+        await luna.session.setPermissionMode(localId, modeId);
+      } catch {
+        update(localId, (s) => (s.permissionMode === modeId ? { ...s, permissionMode: prev } : s));
+      }
     },
 
     async setModel(localId, modelId) {
       const session = get().sessions[localId];
       if (!session) return;
-      if (!session.draft && session.connected) {
-        await luna.session.setModel(localId, modelId).catch(() => undefined);
-      }
+      const prev = session.model;
+      if (prev === modelId) return;
       update(localId, (s) => ({ ...s, model: modelId }));
+      if (session.draft || !session.connected) return;
+      try {
+        await luna.session.setModel(localId, modelId);
+      } catch {
+        update(localId, (s) => (s.model === modelId ? { ...s, model: prev } : s));
+      }
     },
 
     async setEffort(localId, effortId) {
       const session = get().sessions[localId];
       if (!session) return;
-      if (!session.draft && session.connected) {
-        await luna.session.setEffort(localId, effortId).catch(() => undefined);
-      }
+      const prev = session.effort;
+      if (prev === effortId) return;
       update(localId, (s) => ({ ...s, effort: effortId }));
+      if (session.draft || !session.connected) return;
+      try {
+        await luna.session.setEffort(localId, effortId);
+      } catch {
+        update(localId, (s) => (s.effort === effortId ? { ...s, effort: prev } : s));
+      }
     },
 
     async close(localId) {

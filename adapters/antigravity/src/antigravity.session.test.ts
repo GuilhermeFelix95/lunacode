@@ -338,9 +338,59 @@ describe('AntigravitySession', () => {
     update({ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'old' } });
     emit({ id: 4, result: {} });
     await change;
-    void session.setPermissionMode('plan');
+    const second = session.setPermissionMode('plan');
     await tick();
     expect(spawn).toHaveBeenLastCalledWith('agy', ['acp'], expect.anything());
+    emit({ id: 5, result: {} });
+    await tick();
+    emit({ id: 6, result: {} });
+    await tick();
+    emit({ id: 7, result: {} });
+    await second;
+  });
+
+  it('preserves mcpServers, model and effort across bypass restart', async () => {
+    const { session, events } = await start({
+      mcpServers: [{ name: 'visuals', transport: 'http', url: 'http://127.0.0.1:4000/mcp' }],
+    });
+    emit({ id: 2, result: NEW });
+    await events.next();
+    const m = session.setModel('gemini-4-neon');
+    await tick();
+    emit({ id: 3, result: {} });
+    await m;
+    const e = session.setEffort('high');
+    await tick();
+    emit({ id: 4, result: {} });
+    await e;
+
+    const change = session.setPermissionMode('bypass');
+    await tick();
+    emit({ id: 5, result: {} }); // initialize
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'session/load',
+      params: {
+        sessionId: 's1',
+        mcpServers: [
+          { name: 'visuals', type: 'http', url: 'http://127.0.0.1:4000/mcp', headers: [] },
+        ],
+      },
+    });
+    emit({ id: 6, result: {} }); // session/load
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'session/set_config_option',
+      params: { configId: 'model', value: 'gemini-4-neon' },
+    });
+    emit({ id: 7, result: {} });
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'session/set_config_option',
+      params: { configId: 'thought_level', value: 'high' },
+    });
+    emit({ id: 8, result: {} });
+    await change;
   });
 
   it('cancels the turn and kills the process on close', async () => {
