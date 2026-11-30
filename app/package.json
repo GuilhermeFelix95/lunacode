@@ -1,6 +1,6 @@
 {
   "name": "@luna/app",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Luna — Agentic Development Environment for orchestrating coding CLIs",
   "author": "Guilherme Felix <guilhermefelix@users.noreply.github.com>",
@@ -27,6 +27,16 @@
     "files": [
       "out/**/*",
       "resources/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      }
     ],
     "asarUnpack": [
       "**/node_modules/node-pty/**"

@@ -16,7 +16,10 @@ export interface MainWindowOptions {
 function resolveWindowIcon(isDev: boolean): Electron.NativeImage | undefined {
   const ext = process.platform === 'win32' ? 'ico' : 'png';
   const file = isDev ? `icon-dev.${ext}` : `icon.${ext}`;
-  const icon = nativeImage.createFromPath(join(__dirname, '../../resources', file));
+  const iconPath = isDev
+    ? join(__dirname, '../../resources', file)
+    : join(process.resourcesPath, file);
+  const icon = nativeImage.createFromPath(iconPath);
   return icon.isEmpty() ? undefined : icon;
 }
 
@@ -35,6 +38,10 @@ export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): 
     titleBarOverlay: { color: '#00000000', symbolColor: '#808080', height: TITLE_BAR_HEIGHT },
     webPreferences: secureWebPreferences(join(__dirname, '../preload/index.js')),
   });
+
+  if (icon && process.platform === 'win32') {
+    win.setIcon(icon);
+  }
 
   applyNavigationGuards(win.webContents, trustedOrigins);
   win.once('ready-to-show', () => win.show());
