@@ -5,7 +5,6 @@ import { Button } from '../../components/Button/Button';
 import { useOverlay } from '../../components/overlay/overlay';
 import { PluginsSection } from '../plugins/PluginsSection';
 import { AppearanceSection } from '../theme/AppearanceSection';
-import { ThemeToggle } from '../theme/ThemeToggle';
 import { AgentsSection } from './AgentsSection';
 import { GeneralSection } from './GeneralSection';
 import { useSettingsStore, type SettingsSection } from './settings.store';
@@ -67,18 +66,7 @@ export function SettingsModal() {
           </header>
           <div className={styles.body} role="tabpanel">
             {section === 'general' && <GeneralSection />}
-            {section === 'appearance' && (
-              <>
-                <div className={styles.row}>
-                  <div>
-                    <b>{t('theme.label')}</b>
-                    <span className={styles.hint}>{t('settings.modeHint')}</span>
-                  </div>
-                  <ThemeToggle placement="down" />
-                </div>
-                <AppearanceSection />
-              </>
-            )}
+            {section === 'appearance' && <AppearanceSection />}
             {section === 'agents' && <AgentsSection />}
             {section === 'plugins' && <PluginsSection />}
           </div>

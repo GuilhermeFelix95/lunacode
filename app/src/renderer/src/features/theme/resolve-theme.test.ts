@@ -10,10 +10,12 @@ describe('resolveTheme', () => {
   it('ignores the system setting in explicit modes', () => {
     expect(resolveTheme('light', true)).toBe('light');
     expect(resolveTheme('dark', false)).toBe('dark');
-    expect(resolveTheme('gta-vi-light', false)).toBe('gta-vi-light');
-    expect(resolveTheme('gta-vi-light', true)).toBe('gta-vi-light');
-    expect(resolveTheme('gta-vi-dark', false)).toBe('gta-vi-dark');
-    expect(resolveTheme('gta-vi-dark', true)).toBe('gta-vi-dark');
-    expect(resolveTheme('gta-vi', false)).toBe('gta-vi-dark');
+  });
+
+  it('adapts the GTA VI preset to light, dark, and system modes', () => {
+    expect(resolveTheme('light', true, 'gta-vi')).toBe('gta-vi-light');
+    expect(resolveTheme('dark', false, 'gta-vi')).toBe('gta-vi-dark');
+    expect(resolveTheme('system', false, 'gta-vi')).toBe('gta-vi-light');
+    expect(resolveTheme('system', true, 'gta-vi')).toBe('gta-vi-dark');
   });
 });

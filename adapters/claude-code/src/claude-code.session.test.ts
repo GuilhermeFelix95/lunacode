@@ -75,6 +75,22 @@ function adapterWith(script: (options: Options) => AsyncGenerator<SDKMessage>) {
 }
 
 describe('ClaudeCodeSession', () => {
+  it('sends image attachments in the SDK user message', async () => {
+    const { adapter, capture } = adapterWith(async function* () {});
+    const session = await adapter.startSession({ cwd: '.' });
+    const prompt = capture.queryCalls[0]?.prompt;
+    if (!prompt || typeof prompt === 'string') throw new Error('Expected streaming input');
+    session.send('Look', [{ mimeType: 'image/png', data: 'YWJj' }]);
+    expect((await prompt[Symbol.asyncIterator]().next()).value).toMatchObject({
+      message: {
+        content: [
+          { type: 'text', text: 'Look' },
+          { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'YWJj' } },
+        ],
+      },
+    });
+    session.close();
+  });
   it('passes the PATH executable, mode and resume id to the SDK', async () => {
     const { adapter, capture } = adapterWith(async function* () {});
     const session = await adapter.startSession({
@@ -99,7 +115,12 @@ describe('ClaudeCodeSession', () => {
         type: 'user',
         uuid: 'user-1',
         session_id: 'abc',
-        message: { content: [{ type: 'text', text: 'Question' }] },
+        message: {
+          content: [
+            { type: 'text', text: 'Question' },
+            { type: 'image', source: { type: 'base64', media_type: 'image/png', data: 'YWJj' } },
+          ],
+        },
         parent_tool_use_id: null,
         parent_agent_id: null,
       },
@@ -161,7 +182,12 @@ describe('ClaudeCodeSession', () => {
       {
         type: 'history',
         messages: [
-          { id: 'user-1', role: 'user', text: 'Question' },
+          {
+            id: 'user-1',
+            role: 'user',
+            text: 'Question',
+            images: [{ mimeType: 'image/png', data: 'YWJj' }],
+          },
           { id: 'assistant-1', role: 'assistant', text: "I'll check" },
           {
             id: 'tool-1',

@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
 import type {
   CliSession,
+  ImageAttachment,
   CommandInfo,
   ModelInfo,
   PermissionDecision,
@@ -32,7 +33,10 @@ export class CodexSession implements CliSession {
     number,
     { resolve(value: JsonObject): void; reject(error: Error): void }
   >();
-  private readonly approvals = new Map<string, { id: string | number; mcp: boolean }>();
+  private readonly approvals = new Map<
+    string,
+    { id: string | number; mcp: boolean; questions?: Array<{ id: string; question: string }> }
+  >();
   private nextId = 0;
   private threadId = '';
   private turnId = '';
@@ -78,14 +82,20 @@ export class CodexSession implements CliSession {
     return this.out;
   }
 
-  send(text: string): void {
+  send(text: string, images: ImageAttachment[] = []): void {
     const sandboxPolicy =
       this.permissionMode === 'never' ? { type: 'dangerFullAccess' } : undefined;
     void this.ready
       .then(() =>
         this.request('turn/start', {
           threadId: this.threadId,
-          input: [{ type: 'text', text, text_elements: [] }],
+          input: [
+            { type: 'text', text, text_elements: [] },
+            ...images.map((image) => ({
+              type: 'image',
+              url: `data:${image.mimeType};base64,${image.data}`,
+            })),
+          ],
           ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
           ...(sandboxPolicy && { sandboxPolicy }),
           ...(this.effort && { effort: this.effort }),
@@ -102,6 +112,16 @@ export class CodexSession implements CliSession {
     const pending = this.approvals.get(requestId);
     if (!pending) return;
     this.approvals.delete(requestId);
+    if (pending.questions) {
+      const answers = Object.fromEntries(
+        pending.questions.flatMap(({ id, question }) => {
+          const answer = decision.behavior === 'allow' ? decision.answers?.[question] : undefined;
+          return answer ? [[id, { answers: [answer] }]] : [];
+        }),
+      );
+      this.write({ id: pending.id, result: { answers } });
+      return;
+    }
     const answer = decision.behavior === 'allow' ? 'accept' : 'decline';
     this.write({
       id: pending.id,
@@ -275,7 +295,18 @@ export class CodexSession implements CliSession {
               .filter((content) => content.type === 'text' && typeof content.text === 'string')
               .map((content) => content.text as string)
               .join('');
-            if (text) messages.push({ id: item.id, role: 'user', text });
+            const images = item.content.flatMap((rawContent): ImageAttachment[] => {
+              const content = object(rawContent);
+              const match =
+                typeof content.url === 'string'
+                  ? /^data:(image\/(?:png|jpeg|gif|webp));base64,(.+)$/.exec(content.url)
+                  : null;
+              return match
+                ? [{ mimeType: match[1] as ImageAttachment['mimeType'], data: match[2] as string }]
+                : [];
+            });
+            if (text || images.length)
+              messages.push({ id: item.id, role: 'user', text, ...(images.length && { images }) });
           } else if (item.type === 'commandExecution' || item.type === 'fileChange') {
             messages.push({
               id: item.id,
@@ -337,21 +368,44 @@ export class CodexSession implements CliSession {
       if (
         msg.method === 'item/commandExecution/requestApproval' ||
         msg.method === 'item/fileChange/requestApproval' ||
+        msg.method === 'item/tool/requestUserInput' ||
         msg.method === 'mcpServer/elicitation/request'
       ) {
         const requestId = `codex-${String(msg.id)}`;
         const mcp = msg.method === 'mcpServer/elicitation/request';
-        this.approvals.set(requestId, { id: msg.id, mcp });
+        const isQuestion = msg.method === 'item/tool/requestUserInput';
+        const questions =
+          isQuestion && Array.isArray(params.questions)
+            ? params.questions
+                .map(object)
+                .filter((q) => typeof q.id === 'string' && typeof q.question === 'string')
+            : [];
+        this.approvals.set(requestId, {
+          id: msg.id,
+          mcp,
+          ...(isQuestion && {
+            questions: questions.map((q) => ({ id: String(q.id), question: String(q.question) })),
+          }),
+        });
         this.out.push({
           type: 'permission_request',
           request: {
             id: requestId,
-            toolName: mcp
-              ? `mcp:${String(params.serverName ?? '')}`
-              : msg.method.includes('commandExecution')
-                ? 'commandExecution'
-                : 'fileChange',
-            input: params,
+            toolName: isQuestion
+              ? 'AskUserQuestion'
+              : mcp
+                ? `mcp:${String(params.serverName ?? '')}`
+                : msg.method.includes('commandExecution')
+                  ? 'commandExecution'
+                  : 'fileChange',
+            input: isQuestion
+              ? {
+                  questions: questions.map((q) => ({
+                    ...q,
+                    options: Array.isArray(q.options) ? q.options : [],
+                  })),
+                }
+              : params,
             ...(typeof params.itemId === 'string' && { toolCallId: params.itemId }),
             canAlwaysAllow: false,
           },

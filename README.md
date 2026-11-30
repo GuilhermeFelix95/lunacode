@@ -1,101 +1,87 @@
 # Luna
 
-[![CI](https://github.com/GuilhermeFelix95/lunacode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/GuilhermeFelix95/lunacode/actions/workflows/ci.yml)
-[![Licença Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-Apache--2.0-blue.svg)](LICENSE)
+[Leia em português](README.pt-BR.md)
 
-**Luna é um ambiente de desenvolvimento agentivo (ADE) para usar, em uma interface gráfica, as CLIs de programação que você já tem instaladas.** Você conversa com Claude Code, Codex, OpenCode ou Antigravity lado a lado, acompanha alterações e aprovações, e continua usando as sessões e os logins nativos de cada ferramenta.
+**Open-source Agentic Development Environment (ADE)** that runs the coding CLIs already installed on your machine.
 
-Luna é um orquestrador de CLIs, não substitui essas ferramentas e não é um provedor de modelos de IA.
+Luna is a native desktop GUI orchestrator — **not** a CLI replacement and **not** an AI provider. It detects the coding agents on your `PATH`, reuses their native logins and session history, and gives you a unified workspace with parallel sessions, multi-agent orchestration, diffs, file explorer, Monaco editor, Git, and an integrated terminal.
 
-> **Estado do projeto:** o código do aplicativo declara a versão `1.0.0`, mas ainda não há uma release nem instaladores publicados. Consulte [Releases](https://github.com/GuilhermeFelix95/lunacode/releases) para verificar a disponibilidade atual. Os pacotes de macOS e Linux serão experimentais.
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Releases](https://img.shields.io/github/v/release/GuilhermeFelix95/lunacode)](https://github.com/GuilhermeFelix95/lunacode/releases)
 
-## O que você pode fazer
+---
 
-- Abrir sessões paralelas com as CLIs compatíveis e continuar o histórico nativo de cada uma.
-- Acompanhar pedidos de permissão, revisar diffs e usar o explorador de arquivos, editor e ferramentas Git.
-- Delegar tarefas entre agentes com o Orquestrador e visualizar páginas HTML produzidas por agentes no painel Luna Visuals.
-- Usar os painéis Browser e Computer Use para tarefas assistidas. Computer Use é um recurso do Luna para Windows, com indicador visível, botão **Stop** e atalho `Ctrl+Alt+Esc`.
-- Criar plugins para temas, comandos, itens de status e painéis próprios.
-- Verificar atualizações manualmente em **Configurações → Geral**. Essa ação consulta as GitHub Releases; o Luna não procura atualizações automaticamente ao iniciar.
+![Luna Workspace and Orchestrator](docs/screenshots/workspace.png)
 
-## CLIs compatíveis
+## Features
 
-| CLI         | Executável detectado | Como o Luna encontra |
-| ----------- | -------------------- | -------------------- |
-| Claude Code | `claude`             | No `PATH` do usuário |
-| Codex       | `codex`              | No `PATH` do usuário |
-| OpenCode    | `opencode`           | No `PATH` do usuário |
-| Antigravity | `agy`                | No `PATH` do usuário |
+- **Multi-CLI Parallel Sessions** — Run Claude Code, Codex, Antigravity, and OpenCode side-by-side in tabs across multiple workspaces.
+- **Multi-Agent Orchestrator** — Delegate specialized roles across different CLIs and watch live handoffs in the Orchestrator panel.
+- **Native Permission & Diff Control** — Mirrors each CLI's exact permission/approval modes (never invents or silently enables modes) with inline diffs.
+- **Built-in Workspace Tools** — File explorer, Monaco code editor, Git changes/branches/worktrees, embedded terminal (`node-pty` + `xterm.js`), built-in browser panel, and inline visuals.
+- **Themes & Plugins** — System / Light / Dark modes, built-in **GTA VI** theme preset, and an extensible plugin system.
+- **Zero Telemetry & Zero Credential Storage** — Luna never reads, stores, copies, or forwards your API keys or tokens. Authentication stays inside each CLI.
 
-Instale, autentique e atualize cada CLI conforme as instruções do seu fornecedor. O Luna só detecta executáveis no `PATH`; ele não instala CLIs nem configura seus logins. Os modos de permissão oferecidos no Luna refletem o que cada CLI suporta.
+## Supported CLIs
 
-## Baixar e instalar
+Luna automatically detects installed agents from your `PATH`:
 
-Quando uma versão for publicada, os instaladores estarão na página de [Releases](https://github.com/GuilhermeFelix95/lunacode/releases). O workflow de release cria estes pacotes ao publicar uma tag `v*`:
+| CLI             | Integration               | Credentials & History           |
+| --------------- | ------------------------- | ------------------------------- |
+| **Claude Code** | Structured stream adapter | Managed natively by Claude Code |
+| **Codex**       | Structured adapter        | Managed natively by Codex       |
+| **Antigravity** | Structured adapter        | Managed natively by Antigravity |
+| **OpenCode**    | Structured adapter        | Managed natively by OpenCode    |
 
-| Plataforma        | Pacotes       | Estado                                            |
-| ----------------- | ------------- | ------------------------------------------------- |
-| Windows x64       | NSIS          | Plataforma principal                              |
-| Linux x64         | AppImage, deb | Experimental                                      |
-| macOS arm64 e x64 | dmg, zip      | Experimental; sem assinatura ou notarização Apple |
+![Detected Agents](docs/screenshots/agents.png)
 
-Ainda não há release publicada para baixar. Builds de macOS sem assinatura Apple podem exibir avisos de segurança do sistema. O recurso Computer Use está disponível somente no Windows. Para executar a versão de desenvolvimento, siga [Executar a partir do código-fonte](#executar-a-partir-do-código-fonte).
+## Themes & Appearance
 
-## Executar a partir do código-fonte
+Switch between **System**, **Light**, and **Dark** modes at any time — both the default **Luna** theme and the built-in **GTA VI** preset adapt automatically.
 
-O desenvolvimento e a plataforma principal são Windows. Os pacotes de macOS e Linux são experimentais e não indicam suporte completo a esses sistemas. Você precisa de:
+![Appearance Settings](docs/screenshots/appearance.png)
 
-- Windows;
-- [Node.js 20 ou posterior](https://nodejs.org/);
-- [pnpm 12.15.0](https://pnpm.io/installation) (versão definida no projeto);
-- Git para clonar o repositório;
-- pelo menos uma CLI compatível instalada e autenticada para iniciar uma sessão de agente.
+## Downloads
 
-```powershell
-git clone https://github.com/GuilhermeFelix95/lunacode.git
-cd lunacode
+Prebuilt installers are published on [GitHub Releases](https://github.com/GuilhermeFelix95/lunacode/releases):
+
+- **Windows:** `.exe` (NSIS installer with automatic updates)
+- **macOS:** `.dmg` / `.zip`
+- **Linux:** `.AppImage` / `.deb`
+
+## Architecture
+
+Luna is an Electron + TypeScript `pnpm` monorepo:
+
+- `app/` — Electron main process (`services/`, `ipc/handlers/`, `security/`, `window/`), preload bridge, and React + Vite renderer (`features/`, `components/`).
+- `adapters/<cli>/` — Isolated adapter packages implementing a shared interface (adding a CLI requires only an adapter, with no CLI special-casing in `app`).
+- `shared/` — Shared TypeScript types and typed IPC channel contracts.
+
+### Security Model
+
+- Renderer runs with `contextIsolation: true`, `sandbox: true`, and `nodeIntegration: false`.
+- All filesystem, Git, terminal, and process access flows through typed IPC handlers in the main process.
+- Telemetry is off; Luna makes no network calls of its own (other than explicit user-triggered update checks against GitHub Releases).
+
+## Development
+
+Requirements: **Node.js >= 20** and **pnpm**.
+
+```bash
 pnpm install
 pnpm --filter @luna/app dev
 ```
 
-Para gerar um instalador Windows local:
+### Verification
 
-```powershell
-pnpm --filter @luna/app dist:win
+```bash
+pnpm format:check
+pnpm lint
+pnpm --filter @luna/app typecheck
+pnpm test
+pnpm --filter @luna/app build
 ```
 
-O artefato NSIS é gerado em `app/dist/`. Builds locais são para desenvolvimento e não representam uma release oficial.
+## License
 
-## Documentação
-
-### Guias de uso
-
-- [Browser para agentes](docs/browser.md)
-- [Computer Use](docs/computer-use.md)
-- [Fila de mensagens](docs/message-queue.md)
-- [Permissões do OpenCode](docs/opencode-permissions.md)
-- [Como criar plugins](docs/plugins.md)
-- [Luna Visuals](docs/visuals.md)
-- [Exemplos de plugins](examples/plugins/AGENTS.md)
-
-### Referências de interface
-
-- [Fundamentos visuais](docs/design/foundations.md)
-- [Componentes](docs/design/components.md)
-- [Mockups de design](docs/design/mockups/README.md)
-
-## Privacidade e segurança
-
-- O Luna não lê, guarda, copia ou encaminha credenciais, tokens ou chaves de API. A autenticação ocorre na própria CLI; o Luna apenas consulta o estado quando possível.
-- O Luna reutiliza o histórico nativo de cada CLI. Preferências e dados de recursos próprios, como plugins e páginas do Luna Visuals, ficam na pasta local de dados do Luna.
-- Telemetria está desativada. A única consulta de serviço embutida é a verificação de atualizações iniciada por você, que consulta GitHub Releases. As sessões e o acesso à rede das CLIs continuam sob controle das próprias ferramentas.
-- Plugins com código executam com as permissões da sua conta. Instale somente plugins em que você confia; consulte [o guia de plugins](docs/plugins.md) antes de criar ou instalar um.
-- Computer Use pode controlar aplicativos do Windows. Enquanto estiver ativo, o Luna mostra uma borda e um botão para interromper a ação.
-
-## Contribuir
-
-Contribuições são bem-vindas: relatos de bugs, melhorias, documentação, testes e novos adaptadores. Leia o [guia de contribuição](CONTRIBUTING.md) para preparar o ambiente, executar as verificações e enviar um pull request.
-
-## Licença
-
-O código do Luna é distribuído sob a licença [Apache-2.0](LICENSE). Os assets da temática opcional GTA VI são exceção e têm os direitos descritos em [NOTICE](NOTICE); não fazem parte da concessão Apache-2.0.
+Apache-2.0 — see [NOTICE](NOTICE) for third-party attributions.

@@ -23,10 +23,9 @@ export function registerAppHandlers(
     }
     if (!Notification.isSupported()) return;
     const isDev = services.appInfo.getInfo().isDev;
-    const icon = join(
-      __dirname,
-      isDev ? '../../resources/icon-dev.png' : '../../resources/icon.png',
-    );
+    const icon = isDev
+      ? join(__dirname, '../../resources/icon-dev.png')
+      : join(process.resourcesPath, 'icon.png');
     const toast = new Notification({ title, body, silent: true, icon });
     toast.on('click', () => {
       const [target] = BrowserWindow.getAllWindows();

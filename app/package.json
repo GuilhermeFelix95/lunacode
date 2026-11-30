@@ -1,7 +1,10 @@
 {
   "name": "@luna/app",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "private": true,
+  "description": "Luna — Agentic Development Environment for orchestrating coding CLIs",
+  "author": "Guilherme Felix <guilhermefelix@users.noreply.github.com>",
+  "homepage": "https://github.com/GuilhermeFelix95/lunacode",
   "license": "Apache-2.0",
   "main": "./out/main/index.js",
   "scripts": {
@@ -17,12 +20,23 @@
   "build": {
     "appId": "dev.lunacode.app",
     "productName": "Luna",
+    "executableName": "luna",
     "directories": {
       "output": "dist"
     },
     "files": [
       "out/**/*",
       "resources/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      }
     ],
     "asarUnpack": [
       "**/node_modules/node-pty/**"
@@ -49,7 +63,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
+      "createDesktopShortcut": true,
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico",
+      "installerHeaderIcon": "resources/icon.ico"
     },
     "mac": {
       "target": [
@@ -68,7 +85,7 @@
           ]
         }
       ],
-      "icon": "resources/icon.png",
+      "icon": "resources/icon-512.png",
       "category": "public.app-category.developer-tools",
       "identity": null
     },
@@ -87,8 +104,13 @@
           ]
         }
       ],
-      "icon": "resources/icon.png",
-      "category": "Development"
+      "icon": "resources/icon-512.png",
+      "category": "Development",
+      "maintainer": "Guilherme Felix <guilhermefelix@users.noreply.github.com>"
+    },
+    "deb": {
+      "packageName": "luna",
+      "artifactName": "Luna-${version}-${arch}.${ext}"
     }
   },
   "devDependencies": {

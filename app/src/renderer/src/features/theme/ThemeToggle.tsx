@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Monitor, Moon, Sparkles, Sun } from 'lucide-react';
+import { ChevronDown, Monitor, Moon, Sun } from 'lucide-react';
 import { Menu, type MenuEntry } from '../../components/Menu/Menu';
-import { usePluginThemeStore } from './plugin-theme.store';
-import { isGtaViTheme, type ThemeMode } from './resolve-theme';
+import type { ThemeMode } from './resolve-theme';
 import { useThemeStore } from './theme.store';
 import styles from './ThemeToggle.module.css';
 
-const MODES: ThemeMode[] = ['system', 'light', 'dark', 'gta-vi-light', 'gta-vi-dark'];
+const MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
 function ModeIcon({ mode }: { mode: ThemeMode }) {
   if (mode === 'light') return <Sun size={12} strokeWidth={2} aria-hidden="true" />;
   if (mode === 'dark') return <Moon size={12} strokeWidth={2} aria-hidden="true" />;
-  if (isGtaViTheme(mode)) return <Sparkles size={12} strokeWidth={2} aria-hidden="true" />;
   return <Monitor size={12} strokeWidth={2} aria-hidden="true" />;
 }
 
@@ -23,21 +21,15 @@ interface ThemeToggleProps {
 export function ThemeToggle({ placement = 'up' }: ThemeToggleProps) {
   const { t } = useTranslation();
   const mode = useThemeStore((s) => s.mode);
+  const preset = useThemeStore((s) => s.preset);
   const setMode = useThemeStore((s) => s.setMode);
-  const selectPlugin = usePluginThemeStore((s) => s.select);
   const [open, setOpen] = useState(false);
-
-  // Migrate legacy 'gta-vi' persisted value seamlessly.
-  const activeMode: ThemeMode = (mode as string) === 'gta-vi' ? 'gta-vi-dark' : mode;
 
   const entries: MenuEntry[] = MODES.map((m) => ({
     id: m,
     label: t(`theme.${m}`),
-    selected: activeMode === m,
-    onSelect: () => {
-      if (isGtaViTheme(m)) selectPlugin(null);
-      setMode(m);
-    },
+    selected: mode === m,
+    onSelect: () => setMode(m),
   }));
 
   return (
@@ -45,7 +37,7 @@ export function ThemeToggle({ placement = 'up' }: ThemeToggleProps) {
       <button
         type="button"
         className={styles.trigger}
-        data-gta={isGtaViTheme(activeMode) || undefined}
+        data-gta={preset === 'gta-vi' || undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('theme.label')}
@@ -53,8 +45,8 @@ export function ThemeToggle({ placement = 'up' }: ThemeToggleProps) {
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => setOpen((o) => !o)}
       >
-        <ModeIcon mode={activeMode} />
-        <span>{t(`theme.${activeMode}`)}</span>
+        <ModeIcon mode={mode} />
+        <span>{t(`theme.${mode}`)}</span>
         <ChevronDown size={11} strokeWidth={2} className={styles.chevron} aria-hidden="true" />
       </button>
       {open && (

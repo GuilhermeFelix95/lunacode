@@ -36,6 +36,27 @@ describe('CodexSession', () => {
     await new Promise((resolve) => setImmediate(resolve));
   };
 
+  it('sends image attachments as image inputs', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    session.send('Look', [{ mimeType: 'image/png', data: 'YWJj' }]);
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'turn/start',
+      params: {
+        input: [
+          { type: 'text', text: 'Look' },
+          { type: 'image', url: 'data:image/png;base64,YWJj' },
+        ],
+      },
+    });
+    session.close();
+  });
+
   it('hands MCP servers to the thread as config overrides', () => {
     new CodexSession('codex', {
       cwd: '.',
@@ -61,6 +82,43 @@ describe('CodexSession', () => {
         },
       });
     });
+  });
+
+  it('relays structured questions and returns answers keyed by question id', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    emit(child, {
+      id: 'question-1',
+      method: 'item/tool/requestUserInput',
+      params: {
+        threadId: 'thread-1',
+        questions: [
+          { id: 'style', question: 'Which style?', options: [{ label: 'Blue', description: '' }] },
+        ],
+      },
+    });
+    const event = (await events.next()).value;
+    expect(event).toMatchObject({
+      type: 'permission_request',
+      request: {
+        toolName: 'AskUserQuestion',
+        input: { questions: [{ question: 'Which style?' }] },
+      },
+    });
+    if (event?.type !== 'permission_request') throw new Error('Expected question');
+    session.respondToPermission(event.request.id, {
+      behavior: 'allow',
+      answers: { 'Which style?': 'Blue' },
+    });
+    expect(sent.at(-1)).toEqual({
+      id: 'question-1',
+      result: { answers: { style: { answers: ['Blue'] } } },
+    });
+    session.close();
   });
 
   it('starts a thread, streams a turn, and relays approval decisions', async () => {
@@ -261,7 +319,14 @@ describe('CodexSession', () => {
         data: [
           {
             items: [
-              { id: 'u1', type: 'userMessage', content: [{ type: 'text', text: 'Question' }] },
+              {
+                id: 'u1',
+                type: 'userMessage',
+                content: [
+                  { type: 'text', text: 'Question' },
+                  { type: 'image', url: 'data:image/png;base64,YWJj' },
+                ],
+              },
               {
                 id: 'tool1',
                 type: 'commandExecution',
@@ -292,7 +357,12 @@ describe('CodexSession', () => {
     expect((await events.next()).value).toEqual({
       type: 'history',
       messages: [
-        { id: 'u1', role: 'user', text: 'Question' },
+        {
+          id: 'u1',
+          role: 'user',
+          text: 'Question',
+          images: [{ mimeType: 'image/png', data: 'YWJj' }],
+        },
         {
           id: 'tool1',
           role: 'tool',

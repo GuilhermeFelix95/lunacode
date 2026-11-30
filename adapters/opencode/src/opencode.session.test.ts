@@ -55,6 +55,63 @@ describe('OpenCodeSession', () => {
     return { session, events };
   }
 
+  it('shows structured ACP questions and returns the selected value', async () => {
+    const { session, events } = await start();
+    emit({ id: 2, result: NEW });
+    await events.next();
+    emit({
+      id: 'form',
+      method: 'elicitation/create',
+      params: {
+        sessionId: 's1',
+        mode: 'form',
+        requestedSchema: {
+          type: 'object',
+          properties: {
+            pm: {
+              type: 'string',
+              title: 'Package manager',
+              oneOf: [{ const: 'pnpm', title: 'PNPM' }],
+            },
+          },
+        },
+      },
+    });
+    const event = (await events.next()).value;
+    expect(event).toMatchObject({
+      type: 'permission_request',
+      request: { toolName: 'AskUserQuestion' },
+    });
+    if (event?.type !== 'permission_request') throw new Error('Expected question');
+    session.respondToPermission(event.request.id, {
+      behavior: 'allow',
+      answerLists: { 'Package manager (pm)': ['PNPM'] },
+    });
+    expect(sent.at(-1)).toMatchObject({
+      id: 'form',
+      result: { action: 'accept', content: { pm: 'pnpm' } },
+    });
+    session.close();
+  });
+
+  it('passes attached images to ACP', async () => {
+    const { session, events } = await start();
+    emit({ id: 2, result: NEW });
+    await events.next();
+    session.send('Look', [{ mimeType: 'image/png', data: 'YWJj' }]);
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'session/prompt',
+      params: {
+        prompt: [
+          { type: 'text', text: 'Look' },
+          { type: 'image', mimeType: 'image/png', data: 'YWJj' },
+        ],
+      },
+    });
+    session.close();
+  });
+
   it('starts a session, streams a turn and relays the approval decision', async () => {
     const { session, events } = await start();
     expect(sent[1]?.method).toBe('session/new');

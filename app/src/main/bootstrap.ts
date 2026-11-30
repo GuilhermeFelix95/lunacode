@@ -55,13 +55,14 @@ export async function bootstrap(): Promise<void> {
     return;
   }
 
+  const isDev = !app.isPackaged;
+  if (process.platform === 'win32') {
+    app.setAppUserModelId(isDev ? 'dev.lunacode.app.dev' : 'dev.lunacode.app');
+  }
   registerPluginScheme();
   await app.whenReady();
-  if (process.platform === 'win32') app.setAppUserModelId('dev.lunacode.app');
   // Expose the renderer DOM to OS accessibility APIs (screen readers & desktop automation).
   app.setAccessibilitySupportEnabled(true);
-
-  const isDev = !app.isPackaged;
   const trustedOrigins = createTrustedOrigins({
     devServerUrl: process.env['ELECTRON_RENDERER_URL'],
   });

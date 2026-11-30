@@ -44,6 +44,26 @@
   align-items: flex-start;
   gap: var(--space-2);
 }
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.image {
+  position: relative;
+}
+.image img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+.image button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  cursor: pointer;
+}
 .field .input {
   flex: 1;
   min-width: 0;
