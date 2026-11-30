@@ -27,46 +27,20 @@ function toHex(r: number, g: number, b: number): string {
   return `#${byte(r)}${byte(g)}${byte(b)}`;
 }
 
-/**
- * What the user actually sees under the window controls: every background from the element at
- * the top right up to the first opaque one, blended together. The controls are painted with an
- * opaque color, so a translucent theme color must be flattened here or it would turn out dark.
- */
-function surfaceUnderControls(): string {
-  const layers: Rgba[] = [];
-  let el: Element | null = document.elementFromPoint(window.innerWidth - 8, 8);
-  while (el) {
-    const layer = toRgba(getComputedStyle(el).backgroundColor);
-    if (layer[3] > 0) layers.push(layer);
-    if (layer[3] >= 1) break;
-    el = el.parentElement;
-  }
-  const last = layers[layers.length - 1];
-  let [r, g, b] = last && last[3] >= 1 ? last : [255, 255, 255];
-  // Paint the translucent layers over the opaque one, nearest-to-the-bottom first.
-  for (let i = layers.length - (last && last[3] >= 1 ? 2 : 1); i >= 0; i--) {
-    const [lr, lg, lb, la] = layers[i] as Rgba;
-    r = lr * la + r * (1 - la);
-    g = lg * la + g * (1 - la);
-    b = lb * la + b * (1 - la);
-  }
-  return toHex(r, g, b);
-}
+const TRANSPARENT_OVERLAY = '#00000000';
 
-/** Paints the window controls with the active theme: matches the surface under them. */
+/** Paints the window controls with the active theme: keeps the overlay background transparent. */
 export function useTitleBarColors(): void {
   useEffect(() => {
     let frame = 0;
     let settle = 0;
     let last = '';
     const apply = () => {
-      const color = surfaceUnderControls();
       const [sr, sg, sb] = toRgba(getComputedStyle(document.body).color);
       const symbolColor = toHex(sr, sg, sb);
-      const key = color + symbolColor;
-      if (key === last) return;
-      last = key;
-      void luna.app.setTitleBar({ color, symbolColor });
+      if (symbolColor === last) return;
+      last = symbolColor;
+      void luna.app.setTitleBar({ color: TRANSPARENT_OVERLAY, symbolColor });
     };
     // Layout and theme changes animate, so sample now and again once they have settled.
     const sync = () => {
