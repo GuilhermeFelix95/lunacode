@@ -133,7 +133,9 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
         streaming: '',
         permissions: [],
         items: withDecisions(
-          state.items,
+          state.streaming
+            ? [...state.items, { kind: 'assistant', id: nextId(), text: state.streaming }]
+            : state.items,
           state.permissions.map((r) => decisionItem(r, 'canceled')),
         ),
       };
@@ -141,7 +143,14 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
       return {
         ...state,
         busy: false,
-        items: [...state.items, { kind: 'error', id: nextId(), message: event.message }],
+        streaming: '',
+        items: [
+          ...state.items,
+          ...(state.streaming
+            ? [{ kind: 'assistant' as const, id: nextId(), text: state.streaming }]
+            : []),
+          { kind: 'error', id: nextId(), message: event.message },
+        ],
       };
   }
 }
