@@ -48,10 +48,12 @@ export function QuestionCard({
   localId,
   request,
   questions,
+  onDecision,
 }: {
   localId: string;
   request: PermissionRequest;
   questions: AskQuestion[];
+  onDecision?: (decision: PermissionDecision) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const respond = useSessionStore((s) => s.respond);
@@ -80,7 +82,7 @@ export function QuestionCard({
   const send = (decision: PermissionDecision): void => {
     setBusy(true);
     setFailed(false);
-    respond(localId, request.id, decision).catch(() => {
+    (onDecision ? onDecision(decision) : respond(localId, request.id, decision)).catch(() => {
       setBusy(false);
       setFailed(true);
     });

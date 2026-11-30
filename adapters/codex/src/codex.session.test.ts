@@ -36,6 +36,35 @@ describe('CodexSession', () => {
     await new Promise((resolve) => setImmediate(resolve));
   };
 
+  it('forwards asynchronous structured questions from completed agent messages', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' } } });
+    await events.next();
+    emit(child, {
+      method: 'item/completed',
+      params: {
+        threadId: 'thread-1',
+        item: {
+          id: 'ask-1',
+          type: 'agentMessage',
+          delivery: 'async',
+          text: 'Pick one',
+          questions: [{ title: 'Which?', options: ['A', 'B'] }],
+        },
+      },
+    });
+    expect((await events.next()).value).toEqual({
+      type: 'message',
+      id: 'ask-1',
+      text: 'Pick one',
+      questions: [{ title: 'Which?', options: ['A', 'B'] }],
+    });
+    session.close();
+  });
+
   it('sends image attachments as image inputs', async () => {
     const session = new CodexSession('codex', { cwd: '.' });
     const events = session.events()[Symbol.asyncIterator]();

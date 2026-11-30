@@ -6,6 +6,7 @@ import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
 import { AgentTabs } from './AgentTabs';
 import { ApprovalCard } from './ApprovalCard';
+import { AsyncQuestionCard } from './AsyncQuestionCard';
 import { Composer } from './Composer';
 import { DecisionRow } from './DecisionRow';
 import { HandoffButton } from './HandoffButton';
@@ -167,6 +168,15 @@ export function SessionView({
                     <div key={item.id} className={styles.assistant}>
                       <Markdown text={item.text} codeSpan={codeSpan} onLink={handleLink} />
                     </div>
+                  );
+                case 'async-question':
+                  return (
+                    <AsyncQuestionCard
+                      key={item.id}
+                      localId={session.localId}
+                      id={item.id}
+                      questions={item.questions}
+                    />
                   );
                 case 'tool':
                   return <ToolRow key={item.id} item={item} />;

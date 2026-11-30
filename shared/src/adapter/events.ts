@@ -1,8 +1,19 @@
 import type { PermissionRequest } from './permissions';
 import type { ImageAttachment } from './session';
 
+export interface AsyncQuestion {
+  title: string;
+  options: string[];
+}
+
 export type SessionHistoryEntry =
-  | { id: string; role: 'user' | 'assistant'; text: string; images?: ImageAttachment[] }
+  | {
+      id: string;
+      role: 'user' | 'assistant';
+      text: string;
+      images?: ImageAttachment[];
+      questions?: AsyncQuestion[];
+    }
   | {
       id: string;
       role: 'tool';
@@ -16,7 +27,7 @@ export type SessionEvent =
   | { type: 'session_started'; sessionId: string; permissionMode: string; cliVersion?: string }
   | { type: 'history'; messages: SessionHistoryEntry[] }
   | { type: 'text_delta'; text: string }
-  | { type: 'message'; id: string; text: string }
+  | { type: 'message'; id: string; text: string; questions?: AsyncQuestion[] }
   | { type: 'tool_call'; id: string; name: string; input: Record<string, unknown> }
   | { type: 'tool_result'; toolCallId: string; output: string; isError: boolean }
   | { type: 'permission_request'; request: PermissionRequest }

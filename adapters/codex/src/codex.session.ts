@@ -288,7 +288,31 @@ export class CodexSession implements CliSession {
           const item = object(rawItem);
           if (typeof item.id !== 'string') continue;
           if (item.type === 'agentMessage' && typeof item.text === 'string') {
-            messages.push({ id: item.id, role: 'assistant', text: item.text });
+            const questions =
+              item.delivery === 'async' && Array.isArray(item.questions)
+                ? item.questions
+                    .map(object)
+                    .flatMap((question) =>
+                      typeof question.title === 'string'
+                        ? [
+                            {
+                              title: question.title,
+                              options: Array.isArray(question.options)
+                                ? question.options.filter(
+                                    (option): option is string => typeof option === 'string',
+                                  )
+                                : [],
+                            },
+                          ]
+                        : [],
+                    )
+                : [];
+            messages.push({
+              id: item.id,
+              role: 'assistant',
+              text: item.text,
+              ...(questions.length && { questions }),
+            });
           } else if (item.type === 'userMessage' && Array.isArray(item.content)) {
             const text = item.content
               .map((rawContent) => object(rawContent))
@@ -430,8 +454,33 @@ export class CodexSession implements CliSession {
         item.type === 'agentMessage' &&
         typeof item.text === 'string' &&
         typeof item.id === 'string'
-      )
-        this.out.push({ type: 'message', id: item.id, text: item.text });
+      ) {
+        const questions =
+          item.delivery === 'async' && Array.isArray(item.questions)
+            ? item.questions
+                .map(object)
+                .flatMap((question) =>
+                  typeof question.title === 'string'
+                    ? [
+                        {
+                          title: question.title,
+                          options: Array.isArray(question.options)
+                            ? question.options.filter(
+                                (option): option is string => typeof option === 'string',
+                              )
+                            : [],
+                        },
+                      ]
+                    : [],
+                )
+            : [];
+        this.out.push({
+          type: 'message',
+          id: item.id,
+          text: item.text,
+          ...(questions.length && { questions }),
+        });
+      }
       if (
         (item.type === 'commandExecution' || item.type === 'fileChange') &&
         typeof item.id === 'string'

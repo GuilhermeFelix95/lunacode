@@ -7,6 +7,39 @@ import {
 } from './session.reducer';
 
 describe('session reducer', () => {
+  it('retains asynchronous questions after the agent turn ends', () => {
+    let s = addUserMessage(initialSessionState(null), 'ask');
+    s = applySessionEvent(s, {
+      type: 'message',
+      id: 'q1',
+      text: 'Choose',
+      questions: [{ title: 'Which?', options: ['A', 'B'] }],
+    });
+    s = applySessionEvent(s, { type: 'turn_completed', isError: false });
+    expect(s.items.at(-1)).toMatchObject({
+      kind: 'async-question',
+      id: 'q1',
+      questions: [{ title: 'Which?' }],
+    });
+    s = addUserMessage(s, 'A');
+    expect(s.items.some((item) => item.kind === 'async-question')).toBe(false);
+  });
+
+  it('does not reopen a question already followed by a user reply in restored history', () => {
+    const state = applySessionEvent(initialSessionState(null), {
+      type: 'history',
+      messages: [
+        {
+          id: 'q1',
+          role: 'assistant',
+          text: 'Choose',
+          questions: [{ title: 'Which?', options: ['A', 'B'] }],
+        },
+        { id: 'u1', role: 'user', text: 'A' },
+      ],
+    });
+    expect(state.items.some((item) => item.kind === 'async-question')).toBe(false);
+  });
   it('restores messages and tool results in their native order', () => {
     const state = applySessionEvent(initialSessionState(null), {
       type: 'history',
