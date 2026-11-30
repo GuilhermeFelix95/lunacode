@@ -10,8 +10,7 @@ export function slashQuery(text: string, caret = text.length): string | null {
 export function insertSlashCommand(text: string, caret: number, insert: string): string {
   if (slashQuery(text, caret) === null) return text;
   const prefix = /^\s*/.exec(text)?.[0] ?? '';
-  const tokenEnd = text.slice(caret).search(/\s/);
-  const suffix = tokenEnd < 0 ? '' : text.slice(caret + tokenEnd).trimStart();
+  const suffix = text.slice(caret).trimStart();
   return prefix + insert + suffix;
 }
 

@@ -23,6 +23,9 @@ describe('slashQuery', () => {
   it('opens on the leading command at the cursor and preserves the rest of the draft', () => {
     expect(slashQuery('  /rev review this', 6)).toBe('rev');
     expect(insertSlashCommand('  /rev review this', 6, '/review ')).toBe('  /review review this');
+    expect(insertSlashCommand('/brotestar depois', 4, '/luna-app-browser ')).toBe(
+      '/luna-app-browser testar depois',
+    );
     expect(slashQuery('text /rev', 9)).toBeNull();
   });
 });
