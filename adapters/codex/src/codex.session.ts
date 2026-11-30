@@ -3,6 +3,7 @@ import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
 import type {
   CliSession,
+  ImageAttachment,
   CommandInfo,
   ModelInfo,
   PermissionDecision,
@@ -81,14 +82,20 @@ export class CodexSession implements CliSession {
     return this.out;
   }
 
-  send(text: string): void {
+  send(text: string, images: ImageAttachment[] = []): void {
     const sandboxPolicy =
       this.permissionMode === 'never' ? { type: 'dangerFullAccess' } : undefined;
     void this.ready
       .then(() =>
         this.request('turn/start', {
           threadId: this.threadId,
-          input: [{ type: 'text', text, text_elements: [] }],
+          input: [
+            { type: 'text', text, text_elements: [] },
+            ...images.map((image) => ({
+              type: 'image',
+              url: `data:${image.mimeType};base64,${image.data}`,
+            })),
+          ],
           ...(this.permissionMode && { approvalPolicy: this.permissionMode }),
           ...(sandboxPolicy && { sandboxPolicy }),
           ...(this.effort && { effort: this.effort }),
@@ -288,7 +295,18 @@ export class CodexSession implements CliSession {
               .filter((content) => content.type === 'text' && typeof content.text === 'string')
               .map((content) => content.text as string)
               .join('');
-            if (text) messages.push({ id: item.id, role: 'user', text });
+            const images = item.content.flatMap((rawContent): ImageAttachment[] => {
+              const content = object(rawContent);
+              const match =
+                typeof content.url === 'string'
+                  ? /^data:(image\/(?:png|jpeg|gif|webp));base64,(.+)$/.exec(content.url)
+                  : null;
+              return match
+                ? [{ mimeType: match[1] as ImageAttachment['mimeType'], data: match[2] as string }]
+                : [];
+            });
+            if (text || images.length)
+              messages.push({ id: item.id, role: 'user', text, ...(images.length && { images }) });
           } else if (item.type === 'commandExecution' || item.type === 'fileChange') {
             messages.push({
               id: item.id,

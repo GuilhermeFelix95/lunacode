@@ -1,7 +1,8 @@
 import type { PermissionRequest } from './permissions';
+import type { ImageAttachment } from './session';
 
 export type SessionHistoryEntry =
-  | { id: string; role: 'user' | 'assistant'; text: string }
+  | { id: string; role: 'user' | 'assistant'; text: string; images?: ImageAttachment[] }
   | {
       id: string;
       role: 'tool';

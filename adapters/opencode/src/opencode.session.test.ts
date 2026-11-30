@@ -55,6 +55,24 @@ describe('OpenCodeSession', () => {
     return { session, events };
   }
 
+  it('passes attached images to ACP', async () => {
+    const { session, events } = await start();
+    emit({ id: 2, result: NEW });
+    await events.next();
+    session.send('Look', [{ mimeType: 'image/png', data: 'YWJj' }]);
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'session/prompt',
+      params: {
+        prompt: [
+          { type: 'text', text: 'Look' },
+          { type: 'image', mimeType: 'image/png', data: 'YWJj' },
+        ],
+      },
+    });
+    session.close();
+  });
+
   it('starts a session, streams a turn and relays the approval decision', async () => {
     const { session, events } = await start();
     expect(sent[1]?.method).toBe('session/new');

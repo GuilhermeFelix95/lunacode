@@ -4,6 +4,7 @@ import { AsyncQueue } from '@luna/adapter-core';
 import { acpMcpServers } from '@luna/shared';
 import type {
   CliSession,
+  ImageAttachment,
   CommandInfo,
   ModelInfo,
   PermissionDecision,
@@ -136,12 +137,19 @@ export class OpenCodeSession implements CliSession {
     return this.out;
   }
 
-  send(prompt: string): void {
+  send(prompt: string, images: ImageAttachment[] = []): void {
     void this.ready
       .then(() =>
         this.request('session/prompt', {
           sessionId: this.sessionId,
-          prompt: [{ type: 'text', text: prompt }],
+          prompt: [
+            { type: 'text', text: prompt },
+            ...images.map((image) => ({
+              type: 'image',
+              mimeType: image.mimeType,
+              data: image.data,
+            })),
+          ],
         }),
       )
       .then((result) => {
@@ -435,6 +443,29 @@ export class OpenCodeSession implements CliSession {
   private replay(kind: string, update: JsonObject): void {
     const history = this.history;
     if (!history) return;
+    const block = object(update.content);
+    if (
+      kind === 'user_message_chunk' &&
+      block.type === 'image' &&
+      typeof block.data === 'string' &&
+      ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(String(block.mimeType))
+    ) {
+      const image: ImageAttachment = {
+        mimeType: block.mimeType as ImageAttachment['mimeType'],
+        data: block.data,
+      };
+      const last = history[history.length - 1];
+      if (last?.role === 'user' && last.id.startsWith('oc-replay-text'))
+        (last.images ??= []).push(image);
+      else
+        history.push({
+          id: `oc-replay-text-${history.length}`,
+          role: 'user',
+          text: '',
+          images: [image],
+        });
+      return;
+    }
     const chunk = text(object(update.content).text);
     const role = kind === 'user_message_chunk' ? 'user' : 'assistant';
     if ((kind === 'user_message_chunk' || kind === 'agent_message_chunk') && chunk) {

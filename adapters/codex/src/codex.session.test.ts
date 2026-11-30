@@ -36,6 +36,27 @@ describe('CodexSession', () => {
     await new Promise((resolve) => setImmediate(resolve));
   };
 
+  it('sends image attachments as image inputs', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    session.send('Look', [{ mimeType: 'image/png', data: 'YWJj' }]);
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'turn/start',
+      params: {
+        input: [
+          { type: 'text', text: 'Look' },
+          { type: 'image', url: 'data:image/png;base64,YWJj' },
+        ],
+      },
+    });
+    session.close();
+  });
+
   it('hands MCP servers to the thread as config overrides', () => {
     new CodexSession('codex', {
       cwd: '.',

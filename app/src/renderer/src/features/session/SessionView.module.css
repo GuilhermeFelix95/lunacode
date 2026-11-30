@@ -91,6 +91,13 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.chatImage {
+  display: block;
+  max-width: 240px;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
 
 .notice {
   margin: 0;

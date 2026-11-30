@@ -190,6 +190,9 @@
     "unavailable": "Indisponível"
   },
   "session": {
+    "image": "Imagem anexada",
+    "removeImage": "Remover imagem",
+    "imageError": "Use imagens PNG, JPEG, GIF ou WebP de até 10 MB.",
     "untitled": "Nova sessão",
     "placeholder": "Envie uma mensagem ao {{cli}}…",
     "send": "Enviar",

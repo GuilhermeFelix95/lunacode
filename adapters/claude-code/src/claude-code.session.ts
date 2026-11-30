@@ -10,6 +10,7 @@ import type {
 import { AsyncQueue } from '@luna/adapter-core';
 import type {
   CliSession,
+  ImageAttachment,
   CommandInfo,
   ModelInfo,
   PermissionDecision,
@@ -112,10 +113,21 @@ export class ClaudeCodeSession implements CliSession {
     return this.out;
   }
 
-  send(text: string): void {
+  send(text: string, images: ImageAttachment[] = []): void {
     this.input.push({
       type: 'user',
-      message: { role: 'user', content: text },
+      message: {
+        role: 'user',
+        content: images.length
+          ? [
+              { type: 'text', text },
+              ...images.map((image) => ({
+                type: 'image' as const,
+                source: { type: 'base64' as const, media_type: image.mimeType, data: image.data },
+              })),
+            ]
+          : text,
+      },
       parent_tool_use_id: null,
     });
   }
@@ -288,7 +300,32 @@ export class ClaudeCodeSession implements CliSession {
               }
             }
             const text = textContent(content);
-            if (text) messages.push({ id: item.uuid, role: 'user', text });
+            const images = Array.isArray(content)
+              ? content.flatMap((raw): ImageAttachment[] => {
+                  const block = asRecord(raw);
+                  const source = asRecord(block.source);
+                  return block.type === 'image' &&
+                    source.type === 'base64' &&
+                    typeof source.data === 'string' &&
+                    ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(
+                      String(source.media_type),
+                    )
+                    ? [
+                        {
+                          mimeType: source.media_type as ImageAttachment['mimeType'],
+                          data: source.data,
+                        },
+                      ]
+                    : [];
+                })
+              : [];
+            if (text || images.length)
+              messages.push({
+                id: item.uuid,
+                role: 'user',
+                text,
+                ...(images.length && { images }),
+              });
           }
         }
         this.out.push({ type: 'history', messages });

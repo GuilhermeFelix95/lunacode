@@ -1,7 +1,7 @@
-import type { PermissionRequest, SessionEvent } from '@luna/shared';
+import type { ImageAttachment, PermissionRequest, SessionEvent } from '@luna/shared';
 
 export type ChatItem =
-  | { kind: 'user'; id: string; text: string }
+  | { kind: 'user'; id: string; text: string; images?: ImageAttachment[] }
   | { kind: 'assistant'; id: string; text: string }
   | {
       kind: 'tool';
@@ -50,11 +50,18 @@ export const initialSessionState = (permissionMode: string | null): SessionState
 let counter = 0;
 const nextId = (): string => `local-${++counter}`;
 
-export function addUserMessage(state: SessionState, text: string): SessionState {
+export function addUserMessage(
+  state: SessionState,
+  text: string,
+  images?: ImageAttachment[],
+): SessionState {
   return {
     ...state,
     busy: true,
-    items: [...state.items, { kind: 'user', id: nextId(), text }],
+    items: [
+      ...state.items,
+      { kind: 'user', id: nextId(), text, ...(images?.length && { images }) },
+    ],
   };
 }
 
@@ -73,7 +80,13 @@ export function applySessionEvent(state: SessionState, event: SessionEvent): Ses
                 ...(message.output !== undefined && { output: message.output }),
                 ...(message.isError !== undefined && { isError: message.isError }),
               }
-            : { kind: message.role, id: message.id, text: message.text },
+            : {
+                kind: message.role,
+                id: message.id,
+                text: message.text,
+                ...(message.role === 'user' &&
+                  message.images?.length && { images: message.images }),
+              },
         ),
       };
     case 'session_started':
