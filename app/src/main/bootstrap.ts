@@ -55,12 +55,12 @@ export async function bootstrap(): Promise<void> {
     return;
   }
 
-  registerPluginScheme();
-  await app.whenReady();
   const isDev = !app.isPackaged;
   if (process.platform === 'win32') {
     app.setAppUserModelId(isDev ? 'dev.lunacode.app.dev' : 'dev.lunacode.app');
   }
+  registerPluginScheme();
+  await app.whenReady();
   // Expose the renderer DOM to OS accessibility APIs (screen readers & desktop automation).
   app.setAccessibilitySupportEnabled(true);
   const trustedOrigins = createTrustedOrigins({
