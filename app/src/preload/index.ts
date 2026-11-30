@@ -142,6 +142,7 @@ const api: LunaApi = {
   },
   session: {
     start: (request) => ipcRenderer.invoke(IpcChannel.SessionStart, request),
+    warm: (request) => ipcRenderer.invoke(IpcChannel.SessionWarm, request),
     send: (localId, text, images) =>
       ipcRenderer.invoke(IpcChannel.SessionSend, { localId, text, images }),
     respondToPermission: (localId, requestId, decision) =>

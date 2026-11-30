@@ -126,6 +126,7 @@ export interface IpcContract {
     response: void;
   };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
+  [IpcChannel.SessionWarm]: { request: StartSessionRequest; response: void };
   [IpcChannel.SessionSend]: {
     request: { localId: string; text: string; images?: ImageAttachment[] };
     response: void;
@@ -336,6 +337,7 @@ export interface LunaApi {
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;
+    warm(request: StartSessionRequest): Promise<void>;
     send(localId: string, text: string, images?: ImageAttachment[]): Promise<void>;
     respondToPermission(
       localId: string,

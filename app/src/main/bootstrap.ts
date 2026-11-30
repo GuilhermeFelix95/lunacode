@@ -82,6 +82,7 @@ export async function bootstrap(): Promise<void> {
     createAntigravityAdapter(),
     createOpenCodeAdapter(),
   ]);
+  registry.prewarm();
   const browser = new BrowserService({
     createView: (partition) => {
       const [win] = BrowserWindow.getAllWindows();

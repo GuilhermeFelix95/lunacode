@@ -194,4 +194,36 @@ describe('SessionManager', () => {
     expect(newStream.session.send).toHaveBeenCalledWith('new session is still registered');
     expect(seen).toEqual([]);
   });
+
+  it('claims a pre-warmed spare session on start without spawning again', async () => {
+    const { adapter, session } = fakeAdapter([]);
+    session.events = () => ({
+      [Symbol.asyncIterator]: () => ({ next: () => new Promise<never>(() => undefined) }),
+    });
+    const manager = new SessionManager(new AdapterRegistry([adapter]), () => undefined);
+
+    manager.warm({ cliId: 'fake', cwd: '.', localId: 'draft-1' });
+    await vi.waitFor(() => expect(adapter.startSession).toHaveBeenCalledTimes(1));
+
+    const started = await manager.start({ cliId: 'fake', cwd: '.', localId: 'draft-1' });
+    expect(started).toEqual({ localId: 'draft-1' });
+    expect(adapter.startSession).toHaveBeenCalledTimes(1);
+  });
+
+  it('deduplicates and caches listModelsFor and reuses a live session', async () => {
+    const { adapter, session } = fakeAdapter([]);
+    session.events = () => ({
+      [Symbol.asyncIterator]: () => ({ next: () => new Promise<never>(() => undefined) }),
+    });
+    const manager = new SessionManager(new AdapterRegistry([adapter]), () => undefined);
+
+    await Promise.all([manager.listModelsFor('fake', '.'), manager.listModelsFor('fake', '.')]);
+    expect(adapter.startSession).toHaveBeenCalledTimes(1);
+    expect(session.listModels).toHaveBeenCalledTimes(1);
+    expect(session.close).toHaveBeenCalledTimes(1);
+
+    // Cached call does not spawn again.
+    await manager.listModelsFor('fake', '.');
+    expect(adapter.startSession).toHaveBeenCalledTimes(1);
+  });
 });

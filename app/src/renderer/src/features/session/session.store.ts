@@ -121,6 +121,17 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
           onboardingComplete: layout.onboardingComplete,
           initialized: true,
         });
+        const active = layout.activeLocalId ? sessions[layout.activeLocalId] : undefined;
+        if (active?.draft) {
+          void luna.session
+            .warm?.({
+              cliId: active.cliId,
+              cwd: active.cwd,
+              localId: active.localId,
+              ...(active.permissionMode !== null && { permissionMode: active.permissionMode }),
+            })
+            .catch(() => undefined);
+        }
         await Promise.all(
           layout.sessions
             .filter((item) => item.nativeSessionId)
@@ -230,6 +241,14 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
         queue: [],
       };
       set((state) => ({ sessions: { ...state.sessions, [localId]: entry }, activeId: localId }));
+      void luna.session
+        .warm?.({
+          cliId,
+          cwd,
+          localId,
+          ...(permissionMode !== undefined && { permissionMode }),
+        })
+        .catch(() => undefined);
     },
 
     select(localId) {

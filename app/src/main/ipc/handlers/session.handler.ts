@@ -15,6 +15,7 @@ export function registerSessionHandlers(
 ): void {
   const { sessions, computerControl, orchestrator } = services;
   handle(IpcChannel.SessionStart, trusted, (req) => sessions.start(req));
+  handle(IpcChannel.SessionWarm, trusted, (req) => sessions.warm(req));
   handle(IpcChannel.SessionSend, trusted, (req) => {
     // A new message from the user ends a stop: they are back in charge of what the agent may do.
     computerControl.resume();
