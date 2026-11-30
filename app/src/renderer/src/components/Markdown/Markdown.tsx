@@ -1,13 +1,27 @@
-import { useRef, useState, type ComponentProps, type ComponentType, type ReactNode } from 'react';
+import {
+  isValidElement,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import styles from './Markdown.module.css';
 
+function codeLanguage(children: ReactNode): string | null {
+  if (!isValidElement<{ className?: string }>(children)) return null;
+  const match = /language-([^\s]+)/.exec(children.props.className ?? '');
+  return match?.[1] ?? null;
+}
+
 function CodeBlock({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const lang = codeLanguage(children);
   const copy = (): void => {
     const text = (box.current?.querySelector('pre')?.textContent ?? '').trim();
     void navigator.clipboard.writeText(text).then(() => {
@@ -17,9 +31,12 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   };
   return (
     <div ref={box} className={styles.block}>
-      <button type="button" className={styles.copy} onClick={copy}>
-        {copied ? t('markdown.copied') : t('markdown.copy')}
-      </button>
+      <div className={styles.blockBar}>
+        {lang && <span className={styles.lang}>{lang}</span>}
+        <button type="button" className={styles.copy} onClick={copy}>
+          {copied ? t('markdown.copied') : t('markdown.copy')}
+        </button>
+      </div>
       <pre>{children}</pre>
     </div>
   );

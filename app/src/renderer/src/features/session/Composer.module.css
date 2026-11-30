@@ -180,6 +180,15 @@
   flex: 1;
 }
 
+.contextBadge {
+  padding: 2px 7px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: var(--color-fill-2);
+  color: var(--color-text-muted);
+  font: 500 11px/16px var(--font-mono);
+}
+
 .queue {
   display: flex;
   flex-direction: column;

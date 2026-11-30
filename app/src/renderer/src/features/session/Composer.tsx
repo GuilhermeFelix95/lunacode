@@ -1,17 +1,28 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { ArrowUp, Globe, LayoutTemplate, MousePointer2, Slash, Square, X } from 'lucide-react';
-import type { CommandInfo, ImageAttachment } from '@luna/shared';
+import {
+  ArrowUp,
+  Globe,
+  LayoutTemplate,
+  MousePointer2,
+  Pencil,
+  Slash,
+  Square,
+  X,
+} from 'lucide-react';
+import type { CommandInfo, FileEntry, ImageAttachment } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
 import { EffortPicker } from './EffortPicker';
+import { MentionMenu } from './MentionMenu';
 import { ModePicker } from './ModePicker';
 import { ModelPicker } from './ModelPicker';
 import { SlashMenu } from './SlashMenu';
 import { BROWSER_COMMAND_NAME, browserPrompt, isBrowserCommand } from './browser-command';
 import { COMPUTER_COMMAND, VISUALS_COMMAND, isToolCommand, toolPrompt } from './tool-commands';
+import { insertFileMention, mentionQuery } from './file-mention';
 import { isPluginCommand, pluginPrompt } from './plugin-command';
 import { useSessionStore, type SessionEntry } from './session.store';
 import { filterCommands, insertSlashCommand, slashQuery } from './slash-menu';
@@ -166,11 +177,39 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   ];
   const matches =
     query === null ? [] : filterCommands([...(listed.data ?? []), ...lunaCommands], query);
-  const menuOpen = matches.length > 0 && !dismissed;
+  const mention = query === null ? mentionQuery(text, caret) : null;
+  const mentionDir =
+    mention && mention.query.includes('/')
+      ? mention.query.slice(0, mention.query.lastIndexOf('/'))
+      : '';
+  const mentionPrefix = mentionDir
+    ? mention!.query.slice(mentionDir.length + 1)
+    : (mention?.query ?? '');
+  const dirFiles = useQuery({
+    queryKey: ['fs', 'mention', session.cwd, mentionDir],
+    queryFn: () => luna.fs.list(session.cwd, mentionDir),
+    enabled: mention !== null && !session.restoring && !session.restoreError,
+    staleTime: 10_000,
+  });
+  const mentionMatches: FileEntry[] = mention
+    ? (dirFiles.data ?? [])
+        .filter(
+          (entry) =>
+            !['node_modules', '.git', 'dist', 'out'].includes(entry.name) &&
+            entry.name.toLowerCase().includes(mentionPrefix.toLowerCase()),
+        )
+        .slice(0, 8)
+    : [];
+  const menuOpen = (matches.length > 0 || mentionMatches.length > 0) && !dismissed;
   const pick = (insert: string): void => {
     setDraftText(session.localId, insertSlashCommand(text, caret, insert));
     setIndex(0);
     setDismissed(true);
+  };
+  const pickMention = (relativePath: string): void => {
+    setDraftText(session.localId, insertFileMention(text, caret, relativePath));
+    setIndex(0);
+    setDismissed(relativePath.endsWith('/') ? false : true);
   };
   const canSend =
     (text.trim().length > 0 || images.length > 0) && !session.restoring && !session.restoreError;
@@ -223,17 +262,26 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
       return;
     }
     if (menuOpen) {
-      const at = Math.min(index, matches.length - 1);
+      const count = matches.length > 0 ? matches.length : mentionMatches.length;
+      const at = Math.min(index, count - 1);
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         const step = e.key === 'ArrowDown' ? 1 : -1;
-        setIndex((at + step + matches.length) % matches.length);
+        setIndex((at + step + count) % count);
         return;
       }
       if ((e.key === 'Enter' || e.key === 'Tab') && !e.shiftKey && !e.nativeEvent.isComposing) {
         e.preventDefault();
-        const chosen = matches[at];
-        if (chosen) pick(chosen.insert);
+        if (matches.length > 0) {
+          const chosen = matches[at];
+          if (chosen) pick(chosen.insert);
+        } else {
+          const chosen = mentionMatches[at];
+          if (chosen) {
+            const path = mentionDir ? `${mentionDir}/${chosen.name}` : chosen.name;
+            pickMention(chosen.kind === 'dir' ? `${path}/` : path);
+          }
+        }
         return;
       }
       if (e.key === 'Escape') {
@@ -260,11 +308,19 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
           addImages(e.dataTransfer.files);
         }}
       >
-        {menuOpen && (
+        {menuOpen && matches.length > 0 && (
           <SlashMenu
             commands={matches}
             index={Math.min(index, matches.length - 1)}
             onPick={(c) => pick(c.insert)}
+          />
+        )}
+        {menuOpen && matches.length === 0 && mentionMatches.length > 0 && (
+          <MentionMenu
+            entries={mentionMatches}
+            dir={mentionDir}
+            index={Math.min(index, mentionMatches.length - 1)}
+            onPick={pickMention}
           />
         )}
         {session.queue.length > 0 && (
@@ -272,6 +328,18 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
             {session.queue.map((q) => (
               <li key={q.id} className={styles.queued}>
                 <span className={styles.queuedText}>{q.text}</span>
+                <Button
+                  variant="secondary"
+                  iconOnly
+                  aria-label={t('session.queue.edit')}
+                  title={t('session.queue.edit')}
+                  onClick={() => {
+                    setDraftText(session.localId, q.text);
+                    removeQueued(session.localId, q.id);
+                  }}
+                >
+                  <Pencil size={13} strokeWidth={1.75} aria-hidden="true" />
+                </Button>
                 <Button
                   variant="secondary"
                   onClick={() => void sendNow(session.localId, q.id)}
@@ -354,6 +422,18 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
           <ModelPicker session={session} />
           <EffortSelect session={session} />
           <span className={styles.spacer} />
+          {session.context && session.context.max > 0 && (
+            <span
+              className={styles.contextBadge}
+              title={t('session.contextUsage', {
+                used: session.context.used.toLocaleString(),
+                max: session.context.max.toLocaleString(),
+                pct: Math.round((session.context.used / session.context.max) * 100),
+              })}
+            >
+              {Math.round((session.context.used / session.context.max) * 100)}%
+            </span>
+          )}
           {session.busy ? (
             <Button
               variant="secondary"
