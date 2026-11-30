@@ -119,7 +119,10 @@ export class AntigravitySession implements CliSession {
   private sessionId = '';
   private closed = false;
   private readonly ready: Promise<void>;
+  private modeChange: Promise<void> = Promise.resolve();
   private permissionMode: string | undefined;
+  private model: string | undefined;
+  private effort: string | undefined;
   private models: ModelInfo[] = [];
   private commands: CommandInfo[] = [];
   private reply = '';
@@ -165,6 +168,7 @@ export class AntigravitySession implements CliSession {
 
   send(prompt: string, images: ImageAttachment[] = []): void {
     void this.ready
+      .then(() => this.modeChange)
       .then(() =>
         this.request('session/prompt', {
           sessionId: this.sessionId,
@@ -225,10 +229,17 @@ export class AntigravitySession implements CliSession {
     this.write({ method: 'session/cancel', params: { sessionId: this.sessionId } });
   }
 
-  async setPermissionMode(modeId: string): Promise<void> {
+  setPermissionMode(modeId: string): Promise<void> {
     if (!ANTIGRAVITY_MODES.some((mode) => mode.id === modeId))
-      throw new Error('Unknown Antigravity permission mode.');
+      return Promise.reject(new Error('Unknown Antigravity permission mode.'));
+    const next = this.modeChange.then(() => this.applyPermissionMode(modeId));
+    this.modeChange = next.catch(() => undefined);
+    return next;
+  }
+
+  private async applyPermissionMode(modeId: string): Promise<void> {
     await this.ready;
+    if (this.permissionMode === modeId) return;
     if ((modeId === BYPASS_MODE) !== (this.permissionMode === BYPASS_MODE)) {
       try {
         await this.restart(modeId);
@@ -258,18 +269,21 @@ export class AntigravitySession implements CliSession {
       await this.request('session/load', {
         sessionId: this.sessionId,
         cwd: this.options.cwd,
-        mcpServers: [],
+        mcpServers: acpMcpServers(this.options.mcpServers),
       });
     } finally {
       this.history = undefined;
     }
     if (modeId !== BYPASS_MODE)
       await this.request('session/set_mode', { sessionId: this.sessionId, modeId });
+    if (this.model) await this.writeOption('model', this.model);
+    if (this.effort) await this.writeOption('thought_level', this.effort);
   }
 
   async setEffort(effortId: string): Promise<void> {
     if (!ANTIGRAVITY_EFFORT_LEVELS.some((level) => level.id === effortId))
       throw new Error('Unknown Antigravity effort level.');
+    this.effort = effortId;
     await this.setOption('thought_level', effortId);
   }
 
@@ -289,6 +303,7 @@ export class AntigravitySession implements CliSession {
   }
 
   setModel(modelId: string): Promise<void> {
+    this.model = modelId;
     return this.setOption('model', modelId);
   }
 
@@ -301,6 +316,11 @@ export class AntigravitySession implements CliSession {
 
   private async setOption(configId: string, value: string): Promise<void> {
     await this.ready;
+    await this.modeChange;
+    await this.writeOption(configId, value);
+  }
+
+  private async writeOption(configId: string, value: string): Promise<void> {
     await this.request('session/set_config_option', {
       sessionId: this.sessionId,
       configId,
