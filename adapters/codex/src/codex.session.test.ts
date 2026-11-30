@@ -319,7 +319,14 @@ describe('CodexSession', () => {
         data: [
           {
             items: [
-              { id: 'u1', type: 'userMessage', content: [{ type: 'text', text: 'Question' }] },
+              {
+                id: 'u1',
+                type: 'userMessage',
+                content: [
+                  { type: 'text', text: 'Question' },
+                  { type: 'image', url: 'data:image/png;base64,YWJj' },
+                ],
+              },
               {
                 id: 'tool1',
                 type: 'commandExecution',
@@ -350,7 +357,12 @@ describe('CodexSession', () => {
     expect((await events.next()).value).toEqual({
       type: 'history',
       messages: [
-        { id: 'u1', role: 'user', text: 'Question' },
+        {
+          id: 'u1',
+          role: 'user',
+          text: 'Question',
+          images: [{ mimeType: 'image/png', data: 'YWJj' }],
+        },
         {
           id: 'tool1',
           role: 'tool',

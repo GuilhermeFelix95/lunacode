@@ -8,3 +8,4 @@ export * from './models';
 export * from './permissions';
 export * from './mcp';
 export * from './session';
+export * from './acp-elicitation';

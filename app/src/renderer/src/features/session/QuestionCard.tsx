@@ -10,6 +10,7 @@ export interface AskQuestion {
   header?: string;
   multiSelect: boolean;
   isSecret?: boolean;
+  allowOther: boolean;
   options: { label: string; description?: string }[];
 }
 
@@ -24,6 +25,7 @@ export function parseQuestions(input: Record<string, unknown>): AskQuestion[] | 
       ...(typeof raw.header === 'string' && { header: raw.header }),
       multiSelect: raw.multiSelect === true,
       ...(raw.isSecret === true && { isSecret: true }),
+      allowOther: raw.allowOther !== false,
       options: (raw.options as Record<string, unknown>[]).flatMap((o) =>
         typeof o?.label === 'string'
           ? [
@@ -87,6 +89,7 @@ export function QuestionCard({
     send({
       behavior: 'allow',
       answers: Object.fromEntries(questions.map((q) => [q.question, answerFor(q).join(', ')])),
+      answerLists: Object.fromEntries(questions.map((q) => [q.question, answerFor(q)])),
     });
 
   return (
@@ -118,15 +121,17 @@ export function QuestionCard({
                 </span>
               </label>
             ))}
-            <label className={styles.option} data-on={sel.includes(OTHER) || undefined}>
-              <input
-                type={type}
-                name={q.question}
-                checked={sel.includes(OTHER)}
-                onChange={() => toggle(q, OTHER)}
-              />
-              <span>{t('session.question.other')}</span>
-            </label>
+            {q.allowOther && (
+              <label className={styles.option} data-on={sel.includes(OTHER) || undefined}>
+                <input
+                  type={type}
+                  name={q.question}
+                  checked={sel.includes(OTHER)}
+                  onChange={() => toggle(q, OTHER)}
+                />
+                <span>{t('session.question.other')}</span>
+              </label>
+            )}
             {sel.includes(OTHER) && (
               <input
                 type={q.isSecret ? 'password' : 'text'}

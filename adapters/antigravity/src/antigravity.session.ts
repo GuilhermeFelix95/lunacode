@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
-import { acpMcpServers } from '@luna/shared';
+import { acpForm, acpFormResponse, acpMcpServers } from '@luna/shared';
 import type {
   CliSession,
   ImageAttachment,
@@ -71,7 +71,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 const AUTH_REQUIRED = -32000;
 const INITIALIZE = {
   protocolVersion: 1,
-  clientCapabilities: {},
+  clientCapabilities: { elicitation: { form: {} } },
   clientInfo: { name: 'luna', title: 'Luna', version: '0.0.0' },
 };
 
@@ -110,6 +110,10 @@ export class AntigravitySession implements CliSession {
   private readonly approvals = new Map<
     string,
     { rpcId: string | number; options: Array<{ id: string; kind: string }> }
+  >();
+  private readonly forms = new Map<
+    string,
+    { rpcId: string | number; fields: NonNullable<ReturnType<typeof acpForm>>['fields'] }
   >();
   private nextId = 0;
   private sessionId = '';
@@ -190,6 +194,12 @@ export class AntigravitySession implements CliSession {
   }
 
   respondToPermission(requestId: string, decision: PermissionDecision): void {
+    const form = this.forms.get(requestId);
+    if (form) {
+      this.forms.delete(requestId);
+      this.write({ id: form.rpcId, result: acpFormResponse(form.fields, decision) });
+      return;
+    }
     const approval = this.approvals.get(requestId);
     if (!approval) return;
     this.approvals.delete(requestId);
@@ -392,6 +402,27 @@ export class AntigravitySession implements CliSession {
     }
     const params = object(msg.params);
     if (typeof msg.id === 'string' || typeof msg.id === 'number') {
+      if (method === 'elicitation/create' && params.sessionId === this.sessionId) {
+        const form = acpForm(params);
+        if (!form) {
+          this.write({ id: msg.id, result: { action: 'decline' } });
+          return;
+        }
+        const requestId = `agy-form-${String(msg.id)}`;
+        this.forms.set(requestId, { rpcId: msg.id, fields: form.fields });
+        this.flushReply();
+        this.out.push({
+          type: 'permission_request',
+          request: {
+            id: requestId,
+            toolName: 'AskUserQuestion',
+            input: { questions: form.questions },
+            canAlwaysAllow: false,
+            ...(typeof params.toolCallId === 'string' && { toolCallId: params.toolCallId }),
+          },
+        });
+        return;
+      }
       if (method === 'session/request_permission' && params.sessionId === this.sessionId) {
         this.onPermission(msg.id, params);
       } else this.write({ id: msg.id, error: { code: -32601, message: 'Unsupported request' } });
