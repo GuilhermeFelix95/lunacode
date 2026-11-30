@@ -53,7 +53,12 @@ interface SessionsStore {
   setDraftText(localId: string, text: string): void;
   retryRestore(localId: string, folder?: string): Promise<void>;
   locateProject(localId: string, cwd: string): Promise<void>;
-  start(cliId: string, cwd: string, permissionMode?: string): Promise<void>;
+  start(
+    cliId: string,
+    cwd: string,
+    permissionMode?: string,
+    options?: { model?: string | null; effort?: string | null },
+  ): Promise<void>;
   select(localId: string): void;
   handleEvent(envelope: SessionEnvelope): void;
   /** `text` is shown in the chat; `outgoing` (when given) is what the CLI receives instead. */
@@ -224,15 +229,15 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
       await get().retryRestore(localId, cwd);
     },
 
-    async start(cliId, cwd, permissionMode) {
+    async start(cliId, cwd, permissionMode, options) {
       const localId = crypto.randomUUID();
       const entry: SessionEntry = {
         ...initialSessionState(permissionMode ?? null),
         localId,
         cliId,
         cwd,
-        effort: null,
-        model: null,
+        effort: options?.effort ?? null,
+        model: options?.model ?? null,
         draftText: '',
         draft: true,
         connected: false,

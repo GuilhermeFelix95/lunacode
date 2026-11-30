@@ -1,3 +1,7 @@
+import { randomUUID } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { IpcChannel } from '@luna/shared';
 import type { ComputerControl } from '../../services/computer-control.service';
 import type { OrchestratorService } from '../../services/orchestrator.service';
@@ -41,6 +45,13 @@ export function registerSessionHandlers(
     sessions.listModelsFor(req.cliId, req.cwd),
   );
   handle(IpcChannel.SessionSetModel, trusted, (req) => sessions.setModel(req.localId, req.modelId));
+  handle(IpcChannel.SessionSaveHandoffTranscript, trusted, async (req) => {
+    const dir = join(tmpdir(), 'luna-handoffs');
+    await mkdir(dir, { recursive: true });
+    const path = join(dir, `handoff-${Date.now()}-${randomUUID().slice(0, 8)}.md`);
+    await writeFile(path, req.content, 'utf8');
+    return { path };
+  });
   handle(IpcChannel.SessionClose, trusted, (req) => {
     sessions.close(req.localId);
     orchestrator.clearSession(req.localId);

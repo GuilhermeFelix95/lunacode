@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildHandoffBrief, touchedFiles } from './handoff';
+import {
+  buildFullTranscript,
+  buildFullTranscriptHandoffPrompt,
+  buildHandoffBrief,
+  touchedFiles,
+} from './handoff';
 import type { ChatItem } from './session.reducer';
 
 const items: ChatItem[] = [
@@ -33,5 +38,23 @@ describe('handoff brief', () => {
       text: 'x'.repeat(5000),
     }));
     expect(buildHandoffBrief(big, 'A', '/p').length).toBeLessThanOrEqual(12_000);
+  });
+
+  it('builds a full transcript and a prompt referencing the transcript path', () => {
+    const transcript = buildFullTranscript(items, 'Claude Code', 'C:/proj');
+    expect(transcript).toContain('# Session Transcript (Claude Code)');
+    expect(transcript).toContain('### Tool: Edit (src/Login.tsx)');
+    expect(transcript).toContain('## Error\nUsage limit reached');
+
+    const prompt = buildFullTranscriptHandoffPrompt(
+      '/tmp/handoff.md',
+      items,
+      'Claude Code',
+      'C:/proj',
+      'Focus on tests next',
+    );
+    expect(prompt).toContain('/tmp/handoff.md');
+    expect(prompt).toContain('Focus on tests next');
+    expect(prompt).toContain('- src/Login.tsx');
   });
 });
