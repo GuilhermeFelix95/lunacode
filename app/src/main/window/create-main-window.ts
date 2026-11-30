@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BrowserWindow, nativeImage } from 'electron';
 import { applyNavigationGuards } from '../security/navigation-guard';
@@ -13,18 +14,18 @@ export interface MainWindowOptions {
   isDev: boolean;
 }
 
-function resolveWindowIcon(isDev: boolean): Electron.NativeImage | undefined {
+function resolveWindowIconPath(isDev: boolean): string | undefined {
   const ext = process.platform === 'win32' ? 'ico' : 'png';
   const file = isDev ? `icon-dev.${ext}` : `icon.${ext}`;
   const iconPath = isDev
     ? join(__dirname, '../../resources', file)
     : join(process.resourcesPath, file);
-  const icon = nativeImage.createFromPath(iconPath);
-  return icon.isEmpty() ? undefined : icon;
+  return existsSync(iconPath) ? iconPath : undefined;
 }
 
 export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): BrowserWindow {
-  const icon = resolveWindowIcon(isDev);
+  const iconPath = resolveWindowIconPath(isDev);
+  const nativeIcon = iconPath ? nativeImage.createFromPath(iconPath) : undefined;
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -32,19 +33,20 @@ export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): 
     minHeight: 600,
     show: false,
     title: 'Luna',
-    ...(icon && { icon }),
+    ...(iconPath && { icon: process.platform === 'win32' ? iconPath : nativeIcon }),
     titleBarStyle: 'hidden',
     // Colors are replaced by the renderer as soon as the theme is applied.
     titleBarOverlay: { color: '#00000000', symbolColor: '#808080', height: TITLE_BAR_HEIGHT },
     webPreferences: secureWebPreferences(join(__dirname, '../preload/index.js')),
   });
 
-  if (icon && process.platform === 'win32') {
-    win.setIcon(icon);
-  }
-
   applyNavigationGuards(win.webContents, trustedOrigins);
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => {
+    if (nativeIcon && !nativeIcon.isEmpty() && process.platform === 'win32') {
+      win.setIcon(nativeIcon);
+    }
+    win.show();
+  });
 
   const devServerUrl = process.env['ELECTRON_RENDERER_URL'];
   if (devServerUrl) void win.loadURL(devServerUrl);
