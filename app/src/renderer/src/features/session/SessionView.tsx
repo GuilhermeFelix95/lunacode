@@ -150,9 +150,17 @@ export function SessionView({
               switch (item.kind) {
                 case 'user':
                   return (
-                    <p key={item.id} className={styles.user}>
+                    <div key={item.id} className={styles.user}>
                       {item.text}
-                    </p>
+                      {item.images?.map((image, index) => (
+                        <img
+                          key={index}
+                          className={styles.chatImage}
+                          src={`data:${image.mimeType};base64,${image.data}`}
+                          alt={t('session.image')}
+                        />
+                      ))}
+                    </div>
                   );
                 case 'assistant':
                   return (

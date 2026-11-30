@@ -1,4 +1,10 @@
-import type { CommandInfo, ModelInfo, PermissionDecision, UsageInfo } from '../adapter';
+import type {
+  CommandInfo,
+  ImageAttachment,
+  ModelInfo,
+  PermissionDecision,
+  UsageInfo,
+} from '../adapter';
 import type {
   OrchestratorConfigChangedEvent,
   OrchestratorSessionConfig,
@@ -120,7 +126,10 @@ export interface IpcContract {
     response: void;
   };
   [IpcChannel.SessionStart]: { request: StartSessionRequest; response: { localId: string } };
-  [IpcChannel.SessionSend]: { request: { localId: string; text: string }; response: void };
+  [IpcChannel.SessionSend]: {
+    request: { localId: string; text: string; images?: ImageAttachment[] };
+    response: void;
+  };
   [IpcChannel.SessionRespondPermission]: {
     request: { localId: string; requestId: string; decision: PermissionDecision };
     response: void;
@@ -327,7 +336,7 @@ export interface LunaApi {
   };
   session: {
     start(request: StartSessionRequest): Promise<{ localId: string }>;
-    send(localId: string, text: string): Promise<void>;
+    send(localId: string, text: string, images?: ImageAttachment[]): Promise<void>;
     respondToPermission(
       localId: string,
       requestId: string,

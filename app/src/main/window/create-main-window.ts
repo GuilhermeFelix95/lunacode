@@ -40,6 +40,14 @@ export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): 
     webPreferences: secureWebPreferences(join(__dirname, '../preload/index.js')),
   });
 
+  if (process.platform === 'win32' && iconPath) {
+    win.setAppDetails({
+      appId: isDev ? 'dev.lunacode.app.dev' : 'dev.lunacode.app',
+      appIconPath: iconPath,
+      appIconIndex: 0,
+    });
+  }
+
   applyNavigationGuards(win.webContents, trustedOrigins);
   win.once('ready-to-show', () => {
     if (nativeIcon && !nativeIcon.isEmpty() && process.platform === 'win32') {

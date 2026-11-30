@@ -11,6 +11,12 @@ export interface McpServerConfig {
   headers: Record<string, string>;
 }
 
+/** An image supplied by the user, encoded without a data URL prefix. */
+export interface ImageAttachment {
+  mimeType: 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp';
+  data: string;
+}
+
 export interface StartSessionOptions {
   cwd: string;
   /** One of the ids from `CliAdapter.permissionModes`. */
@@ -25,7 +31,7 @@ export interface StartSessionOptions {
 export interface CliSession {
   /** Single-consumer stream; ends when the session is closed. */
   events(): AsyncIterable<SessionEvent>;
-  send(text: string): void;
+  send(text: string, images?: ImageAttachment[]): void;
   respondToPermission(requestId: string, decision: PermissionDecision): void;
   /** Stops the current turn, keeping the session open. */
   interrupt(): Promise<void>;

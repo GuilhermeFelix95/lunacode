@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { PermissionDecision, SessionEnvelope } from '@luna/shared';
+import type { ImageAttachment, PermissionDecision, SessionEnvelope } from '@luna/shared';
 import { luna } from '../../ipc/luna';
 import { useOrchestratorStore } from '../orchestrator/orchestrator.store';
 import { useWorkspaceStore } from '../workspace/workspace.store';
@@ -15,6 +15,7 @@ export interface QueuedMessage {
   id: string;
   text: string;
   outgoing?: string;
+  images?: ImageAttachment[];
 }
 
 export interface SessionEntry extends SessionState {
@@ -56,10 +57,10 @@ interface SessionsStore {
   select(localId: string): void;
   handleEvent(envelope: SessionEnvelope): void;
   /** `text` is shown in the chat; `outgoing` (when given) is what the CLI receives instead. */
-  send(localId: string, text: string, outgoing?: string): Promise<void>;
+  send(localId: string, text: string, outgoing?: string, images?: ImageAttachment[]): Promise<void>;
   respond(localId: string, requestId: string, decision: PermissionDecision): Promise<void>;
   /** Holds a message until the agent is free. */
-  enqueue(localId: string, text: string, outgoing?: string): void;
+  enqueue(localId: string, text: string, outgoing?: string, images?: ImageAttachment[]): void;
   removeQueued(localId: string, id: string): void;
   /** Stops the current turn and sends this queued message next. */
   sendNow(localId: string, id: string): Promise<void>;
@@ -265,11 +266,16 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
       const next = get().sessions[localId]?.queue[0];
       if (!next) return;
       get().removeQueued(localId, next.id);
-      void get().send(localId, next.text, next.outgoing);
+      void get().send(localId, next.text, next.outgoing, next.images);
     },
 
-    enqueue(localId, text, outgoing) {
-      const item: QueuedMessage = { id: crypto.randomUUID(), text, ...(outgoing && { outgoing }) };
+    enqueue(localId, text, outgoing, images) {
+      const item: QueuedMessage = {
+        id: crypto.randomUUID(),
+        text,
+        ...(outgoing && { outgoing }),
+        ...(images?.length && { images }),
+      };
       update(localId, (s) => ({ ...s, queue: [...s.queue, item] }));
     },
 
@@ -285,10 +291,10 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
       await get().interrupt(localId);
     },
 
-    async send(localId, text, outgoing) {
+    async send(localId, text, outgoing, images) {
       const session = get().sessions[localId];
       if (!session || session.restoring || session.restoreError) return;
-      update(localId, (s) => ({ ...s, ...addUserMessage(s, text) }));
+      update(localId, (s) => ({ ...s, ...addUserMessage(s, text, images) }));
       try {
         if (session.draft) {
           await luna.session.start({
@@ -310,7 +316,8 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
         const finalText = useOrchestratorStore
           .getState()
           .decorateOutgoing(localId, outgoing ?? text);
-        await luna.session.send(localId, finalText);
+        if (images?.length) await luna.session.send(localId, finalText, images);
+        else await luna.session.send(localId, finalText);
       } catch {
         update(localId, (s) => ({ ...s, busy: false, restoreError: 'start' }));
       }

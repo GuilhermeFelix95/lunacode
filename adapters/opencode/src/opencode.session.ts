@@ -1,9 +1,10 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { AsyncQueue } from '@luna/adapter-core';
-import { acpMcpServers } from '@luna/shared';
+import { acpForm, acpFormResponse, acpMcpServers } from '@luna/shared';
 import type {
   CliSession,
+  ImageAttachment,
   CommandInfo,
   ModelInfo,
   PermissionDecision,
@@ -40,7 +41,7 @@ const text = (value: unknown): string => (typeof value === 'string' ? value : ''
 
 const INITIALIZE = {
   protocolVersion: 1,
-  clientCapabilities: {},
+  clientCapabilities: { elicitation: { form: {} } },
   clientInfo: { name: 'luna', title: 'Luna', version: '0.0.0' },
 };
 
@@ -93,6 +94,10 @@ export class OpenCodeSession implements CliSession {
     string,
     { rpcId: string | number; options: Array<{ id: string; kind: string }> }
   >();
+  private readonly forms = new Map<
+    string,
+    { rpcId: string | number; fields: NonNullable<ReturnType<typeof acpForm>>['fields'] }
+  >();
   /** Tool calls the CLI announced; the full arguments only arrive in later updates. */
   private readonly calls = new Map<string, { name: string; announced: boolean }>();
   private nextId = 0;
@@ -136,12 +141,19 @@ export class OpenCodeSession implements CliSession {
     return this.out;
   }
 
-  send(prompt: string): void {
+  send(prompt: string, images: ImageAttachment[] = []): void {
     void this.ready
       .then(() =>
         this.request('session/prompt', {
           sessionId: this.sessionId,
-          prompt: [{ type: 'text', text: prompt }],
+          prompt: [
+            { type: 'text', text: prompt },
+            ...images.map((image) => ({
+              type: 'image',
+              mimeType: image.mimeType,
+              data: image.data,
+            })),
+          ],
         }),
       )
       .then((result) => {
@@ -160,6 +172,12 @@ export class OpenCodeSession implements CliSession {
   }
 
   respondToPermission(requestId: string, decision: PermissionDecision): void {
+    const form = this.forms.get(requestId);
+    if (form) {
+      this.forms.delete(requestId);
+      this.write({ id: form.rpcId, result: acpFormResponse(form.fields, decision) });
+      return;
+    }
     const approval = this.approvals.get(requestId);
     if (!approval) return;
     this.approvals.delete(requestId);
@@ -324,6 +342,27 @@ export class OpenCodeSession implements CliSession {
     }
     const params = object(msg.params);
     if (typeof msg.id === 'string' || typeof msg.id === 'number') {
+      if (method === 'elicitation/create' && params.sessionId === this.sessionId) {
+        const form = acpForm(params);
+        if (!form) {
+          this.write({ id: msg.id, result: { action: 'decline' } });
+          return;
+        }
+        const requestId = `oc-form-${String(msg.id)}`;
+        this.forms.set(requestId, { rpcId: msg.id, fields: form.fields });
+        this.flushReply();
+        this.out.push({
+          type: 'permission_request',
+          request: {
+            id: requestId,
+            toolName: 'AskUserQuestion',
+            input: { questions: form.questions },
+            canAlwaysAllow: false,
+            ...(typeof params.toolCallId === 'string' && { toolCallId: params.toolCallId }),
+          },
+        });
+        return;
+      }
       if (method === 'session/request_permission' && params.sessionId === this.sessionId) {
         this.onPermission(msg.id, params);
       } else this.write({ id: msg.id, error: { code: -32601, message: 'Unsupported request' } });
@@ -435,6 +474,29 @@ export class OpenCodeSession implements CliSession {
   private replay(kind: string, update: JsonObject): void {
     const history = this.history;
     if (!history) return;
+    const block = object(update.content);
+    if (
+      kind === 'user_message_chunk' &&
+      block.type === 'image' &&
+      typeof block.data === 'string' &&
+      ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(String(block.mimeType))
+    ) {
+      const image: ImageAttachment = {
+        mimeType: block.mimeType as ImageAttachment['mimeType'],
+        data: block.data,
+      };
+      const last = history[history.length - 1];
+      if (last?.role === 'user' && last.id.startsWith('oc-replay-text'))
+        (last.images ??= []).push(image);
+      else
+        history.push({
+          id: `oc-replay-text-${history.length}`,
+          role: 'user',
+          text: '',
+          images: [image],
+        });
+      return;
+    }
     const chunk = text(object(update.content).text);
     const role = kind === 'user_message_chunk' ? 'user' : 'assistant';
     if ((kind === 'user_message_chunk' || kind === 'agent_message_chunk') && chunk) {

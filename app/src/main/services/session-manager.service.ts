@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   CliSession,
+  ImageAttachment,
   CommandInfo,
   McpServerConfig,
   ModelInfo,
@@ -76,8 +77,19 @@ export class SessionManager {
     }
   }
 
-  send(localId: string, text: string): void {
-    this.require(localId).send(text);
+  send(localId: string, text: string, images?: ImageAttachment[]): void {
+    if (
+      images?.some(
+        (image) =>
+          !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(image.mimeType) ||
+          typeof image.data !== 'string' ||
+          image.data.length > 14_000_000 ||
+          !/^[A-Za-z0-9+/]*={0,2}$/.test(image.data),
+      )
+    )
+      throw new Error('Invalid image attachment');
+    if (images?.length) this.require(localId).send(text, images);
+    else this.require(localId).send(text);
   }
 
   emitLocalEvent(localId: string, event: SessionEvent): void {

@@ -53,6 +53,57 @@ describe('AntigravitySession', () => {
     return { session, events };
   }
 
+  it('sends image attachments as ACP content', async () => {
+    const { session, events } = await start();
+    emit({ id: 2, result: NEW });
+    await events.next();
+    session.send('Look', [{ mimeType: 'image/png', data: 'YWJj' }]);
+    await tick();
+    expect(sent.at(-1)).toMatchObject({
+      method: 'session/prompt',
+      params: {
+        prompt: [
+          { type: 'text', text: 'Look' },
+          { type: 'image', mimeType: 'image/png', data: 'YWJj' },
+        ],
+      },
+    });
+    session.close();
+  });
+
+  it('relays an ACP form through the question selector', async () => {
+    const { session, events } = await start();
+    emit({ id: 2, result: NEW });
+    await events.next();
+    emit({
+      id: 'form',
+      method: 'elicitation/create',
+      params: {
+        sessionId: 's1',
+        mode: 'form',
+        requestedSchema: {
+          type: 'object',
+          properties: { style: { type: 'string', enum: ['blue', 'red'] } },
+        },
+      },
+    });
+    const event = (await events.next()).value;
+    expect(event).toMatchObject({
+      type: 'permission_request',
+      request: { toolName: 'AskUserQuestion' },
+    });
+    if (event?.type !== 'permission_request') throw new Error('Expected question');
+    session.respondToPermission(event.request.id, {
+      behavior: 'allow',
+      answerLists: { 'style (style)': ['red'] },
+    });
+    expect(sent.at(-1)).toMatchObject({
+      id: 'form',
+      result: { action: 'accept', content: { style: 'red' } },
+    });
+    session.close();
+  });
+
   it('starts a session, streams a turn and relays the approval decision', async () => {
     const { session, events } = await start();
     expect(sent[1]?.method).toBe('session/new');

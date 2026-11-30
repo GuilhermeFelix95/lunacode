@@ -36,6 +36,25 @@ describe('session reducer', () => {
     expect(s.items.map((i) => i.kind)).toEqual(['user', 'assistant']);
   });
 
+  it('keeps partial assistant text when a turn ends before the final message', () => {
+    let s = addUserMessage(initialSessionState(null), 'run');
+    s = applySessionEvent(s, { type: 'text_delta', text: 'Partial response' });
+    s = applySessionEvent(s, { type: 'turn_completed', isError: true });
+    expect(s.streaming).toBe('');
+    expect(s.items.at(-1)).toMatchObject({ kind: 'assistant', text: 'Partial response' });
+  });
+
+  it('keeps partial text before an error without duplicating it at turn completion', () => {
+    let s = addUserMessage(initialSessionState(null), 'run');
+    s = applySessionEvent(s, { type: 'text_delta', text: 'Partial response' });
+    s = applySessionEvent(s, { type: 'error', message: 'Connection failed' });
+    s = applySessionEvent(s, { type: 'turn_completed', isError: true });
+    expect(s.items.slice(-2)).toMatchObject([
+      { kind: 'assistant', text: 'Partial response' },
+      { kind: 'error', message: 'Connection failed' },
+    ]);
+  });
+
   it('attaches tool results to their call', () => {
     let s = initialSessionState(null);
     s = applySessionEvent(s, { type: 'tool_call', id: 't1', name: 'Read', input: {} });

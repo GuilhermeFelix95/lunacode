@@ -18,7 +18,7 @@ export function registerSessionHandlers(
   handle(IpcChannel.SessionSend, trusted, (req) => {
     // A new message from the user ends a stop: they are back in charge of what the agent may do.
     computerControl.resume();
-    sessions.send(req.localId, req.text);
+    sessions.send(req.localId, req.text, req.images);
   });
   handle(IpcChannel.SessionRespondPermission, trusted, (req) =>
     sessions.respondToPermission(req.localId, req.requestId, req.decision),

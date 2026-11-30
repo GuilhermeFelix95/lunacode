@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowUp, Globe, LayoutTemplate, MousePointer2, Slash, Square, X } from 'lucide-react';
-import type { CommandInfo } from '@luna/shared';
+import type { CommandInfo, ImageAttachment } from '@luna/shared';
 import { Button } from '../../components/Button/Button';
 import { luna } from '../../ipc/luna';
 import { useClis } from '../cli/use-clis';
@@ -91,6 +91,35 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
   const interrupt = useSessionStore((s) => s.interrupt);
   const setDraftText = useSessionStore((s) => s.setDraftText);
   const text = session.draftText;
+  const [images, setImages] = useState<ImageAttachment[]>([]);
+  const [imageError, setImageError] = useState(false);
+  useEffect(() => {
+    setImages([]);
+    setImageError(false);
+  }, [session.localId]);
+  const addImages = (files: FileList | File[]): void => {
+    for (const file of Array.from(files)) {
+      if (
+        !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(file.type) ||
+        file.size > 10 * 1024 * 1024
+      ) {
+        setImageError(true);
+        continue;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== 'string') return;
+        const data = reader.result.split(',')[1];
+        if (data)
+          setImages((current) => [
+            ...current,
+            { mimeType: file.type as ImageAttachment['mimeType'], data },
+          ]);
+      };
+      reader.onerror = () => setImageError(true);
+      reader.readAsDataURL(file);
+    }
+  };
   const [index, setIndex] = useState(0);
   const [dismissed, setDismissed] = useState(false);
   const query = slashQuery(text);
@@ -141,17 +170,21 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
     setDraftText(session.localId, insert);
     setIndex(0);
   };
-  const canSend = text.trim().length > 0 && !session.restoring && !session.restoreError;
+  const canSend =
+    (text.trim().length > 0 || images.length > 0) && !session.restoring && !session.restoreError;
 
   const submit = (): void => {
     if (!canSend) return;
     const value = text.trim();
+    const attached = images;
+    setImages([]);
+    setImageError(false);
     setDraftText(session.localId, '');
     // While the agent works the message waits in the queue; otherwise it goes out now.
     const deliver = (outgoing?: string): void =>
       session.busy
-        ? enqueue(session.localId, value, outgoing)
-        : void send(session.localId, value, outgoing);
+        ? enqueue(session.localId, value, outgoing, attached)
+        : void send(session.localId, value, outgoing, attached);
     if (isPluginCommand(value)) {
       void luna.plugins.drafts().then((r) => deliver(pluginPrompt(value, r.dir, r.docs)));
       return;
@@ -215,7 +248,16 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.box}>
+      <div
+        className={styles.box}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes('Files')) e.preventDefault();
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          addImages(e.dataTransfer.files);
+        }}
+      >
         {menuOpen && (
           <SlashMenu
             commands={matches}
@@ -248,6 +290,23 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
             ))}
           </ul>
         )}
+        {images.length > 0 && (
+          <div className={styles.images}>
+            {images.map((image, i) => (
+              <div className={styles.image} key={i}>
+                <img src={`data:${image.mimeType};base64,${image.data}`} alt={t('session.image')} />
+                <button
+                  type="button"
+                  aria-label={t('session.removeImage')}
+                  onClick={() => setImages((current) => current.filter((_, index) => index !== i))}
+                >
+                  <X size={14} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        {imageError && <p role="alert">{t('session.imageError')}</p>}
         <div className={styles.field}>
           {chip && (
             <span className={styles.chip} data-luna={chip.origin === 'luna' || undefined}>
@@ -275,6 +334,13 @@ export function Composer({ session, cliName }: { session: SessionEntry; cliName:
               setDismissed(false);
             }}
             onKeyDown={onKeyDown}
+            onPaste={(e) => {
+              const files = Array.from(e.clipboardData.files);
+              if (files.length) {
+                e.preventDefault();
+                addImages(files);
+              }
+            }}
             placeholder={chip ? '' : t('session.placeholder', { cli: cliName })}
             aria-label={t('session.placeholder', { cli: cliName })}
           />
