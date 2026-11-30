@@ -162,6 +162,10 @@ export interface IpcContract {
     request: { localId: string; modelId: string };
     response: void;
   };
+  [IpcChannel.SessionSaveHandoffTranscript]: {
+    request: { content: string };
+    response: { path: string };
+  };
   [IpcChannel.SessionClose]: { request: { localId: string }; response: void };
   [IpcChannel.TerminalShells]: { request: void; response: TerminalShell[] };
   [IpcChannel.TerminalCreate]: { request: TerminalCreateRequest; response: TerminalCreateResult };
@@ -354,6 +358,7 @@ export interface LunaApi {
     listModels(localId: string): Promise<ModelInfo[]>;
     listModelsFor(cliId: string, cwd: string): Promise<ModelInfo[]>;
     setModel(localId: string, modelId: string): Promise<void>;
+    saveHandoffTranscript(content: string): Promise<{ path: string }>;
     close(localId: string): Promise<void>;
     /** Subscribes to session events; returns an unsubscribe function. */
     onEvent(listener: (envelope: SessionEnvelope) => void): () => void;

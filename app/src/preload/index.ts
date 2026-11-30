@@ -161,6 +161,8 @@ const api: LunaApi = {
       ipcRenderer.invoke(IpcChannel.SessionListModelsFor, { cliId, cwd }),
     setModel: (localId, modelId) =>
       ipcRenderer.invoke(IpcChannel.SessionSetModel, { localId, modelId }),
+    saveHandoffTranscript: (content) =>
+      ipcRenderer.invoke(IpcChannel.SessionSaveHandoffTranscript, { content }),
     close: (localId) => ipcRenderer.invoke(IpcChannel.SessionClose, { localId }),
     onEvent: (listener) => {
       const wrapped = (_event: unknown, envelope: SessionEnvelope): void => listener(envelope);

@@ -49,6 +49,7 @@ export const IpcChannel = {
   SessionListModels: 'session:list-models',
   SessionListModelsFor: 'session:list-models-for',
   SessionSetModel: 'session:set-model',
+  SessionSaveHandoffTranscript: 'session:save-handoff-transcript',
   SessionClose: 'session:close',
   TerminalShells: 'terminal:shells',
   TerminalCreate: 'terminal:create',
