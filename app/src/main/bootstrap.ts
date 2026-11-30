@@ -45,7 +45,7 @@ import { handlePluginScheme, registerPluginScheme } from './security/plugin-prot
 import { createTrustedOrigins } from './security/trusted-origins';
 import { createBrowserView } from './window/browser-view';
 import { createComputerOverlay } from './window/computer-overlay';
-import { createMainWindow } from './window/create-main-window';
+import { createMainWindow, WINDOWS_APP_ID } from './window/create-main-window';
 import { guardClose } from './window/guard-close';
 
 /** Composition root: builds services, wires IPC and opens the first window. */
@@ -57,7 +57,7 @@ export async function bootstrap(): Promise<void> {
 
   const isDev = !app.isPackaged;
   if (process.platform === 'win32') {
-    app.setAppUserModelId(isDev ? 'dev.lunacode.app.dev' : 'dev.lunacode.app');
+    app.setAppUserModelId(isDev ? 'dev.lunacode.app.dev' : WINDOWS_APP_ID);
   }
   registerPluginScheme();
   await app.whenReady();

@@ -7,6 +7,7 @@ import { secureWebPreferences } from '../security/web-preferences';
 
 /** Height of the top bar the window controls are drawn over. */
 export const TITLE_BAR_HEIGHT = 40;
+export const WINDOWS_APP_ID = 'dev.lunacode.desktop';
 
 export interface MainWindowOptions {
   trustedOrigins: TrustedOrigins;
@@ -42,7 +43,7 @@ export function createMainWindow({ trustedOrigins, isDev }: MainWindowOptions): 
 
   if (process.platform === 'win32' && iconPath) {
     win.setAppDetails({
-      appId: isDev ? 'dev.lunacode.app.dev' : 'dev.lunacode.app',
+      appId: isDev ? 'dev.lunacode.app.dev' : WINDOWS_APP_ID,
       appIconPath: iconPath,
       appIconIndex: 0,
     });
