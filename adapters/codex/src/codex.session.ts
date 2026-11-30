@@ -290,22 +290,20 @@ export class CodexSession implements CliSession {
           if (item.type === 'agentMessage' && typeof item.text === 'string') {
             const questions =
               item.delivery === 'async' && Array.isArray(item.questions)
-                ? item.questions
-                    .map(object)
-                    .flatMap((question) =>
-                      typeof question.title === 'string'
-                        ? [
-                            {
-                              title: question.title,
-                              options: Array.isArray(question.options)
-                                ? question.options.filter(
-                                    (option): option is string => typeof option === 'string',
-                                  )
-                                : [],
-                            },
-                          ]
-                        : [],
-                    )
+                ? item.questions.map(object).flatMap((question) =>
+                    typeof question.title === 'string'
+                      ? [
+                          {
+                            title: question.title,
+                            options: Array.isArray(question.options)
+                              ? question.options.filter(
+                                  (option): option is string => typeof option === 'string',
+                                )
+                              : [],
+                          },
+                        ]
+                      : [],
+                  )
                 : [];
             messages.push({
               id: item.id,
@@ -457,22 +455,20 @@ export class CodexSession implements CliSession {
       ) {
         const questions =
           item.delivery === 'async' && Array.isArray(item.questions)
-            ? item.questions
-                .map(object)
-                .flatMap((question) =>
-                  typeof question.title === 'string'
-                    ? [
-                        {
-                          title: question.title,
-                          options: Array.isArray(question.options)
-                            ? question.options.filter(
-                                (option): option is string => typeof option === 'string',
-                              )
-                            : [],
-                        },
-                      ]
-                    : [],
-                )
+            ? item.questions.map(object).flatMap((question) =>
+                typeof question.title === 'string'
+                  ? [
+                      {
+                        title: question.title,
+                        options: Array.isArray(question.options)
+                          ? question.options.filter(
+                              (option): option is string => typeof option === 'string',
+                            )
+                          : [],
+                      },
+                    ]
+                  : [],
+              )
             : [];
         this.out.push({
           type: 'message',
