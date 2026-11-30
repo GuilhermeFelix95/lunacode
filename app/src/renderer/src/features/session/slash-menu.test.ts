@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CommandInfo } from '@luna/shared';
-import { filterCommands, slashQuery } from './slash-menu';
+import { filterCommands, insertSlashCommand, slashQuery } from './slash-menu';
 
 const cmd = (name: string): CommandInfo => ({
   name,
@@ -18,6 +18,12 @@ describe('slashQuery', () => {
     expect(slashQuery('hello /x')).toBeNull();
     expect(slashQuery('/a/b')).toBeNull();
     expect(slashQuery('')).toBeNull();
+  });
+
+  it('opens on the leading command at the cursor and preserves the rest of the draft', () => {
+    expect(slashQuery('  /rev review this', 6)).toBe('rev');
+    expect(insertSlashCommand('  /rev review this', 6, '/review ')).toBe('  /review review this');
+    expect(slashQuery('text /rev', 9)).toBeNull();
   });
 });
 
