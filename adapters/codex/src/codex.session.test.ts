@@ -63,6 +63,43 @@ describe('CodexSession', () => {
     });
   });
 
+  it('relays structured questions and returns answers keyed by question id', async () => {
+    const session = new CodexSession('codex', { cwd: '.' });
+    const events = session.events()[Symbol.asyncIterator]();
+    emit(child, { id: 1, result: {} });
+    await tick();
+    emit(child, { id: 2, result: { thread: { id: 'thread-1' }, approvalPolicy: 'on-request' } });
+    await events.next();
+    emit(child, {
+      id: 'question-1',
+      method: 'item/tool/requestUserInput',
+      params: {
+        threadId: 'thread-1',
+        questions: [
+          { id: 'style', question: 'Which style?', options: [{ label: 'Blue', description: '' }] },
+        ],
+      },
+    });
+    const event = (await events.next()).value;
+    expect(event).toMatchObject({
+      type: 'permission_request',
+      request: {
+        toolName: 'AskUserQuestion',
+        input: { questions: [{ question: 'Which style?' }] },
+      },
+    });
+    if (event?.type !== 'permission_request') throw new Error('Expected question');
+    session.respondToPermission(event.request.id, {
+      behavior: 'allow',
+      answers: { 'Which style?': 'Blue' },
+    });
+    expect(sent.at(-1)).toEqual({
+      id: 'question-1',
+      result: { answers: { style: { answers: ['Blue'] } } },
+    });
+    session.close();
+  });
+
   it('starts a thread, streams a turn, and relays approval decisions', async () => {
     const session = new CodexSession('codex', { cwd: '.' });
     const events = session.events()[Symbol.asyncIterator]();

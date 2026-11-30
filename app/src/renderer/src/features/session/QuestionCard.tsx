@@ -9,6 +9,7 @@ export interface AskQuestion {
   question: string;
   header?: string;
   multiSelect: boolean;
+  isSecret?: boolean;
   options: { label: string; description?: string }[];
 }
 
@@ -22,6 +23,7 @@ export function parseQuestions(input: Record<string, unknown>): AskQuestion[] | 
       question: raw.question,
       ...(typeof raw.header === 'string' && { header: raw.header }),
       multiSelect: raw.multiSelect === true,
+      ...(raw.isSecret === true && { isSecret: true }),
       options: (raw.options as Record<string, unknown>[]).flatMap((o) =>
         typeof o?.label === 'string'
           ? [
@@ -127,7 +129,7 @@ export function QuestionCard({
             </label>
             {sel.includes(OTHER) && (
               <input
-                type="text"
+                type={q.isSecret ? 'password' : 'text'}
                 className={styles.text}
                 aria-label={t('session.question.other')}
                 value={other[q.question] ?? ''}
