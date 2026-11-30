@@ -37,6 +37,7 @@ export const IpcChannel = {
   PluginsSetProject: 'plugins:set-project',
   PluginsPanelMessage: 'plugins:panel-message',
   SessionStart: 'session:start',
+  SessionWarm: 'session:warm',
   SessionSend: 'session:send',
   SessionRespondPermission: 'session:respond-permission',
   SessionInterrupt: 'session:interrupt',

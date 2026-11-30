@@ -63,8 +63,9 @@ export function App() {
         </button>
       </div>
     );
-  if (!initialized || clis.isPending) return <p role="status">{t('status.loading')}</p>;
-  if (!onboardingComplete)
+  if (!initialized) return <p role="status">{t('status.loading')}</p>;
+  if (!onboardingComplete) {
+    if (clis.isPending) return <p role="status">{t('status.loading')}</p>;
     return (
       <Onboarding
         clis={clis.data ?? []}
@@ -73,6 +74,7 @@ export function App() {
         onRefresh={() => void clis.refetch()}
       />
     );
+  }
 
   return (
     <>
