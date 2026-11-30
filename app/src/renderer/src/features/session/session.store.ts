@@ -69,6 +69,8 @@ interface SessionsStore {
   removeQueued(localId: string, id: string): void;
   /** Stops the current turn and sends this queued message next. */
   sendNow(localId: string, id: string): Promise<void>;
+  /** Restores a user message back to the draft box and trims later items from the view. */
+  rewindTo(localId: string, itemId: string): void;
   interrupt(localId: string): Promise<void>;
   setPermissionMode(localId: string, modeId: string): Promise<void>;
   setEffort(localId: string, effortId: string): Promise<void>;
@@ -313,6 +315,21 @@ export const useSessionStore = create<SessionsStore>()((set, get) => {
         return item ? { ...s, queue: [item, ...s.queue.filter((q) => q.id !== id)] } : s;
       });
       await get().interrupt(localId);
+    },
+
+    rewindTo(localId, itemId) {
+      update(localId, (s) => {
+        if (s.busy) return s;
+        const idx = s.items.findIndex((i) => i.id === itemId && i.kind === 'user');
+        if (idx < 0) return s;
+        const target = s.items[idx];
+        if (!target || target.kind !== 'user') return s;
+        return {
+          ...s,
+          draftText: target.text,
+          items: s.items.slice(0, idx),
+        };
+      });
     },
 
     async send(localId, text, outgoing, images) {

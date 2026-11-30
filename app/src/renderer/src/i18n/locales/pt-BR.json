@@ -265,9 +265,28 @@
     "scrollToEnd": "Ir para o fim",
     "queue": {
       "title": "Mensagens na fila",
+      "edit": "Editar",
       "sendNow": "Enviar agora",
       "remove": "Remover da fila"
     },
+    "contextUsage": "{{used}} / {{max}} ({{pct}}%)",
+    "toolGroup": {
+      "steps_one": "{{count}} etapa",
+      "steps_other": "{{count}} etapas",
+      "files_one": "{{count}} arquivo alterado",
+      "files_other": "{{count}} arquivos alterados",
+      "error": "Falhou"
+    },
+    "find": {
+      "label": "Buscar na conversa",
+      "placeholder": "Buscar na conversa…",
+      "empty": "Sem resultados",
+      "prev": "Resultado anterior",
+      "next": "Próximo resultado",
+      "close": "Fechar busca"
+    },
+    "rewind": "Voltar e editar",
+    "fork": "Ramificar daqui",
     "removeCommand": "Remover comando"
   },
   "layout": {
