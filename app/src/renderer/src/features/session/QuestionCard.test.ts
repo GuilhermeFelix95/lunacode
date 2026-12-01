@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../ipc/luna', () => ({ luna: {} }));
+
 import { isQuestionsComplete, parseQuestions } from './QuestionCard';
 
 describe('QuestionCard helpers', () => {
