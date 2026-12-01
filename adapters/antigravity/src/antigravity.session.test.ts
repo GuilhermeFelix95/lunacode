@@ -351,7 +351,9 @@ describe('AntigravitySession', () => {
 
   it('preserves mcpServers, model and effort across bypass restart', async () => {
     const { session, events } = await start({
-      mcpServers: [{ name: 'visuals', transport: 'http', url: 'http://127.0.0.1:4000/mcp' }],
+      mcpServers: [
+        { name: 'visuals', transport: 'http', url: 'http://127.0.0.1:4000/mcp', headers: {} },
+      ],
     });
     emit({ id: 2, result: NEW });
     await events.next();

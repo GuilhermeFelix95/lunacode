@@ -11,6 +11,7 @@ export interface AskQuestion {
   multiSelect: boolean;
   isSecret?: boolean;
   allowOther: boolean;
+  required?: boolean;
   options: { label: string; description?: string }[];
 }
 
@@ -20,28 +21,44 @@ export function parseQuestions(input: Record<string, unknown>): AskQuestion[] | 
   const out: AskQuestion[] = [];
   for (const raw of input.questions as Record<string, unknown>[]) {
     if (!raw || typeof raw.question !== 'string' || !Array.isArray(raw.options)) return null;
+    const options = (raw.options as Record<string, unknown>[]).flatMap((o) =>
+      typeof o?.label === 'string'
+        ? [
+            {
+              label: o.label,
+              ...(typeof o.description === 'string' && { description: o.description }),
+            },
+          ]
+        : [],
+    );
     out.push({
       question: raw.question,
       ...(typeof raw.header === 'string' && { header: raw.header }),
       multiSelect: raw.multiSelect === true,
       ...(raw.isSecret === true && { isSecret: true }),
-      allowOther: raw.allowOther !== false,
-      options: (raw.options as Record<string, unknown>[]).flatMap((o) =>
-        typeof o?.label === 'string'
-          ? [
-              {
-                label: o.label,
-                ...(typeof o.description === 'string' && { description: o.description }),
-              },
-            ]
-          : [],
-      ),
+      allowOther: raw.allowOther !== false || options.length === 0,
+      ...(raw.required === false && { required: false }),
+      options,
     });
   }
   return out.length > 0 ? out : null;
 }
 
 const OTHER = '\u0000other';
+
+export function isQuestionsComplete(
+  questions: readonly AskQuestion[],
+  picked: Record<number, string[]>,
+  other: Record<number, string>,
+): boolean {
+  return questions.every((q, i) => {
+    if (q.required === false) return true;
+    const answers = (picked[i] ?? [])
+      .map((v) => (v === OTHER ? (other[i] ?? '').trim() : v))
+      .filter(Boolean);
+    return answers.length > 0;
+  });
+}
 
 /** Answers a question the CLI asks the user; the chosen labels go back to the CLI. */
 export function QuestionCard({
@@ -57,27 +74,33 @@ export function QuestionCard({
 }) {
   const { t } = useTranslation();
   const respond = useSessionStore((s) => s.respond);
-  const [picked, setPicked] = useState<Record<string, string[]>>({});
-  const [other, setOther] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<Record<number, string[]>>(() => {
+    const initial: Record<number, string[]> = {};
+    questions.forEach((q, i) => {
+      if (q.options.length === 0 && q.allowOther) initial[i] = [OTHER];
+    });
+    return initial;
+  });
+  const [other, setOther] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const toggle = (q: AskQuestion, value: string): void =>
+  const toggle = (index: number, q: AskQuestion, value: string): void =>
     setPicked((p) => {
-      const cur = p[q.question] ?? [];
+      const cur = p[index] ?? [];
       const next = q.multiSelect
         ? cur.includes(value)
           ? cur.filter((v) => v !== value)
           : [...cur, value]
         : [value];
-      return { ...p, [q.question]: next };
+      return { ...p, [index]: next };
     });
 
-  const answerFor = (q: AskQuestion): string[] =>
-    (picked[q.question] ?? [])
-      .map((v) => (v === OTHER ? (other[q.question] ?? '').trim() : v))
+  const answerFor = (index: number): string[] =>
+    (picked[index] ?? [])
+      .map((v) => (v === OTHER ? (other[index] ?? '').trim() : v))
       .filter(Boolean);
-  const complete = questions.every((q) => answerFor(q).length > 0);
+  const complete = isQuestionsComplete(questions, picked, other);
 
   const send = (decision: PermissionDecision): void => {
     setBusy(true);
@@ -90,17 +113,18 @@ export function QuestionCard({
   const submit = (): void =>
     send({
       behavior: 'allow',
-      answers: Object.fromEntries(questions.map((q) => [q.question, answerFor(q).join(', ')])),
-      answerLists: Object.fromEntries(questions.map((q) => [q.question, answerFor(q)])),
+      answers: Object.fromEntries(questions.map((q, i) => [q.question, answerFor(i).join(', ')])),
+      answerLists: Object.fromEntries(questions.map((q, i) => [q.question, answerFor(i)])),
     });
 
   return (
     <div className={styles.card} role="group" aria-label={t('session.question.title')}>
-      {questions.map((q) => {
-        const sel = picked[q.question] ?? [];
+      {questions.map((q, index) => {
+        const sel = picked[index] ?? [];
         const type = q.multiSelect ? 'checkbox' : 'radio';
+        const groupName = `${request.id}-${index}`;
         return (
-          <fieldset key={q.question} className={styles.group}>
+          <fieldset key={groupName} className={styles.group}>
             <legend className={styles.question}>
               {q.header && <span className={styles.chip}>{q.header}</span>}
               {q.question}
@@ -113,9 +137,9 @@ export function QuestionCard({
               >
                 <input
                   type={type}
-                  name={q.question}
+                  name={groupName}
                   checked={sel.includes(o.label)}
-                  onChange={() => toggle(q, o.label)}
+                  onChange={() => toggle(index, q, o.label)}
                 />
                 <span>
                   {o.label}
@@ -127,9 +151,9 @@ export function QuestionCard({
               <label className={styles.option} data-on={sel.includes(OTHER) || undefined}>
                 <input
                   type={type}
-                  name={q.question}
+                  name={groupName}
                   checked={sel.includes(OTHER)}
-                  onChange={() => toggle(q, OTHER)}
+                  onChange={() => toggle(index, q, OTHER)}
                 />
                 <span>{t('session.question.other')}</span>
               </label>
@@ -139,8 +163,8 @@ export function QuestionCard({
                 type={q.isSecret ? 'password' : 'text'}
                 className={styles.text}
                 aria-label={t('session.question.other')}
-                value={other[q.question] ?? ''}
-                onChange={(e) => setOther((o) => ({ ...o, [q.question]: e.target.value }))}
+                value={other[index] ?? ''}
+                onChange={(e) => setOther((o) => ({ ...o, [index]: e.target.value }))}
               />
             )}
           </fieldset>
