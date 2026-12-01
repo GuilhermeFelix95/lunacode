@@ -46,4 +46,28 @@ describe('ACP question forms', () => {
       }),
     ).toBeNull();
   });
+
+  it('marks fields not in schema.required as optional and omits unanswered optional fields', () => {
+    const form = acpForm({
+      mode: 'form',
+      requestedSchema: {
+        type: 'object',
+        required: ['choice'],
+        properties: {
+          choice: { type: 'string', title: 'Choice', enum: ['yes', 'no'] },
+          notes: { type: 'string', title: 'Notes' },
+        },
+      },
+    });
+    expect(form?.questions).toMatchObject([
+      { question: 'Choice (choice)', required: true },
+      { question: 'Notes (notes)', required: false, allowOther: true, options: [] },
+    ]);
+    expect(
+      acpFormResponse(form!.fields, {
+        behavior: 'allow',
+        answerLists: { 'Choice (choice)': ['yes'] },
+      }),
+    ).toEqual({ action: 'accept', content: { choice: 'yes' } });
+  });
 });
